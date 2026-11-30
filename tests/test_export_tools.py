@@ -217,6 +217,26 @@ class TestGenerateSpatialReportProvenance(unittest.TestCase):
         self.assertIn("layer not found in the current project", res["report"])
 
 
+    def test_without_source_layers_the_layers_with_a_source_record_are_listed(self):
+        # rc9 hand row W3: the model wrote the report without naming the layer, so no 'Data source:' line appeared although the boundary layer had a record.
+        import cartogen_ai.core.agent.tools.export_tools as et
+        with patch.object(et, "_layers_with_source_records", return_value=["YEM_ADM1_boundary"]):
+            res = generate_spatial_report("Source check", "The boundaries come from geoBoundaries.")
+        self.assertIn("Data Sources & Provenance", res["report"])
+        self.assertIn("YEM_ADM1_boundary", res["report"])
+
+    def test_naming_layers_wins_over_the_default(self):
+        import cartogen_ai.core.agent.tools.export_tools as et
+        with patch.object(et, "_layers_with_source_records", return_value=["other"]):
+            res = generate_spatial_report("T", "x", source_layers=["named"])
+        self.assertIn("named", res["report"])
+        self.assertNotIn("other", res["report"])
+
+    def test_the_default_never_raises_outside_qgis(self):
+        import cartogen_ai.core.agent.tools.export_tools as et
+        self.assertEqual(et._layers_with_source_records(), [])
+
+
 class TestGenerateReportValidation(unittest.TestCase):
     def setUp(self):
         _skip_if_missing(self, "docx")
