@@ -838,7 +838,9 @@ def _layers_with_source_records():
         from .. import source_record
         names = [layer.name() for layer in QgsProject.instance().mapLayers().values() if source_record.collect(layer, _find_layer_by_name)]
         return names[:_MAX_DEFAULT_SOURCE_LAYERS]
-    except Exception:
+    except Exception as e:
+        from ...logger import log_event
+        log_event("report_default_sources_failed", tag="Agent", error_class=type(e).__name__)
         return []
 
 

@@ -1780,7 +1780,7 @@
   },
   {
     "id": "identify-at-point-tool",
-    "feature": "identify_at_point says what is at a coordinate without a map click: the attributes of the features of the vector layers under it (tested with the real geometry, not the bounding box) and the cell value of each band of the raster layers; the coordinate is in the given CRS (default the project's) and transformed to each layer's CRS; a radius (in that CRS's units, refused at 1 degree or more on a geographic CRS) finds points and lines nearby and a reply with nothing found says to pass one; visible layers are checked by default or the named ones; at most 50 features are returned in total and the reply says when more matched; read-only; known answers: a point inside a polygon returns it with its attributes, a raster cell read back equals the known cell",
+    "feature": "identify_at_point says what is at a coordinate without a map click: the attributes of the features of the vector layers under it (tested with the real geometry, not the bounding box) and the cell value of each band of the raster layers; the coordinate is in the given CRS (default the project's) and transformed to each layer's CRS; a radius (in that CRS's units, refused at 1 degree or more on a geographic CRS) or radius_m (metres in any CRS, converted for the latitude on a lat/lon CRS; not both) finds points and lines nearby and a reply with nothing found says to pass one; visible layers are checked by default or the named ones; at most 50 features are returned in total and the reply says when more matched; read-only; known answers: a point inside a polygon returns it with its attributes, a raster cell read back equals the known cell",
     "issues": [],
     "since": "1.18.6",
     "sources": [
@@ -1792,7 +1792,9 @@
       "tests/test_identify_tool.py::TestRegistration::test_it_is_read_only_and_says_it_caps_at_fifty",
       "tests/test_identify_tool_live.py::TestIdentifyLive::test_a_point_inside_a_polygon_returns_it_with_its_attributes",
       "tests/test_identify_tool_live.py::TestIdentifyLive::test_the_raster_cell_read_back_equals_the_known_cell",
-      "tests/test_identify_tool_live.py::TestIdentifyLive::test_more_than_fifty_matches_are_capped_and_say_so"
+      "tests/test_identify_tool_live.py::TestIdentifyLive::test_more_than_fifty_matches_are_capped_and_say_so",
+      "tests/test_identify_tool_live.py::TestIdentifyLive::test_a_metre_radius_on_a_lat_lon_layer_is_a_circle_on_the_ground",
+      "tests/test_identify_ops.py::TestMetreRadius::test_degree_radii_follow_the_latitude"
     ],
     "hand_verified": "not verified: CI only; the request check, value cleaning and the 50-feature cap are pure and tested offline, the QGIS calls (the spatial filter, intersects, the CRS transform, provider.sample, layer-tree visibility) run only in the live job on small memory layers and one tiny GeoTIFF, never on a real project",
     "hand_row": "C6-identify-at-point"
@@ -3209,7 +3211,7 @@
   },
   {
     "id": "report-layouts",
-    "feature": "the field_report and change_report print-layout templates: create_print_layout(template='field_report' or 'change_report') builds the same one-page text panel as the sitrep with its own headings (FIELD, INDEX READINGS, or CHANGE, CHANGE FIGURES), a reading guide (index class ranges and units; orange, grey, purple for loss, stable, gain) and a standing note instead of the handling note: index values are not a yield forecast or a seed, fertiliser or chemical rate or an agronomic recommendation; change classes are a screening, not a survey; the sitrep figure rules apply (figures from a layer or marked '[not found in the project data]'), the shortening rules keep the sources and the note, the map is not moved unless zoom_to_layer is given, the sitrep's words are unchanged, and an unknown template name is still the standard layout",
+    "feature": "the field_report and change_report print-layout templates: create_print_layout(template='field_report' or 'change_report') builds the same one-page text panel as the sitrep with its own headings (FIELD, INDEX READINGS, or CHANGE, CHANGE FIGURES), a reading guide (index class ranges and units; orange, grey, purple for loss, stable, gain) and a standing note instead of the handling note: index values are not a yield forecast or a seed, fertiliser or chemical rate or an agronomic recommendation; change classes are a screening, not a survey; the sitrep figure rules apply (figures from a layer or marked '[not found in the project data]'), the shortening rules keep the sources and the note, the map is not moved unless zoom_to_layer is given, the sitrep's words are unchanged, and an unknown template name is still the standard layout; the text of every report template is measured with the real font and shortened until it fits its box and clears the footer in both orientations (a portrait report page gives its text panel room, a landscape one 26 mm more)",
     "issues": [],
     "since": "1.18.6",
     "sources": [
@@ -3222,7 +3224,9 @@
       "tests/test_layout_report_kinds.py::TestReportKinds::test_a_change_report_has_its_own_headings_and_note",
       "tests/test_layout_report_kinds.py::TestReportKinds::test_a_long_summary_is_shortened_but_the_note_and_the_sources_survive_in_every_kind",
       "tests/test_layout_report_kinds_live.py::TestReportLayouts::test_a_field_report_has_its_headings_the_figures_from_the_layer_and_the_no_rate_note",
-      "tests/test_layout_report_kinds_live.py::TestReportLayouts::test_a_change_report_has_its_headings_and_the_screening_note"
+      "tests/test_layout_report_kinds_live.py::TestReportLayouts::test_a_change_report_has_its_headings_and_the_screening_note",
+      "tests/test_layout_report_kinds_live.py::TestReportLayouts::test_the_text_of_every_report_template_fits_its_box_and_clears_the_footer_in_both_orientations",
+      "tests/test_layout_report_kinds.py::TestFitWithTheRealFont::test_a_text_the_font_test_refuses_is_shortened_until_it_is_accepted"
     ],
     "hand_verified": "not verified: CI only (the text panel of a real layout is read back in the live job, written without a local QGIS); nobody has looked at an exported page, so wrapping and fit are unseen. The plan's 'before and after pair of maps and a change-matrix chart' is not built: the change report is one map and a text panel",
     "hand_row": "C20-environment-looks"

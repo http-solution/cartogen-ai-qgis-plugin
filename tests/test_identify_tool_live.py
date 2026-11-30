@@ -103,6 +103,27 @@ class TestIdentifyLive(unittest.TestCase):
         self.assertEqual(self._call(x=5.0, y=5.0)["features_returned"], 0)
         self.assertEqual(self._call(x=5.0, y=5.0, layers=["hid"])["features_returned"], 1)
 
+    def test_a_metre_radius_on_a_lat_lon_layer_is_a_circle_on_the_ground(self):
+        # rc9 hand row C6: 500 m asked on EPSG:4326 -> the model sent 0.005 degrees. radius_m converts for the latitude: at 60 N a point 400 m east is inside 500 m, one 400 m EAST
+        # in degrees-of-latitude terms would be wrong, and one 600 m away is outside.
+        import math
+        lat = 60.0
+        dlon_per_m = 1 / (111_320.0 * math.cos(math.radians(lat)))
+        self._vector("Point", "near", [f"POINT({10 + 400 * dlon_per_m} {lat})"], crs="EPSG:4326")
+        self._vector("Point", "far", [f"POINT({10 + 600 * dlon_per_m} {lat})"], crs="EPSG:4326")
+        out = self._call(x=10.0, y=lat, crs="EPSG:4326", radius_m=500)
+        self.assertTrue(out.get("success"), out)
+        names = [g["layer"] for g in out["vector_layers"]]
+        self.assertEqual(names, ["near"], out)
+
+    def test_a_metre_radius_on_a_projected_crs_is_used_as_it_is(self):
+        self._vector("Point", "pts", ["POINT(300 0)"])
+        self.assertEqual(self._call(x=0.0, y=0.0, radius_m=500)["features_returned"], 1)
+        self.assertEqual(self._call(x=0.0, y=0.0, radius_m=200)["features_returned"], 0)
+
+    def test_both_radii_are_refused(self):
+        self.assertIn("not both", self._call(x=0.0, y=0.0, radius=5, radius_m=500)["error"])
+
     def test_a_radius_of_a_degree_or_more_on_a_geographic_crs_is_refused(self):
         self.assertIn("degrees", self._call(x=33.0, y=0.0, crs="EPSG:4326", radius=5)["error"])
 

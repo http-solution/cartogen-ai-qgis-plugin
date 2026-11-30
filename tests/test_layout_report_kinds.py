@@ -10,6 +10,36 @@ FIGURES = [{"label": "Mean NDVI", "value": "0.54", "source": "Sentinel-2, 2025-0
 TODAY = datetime.date(2026, 11, 11)
 
 
+class TestFitWithTheRealFont(unittest.TestCase):
+    """rc9 hand rows C20 and C25: the character budget let a report text need more height than its box. `fits` is the second test, made with the real font."""
+
+    LONG = "Cases were reported across nine districts and the spatial scan found one significant cluster in the north east. " * 6
+
+    def test_a_text_the_font_test_refuses_is_shortened_until_it_is_accepted(self):
+        def lines(text):                                                       # a stand-in for the measured height
+            return text.count("\n") + 1 + len(text) // 40
+
+        text = ls.sitrep_body(self.LONG, FIGURES, ["WHO"], "Guide", today=TODAY, kind="epi_bulletin", max_chars=100000, fits=lambda t: lines(t) <= 14)
+        self.assertLessEqual(lines(text), 14)
+        self.assertIn("METHOD AND LIMITS\n" + ls.EPI_BULLETIN_NOTE, text)        # the standing note is never the thing that is cut
+        self.assertIn("SOURCES\nWHO", text)
+
+    def test_with_no_font_test_the_text_is_what_it_was(self):
+        a = ls.sitrep_body(self.LONG, FIGURES, ["WHO"], "Guide", today=TODAY, max_chars=100000)
+        b = ls.sitrep_body(self.LONG, FIGURES, ["WHO"], "Guide", today=TODAY, max_chars=100000, fits=None)
+        self.assertEqual(a, b)
+
+    def test_a_font_test_alone_works_without_a_character_budget(self):
+        text = ls.sitrep_body(self.LONG, FIGURES, [], "Guide", today=TODAY, fits=lambda t: len(t) < 400)
+        self.assertLess(len(text), 400)
+        self.assertIn("HANDLING", text)
+
+    def test_when_nothing_fits_only_the_standing_note_is_left(self):
+        text = ls.sitrep_body(self.LONG, FIGURES, ["WHO"], "Guide", today=TODAY, max_chars=100000, fits=lambda t: False)
+        self.assertIn("HANDLING\n", text)
+        self.assertNotIn("SITUATION", text)
+
+
 class TestReportKinds(unittest.TestCase):
     def test_the_four_templates_are_the_report_templates(self):
         self.assertEqual(ls.REPORT_TEMPLATES, ("sitrep", "field_report", "change_report", "epi_bulletin"))

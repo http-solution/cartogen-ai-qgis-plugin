@@ -68,6 +68,12 @@ DO_OVERRIDES = {
 # Text added to a card for a step this agent cannot do as the hand sheet wrote it (2026-11-24 review of every card after the first rc4 run: the agent stopped on A1 because the
 # promised PNG pages did not exist, and the same kind of gap sat in other rows). key -> sentence. tests/test_smoke_cards.py proves every row id here exists.
 APPEND = {
+    "C6-identify-at-point": {
+        "do": (" STEP (3) CHANGED 2026-11-30 (rc9 run: the model turned 500 m into 0.005 degrees by itself): the tool now has a radius in METRES (radius_m) that is converted for the latitude. "
+               "Ask 'what is within 500 m of ...' as the card says; the reply must say 500 m (not 0.005 degrees) and find the point. Also ask once 'what is within 5 degrees of that point': "
+               "that one is refused with the degrees explanation."),
+        "pass_if": " Step (3) passes when the 500 m question finds the point and states 500 m, and the 5-degree question is refused.",
+    },
     "C28-large-download-card": {
         "do": (" FIRST A 'WHY THIS PROMPT' PANEL (added 2026-11-30 after the rc9 run, where the agent stopped here and wrote Fail): after your request the chat first shows a panel 'Why this prompt' ending "
                "'Reply to send this, or tell me what to change.' That panel is NOT the download card. Type yes in the chat box and press Enter: the download card (size in MB, licence line, Apply and Cancel) comes next, "

@@ -2415,7 +2415,7 @@ Style a layer's analysis-result field the way humanitarian maps expect, after ca
 
 ### `identify_at_point`
 
-Say what is at a coordinate, as the Identify tool does on the map but without a click: the attributes of the features of the vector layers under the point and the cell value of each band of the raster layers. x and y are in `crs` (default: the project CRS). By default the visible layers are checked; `layers` names others. Give a `radius` (in the units of that CRS: metres for a projected CRS, degrees for a geographic one) to find points and lines near the coordinate: without it only features exactly under the point match. At most 50 features are returned in total and the reply says when more matched. Read-only.
+Say what is at a coordinate, as the Identify tool does on the map but without a click: the attributes of the features of the vector layers under the point and the cell value of each band of the raster layers. x and y are in `crs` (default: the project CRS). By default the visible layers are checked; `layers` names others. Give a `radius` (in the units of that CRS: metres for a projected CRS, degrees for a geographic one) or, better when the user says a distance, radius_m (metres in any CRS) to find points and lines near the coordinate: without it only features exactly under the point match. At most 50 features are returned in total and the reply says when more matched. Read-only.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -2425,6 +2425,7 @@ Say what is at a coordinate, as the Identify tool does on the map but without a 
 | `layers` | array[string] | no | Layer names to look at (default: all visible layers). |
 | `radius` | number | no | Search radius in the CRS's units (default 0: only what is exactly under the point). Vector layers only. |
 | `max_features` | integer | no | Fewest features wanted, 1 to 50 (default 50). 50 is the most that is ever returned. |
+| `radius_m` | number | no | Search radius in METRES, whatever the CRS (up to 100000). Use this when the user gives a distance in metres or kilometres: on a lat/lon CRS it is converted correctly for the latitude, so do not turn metres into degrees yourself. Do not give radius as well. |
 
 ## impedance_tools
 

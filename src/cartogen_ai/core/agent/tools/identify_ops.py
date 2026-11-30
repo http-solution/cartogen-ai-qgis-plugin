@@ -7,6 +7,8 @@ import math
 
 MAX_FEATURES = 50
 MAX_RADIUS_DEGREES = 1.0
+MAX_RADIUS_M = 100_000.0
+METRES_PER_DEGREE_LAT = 111_320.0      # a degree of latitude, to within about 1 percent anywhere; a degree of longitude is this times cos(latitude)
 
 
 def _number(value):
@@ -30,6 +32,27 @@ def check_request(x, y, radius=0, layers=None, max_features=MAX_FEATURES):
     if _number(max_features) is None or float(max_features) != int(float(max_features)) or not 1 <= int(float(max_features)) <= MAX_FEATURES:
         return f"max_features must be a whole number from 1 to {MAX_FEATURES}."
     return None
+
+
+def metre_radius_problem(radius, radius_m):
+    """Error text for a `radius_m` that cannot be used, else None. `radius` and `radius_m` are two ways to say the same thing, so giving both is refused. Pure."""
+    if radius_m is None:
+        return None
+    if _number(radius_m) is None or not 0 < float(radius_m) <= MAX_RADIUS_M:
+        return f"radius_m must be a number of metres above 0 and at most {MAX_RADIUS_M:,.0f}."
+    if radius is not None and _number(radius) is not None and float(radius) > 0:
+        return "Give either radius (in the CRS's own units) or radius_m (metres), not both."
+    return None
+
+
+def degree_radii(radius_m, latitude):
+    """(half-height in degrees of latitude, half-width in degrees of longitude) of a circle of `radius_m` metres centred at `latitude`. Why: rc9 hand row C6 (2026-11-29) -- asked
+    for 500 m on a lat/lon layer, the model turned it into 0.005 degrees by itself, which is a circle in degrees (about 555 m tall and 540 m wide at 13 N, and far wider than tall near
+    the poles). A degree of longitude shrinks with cos(latitude), so the circle is an ellipse in degrees. Pure."""
+    lat = max(-89.0, min(89.0, float(latitude)))
+    dlat = float(radius_m) / METRES_PER_DEGREE_LAT
+    dlon = dlat / math.cos(math.radians(lat))
+    return dlat, dlon
 
 
 def plain_value(value):

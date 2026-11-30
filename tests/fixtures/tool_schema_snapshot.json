@@ -16,6 +16,19 @@
    "basemap"
   ]
  },
+ "add_feature_action": {
+  "properties": [
+   "action_type",
+   "layer_name",
+   "name",
+   "url"
+  ],
+  "required": [
+   "action_type",
+   "layer_name",
+   "name"
+  ]
+ },
  "add_feature_from_wkt": {
   "properties": [
    "attributes",
@@ -213,6 +226,19 @@
    "source"
   ]
  },
+ "add_virtual_field": {
+  "properties": [
+   "expression",
+   "field_type",
+   "layer_name",
+   "name"
+  ],
+  "required": [
+   "expression",
+   "layer_name",
+   "name"
+  ]
+ },
  "add_web_layer": {
   "properties": [
    "crs",
@@ -297,6 +323,22 @@
   "required": [
    "origins_layer",
    "road_network_layer"
+  ]
+ },
+ "analyze_hotspots_gi_star": {
+  "properties": [
+   "alpha",
+   "distance",
+   "fdr",
+   "field",
+   "k",
+   "layer_name",
+   "output_layer_name",
+   "weights"
+  ],
+  "required": [
+   "field",
+   "layer_name"
   ]
  },
  "analyze_incident_trend": {
@@ -401,6 +443,17 @@
    "layer_name"
   ]
  },
+ "apply_land_cover_look": {
+  "properties": [
+   "field",
+   "layer_name",
+   "scheme"
+  ],
+  "required": [
+   "layer_name",
+   "scheme"
+  ]
+ },
  "apply_map_theme": {
   "properties": [
    "theme_name"
@@ -432,6 +485,20 @@
   ],
   "required": [
    "layer_name"
+  ]
+ },
+ "apply_public_health_look": {
+  "properties": [
+   "classes",
+   "field",
+   "layer_name",
+   "look",
+   "min_cases",
+   "per"
+  ],
+  "required": [
+   "layer_name",
+   "look"
   ]
  },
  "apply_raster_stretch": {
@@ -556,6 +623,16 @@
    "road_network_layer"
   ]
  },
+ "build_pyramids": {
+  "properties": [
+   "layer_name",
+   "levels",
+   "method"
+  ],
+  "required": [
+   "layer_name"
+  ]
+ },
  "calculate_allocation_envelope": {
   "properties": [
    "budget",
@@ -585,6 +662,21 @@
    "layer_name"
   ]
  },
+ "calculate_change_matrix": {
+  "properties": [
+   "align_to_first",
+   "chart",
+   "classes",
+   "output_name",
+   "raster_a",
+   "raster_b",
+   "resampling"
+  ],
+  "required": [
+   "raster_a",
+   "raster_b"
+  ]
+ },
  "calculate_damage_exposure_severity": {
   "properties": [
    "admin_layer",
@@ -602,6 +694,24 @@
    "raster_after",
    "raster_before",
    "unit_name_field"
+  ]
+ },
+ "calculate_health_rates": {
+  "properties": [
+   "case_field",
+   "expected_field",
+   "layer_name",
+   "method",
+   "min_cases",
+   "min_population",
+   "output_layer_name",
+   "per",
+   "population_field"
+  ],
+  "required": [
+   "case_field",
+   "layer_name",
+   "population_field"
   ]
  },
  "calculate_length": {
@@ -672,6 +782,7 @@
    "layer_name",
    "output_field",
    "population_raster_layer",
+   "raster_unit",
    "unit_name_field",
    "weights"
   ],
@@ -774,6 +885,38 @@
    "unit_name_field"
   ]
  },
+ "calculate_spatial_autocorrelation": {
+  "properties": [
+   "alpha",
+   "distance",
+   "field",
+   "k",
+   "layer_name",
+   "output_name",
+   "permutations",
+   "seed",
+   "weights",
+   "write_local"
+  ],
+  "required": [
+   "field",
+   "layer_name"
+  ]
+ },
+ "calculate_spectral_index": {
+  "properties": [
+   "align_to_first",
+   "bands",
+   "index",
+   "output_name",
+   "resampling",
+   "soil_factor"
+  ],
+  "required": [
+   "bands",
+   "index"
+  ]
+ },
  "centroid": {
   "properties": [
    "layer_name"
@@ -802,6 +945,22 @@
   ],
   "required": [
    "color_hex",
+   "layer_name"
+  ]
+ },
+ "chart_field_by_category": {
+  "properties": [
+   "aggregate",
+   "category_field",
+   "chart_type",
+   "layer_name",
+   "output_path",
+   "title",
+   "top_n",
+   "value_field"
+  ],
+  "required": [
+   "category_field",
    "layer_name"
   ]
  },
@@ -834,7 +993,10 @@
    "snap_distance_m",
    "speed_field",
    "strategy",
-   "travel_cost"
+   "travel_cost",
+   "value_backward",
+   "value_both",
+   "value_forward"
   ],
   "required": [
    "facility_layer",
@@ -932,6 +1094,19 @@
    "layer_name"
   ]
  },
+ "copy_features_between_layers": {
+  "properties": [
+   "field_mapping",
+   "filter_expression",
+   "only_selected",
+   "source_layer",
+   "target_layer"
+  ],
+  "required": [
+   "source_layer",
+   "target_layer"
+  ]
+ },
  "create_bookmark": {
   "properties": [
    "crs",
@@ -990,8 +1165,13 @@
    "dpi",
    "include_inset_map",
    "key_figures",
+   "key_figures_from",
+   "output_format",
    "output_path",
    "page_orientation",
+   "page_size",
+   "preset",
+   "profile",
    "sources",
    "template",
    "title",
@@ -1046,6 +1226,32 @@
   "required": [
    "layer_name",
    "sql"
+  ]
+ },
+ "create_zoning_map": {
+  "properties": [
+   "align_to_first",
+   "min_zone_area_ha",
+   "n_zones",
+   "output_name",
+   "rasters",
+   "resampling",
+   "seed",
+   "smooth"
+  ],
+  "required": [
+   "rasters"
+  ]
+ },
+ "define_custom_crs": {
+  "properties": [
+   "definition",
+   "name",
+   "use_as_project_crs"
+  ],
+  "required": [
+   "definition",
+   "name"
   ]
  },
  "delaunay_triangulation": {
@@ -1108,6 +1314,26 @@
    "strata_layer"
   ]
  },
+ "detect_spatial_clusters": {
+  "properties": [
+   "alpha",
+   "case_field",
+   "layer_name",
+   "max_clusters",
+   "max_pop_fraction",
+   "max_radius",
+   "model",
+   "monte_carlo",
+   "output_layer_name",
+   "population_field",
+   "seed"
+  ],
+  "required": [
+   "case_field",
+   "layer_name",
+   "population_field"
+  ]
+ },
  "diagnose_topology": {
   "properties": [
    "layer_name",
@@ -1152,6 +1378,41 @@
   "required": [
    "item_id",
    "layout_name"
+  ]
+ },
+ "edit_parts_and_rings": {
+  "properties": [
+   "action",
+   "feature_id",
+   "geometry_wkt",
+   "layer_name",
+   "part_index",
+   "ring_index",
+   "x",
+   "y"
+  ],
+  "required": [
+   "action",
+   "feature_id",
+   "layer_name"
+  ]
+ },
+ "edit_vertices": {
+  "properties": [
+   "action",
+   "feature_id",
+   "index",
+   "layer_name",
+   "near_x",
+   "near_y",
+   "tolerance",
+   "x",
+   "y"
+  ],
+  "required": [
+   "action",
+   "feature_id",
+   "layer_name"
   ]
  },
  "elevation_profile": {
@@ -1199,6 +1460,7 @@
    "min_exceedances",
    "min_probability",
    "probability_field",
+   "probability_scale",
    "threshold",
    "unit_field",
    "value_field"
@@ -1256,12 +1518,34 @@
    "layer_name"
   ]
  },
+ "export_layers_to_dxf": {
+  "properties": [
+   "layer_names",
+   "output_path"
+  ],
+  "required": [
+   "layer_names"
+  ]
+ },
+ "export_layers_to_spreadsheet": {
+  "properties": [
+   "layer_names",
+   "output_path"
+  ],
+  "required": [
+   "layer_names"
+  ]
+ },
  "export_layout": {
   "properties": [
    "dpi",
    "geopdf",
    "layout_name",
+   "output_format",
    "output_path",
+   "override_reason",
+   "preset",
+   "purpose",
    "world_file"
   ],
   "required": [
@@ -1303,8 +1587,7 @@
    "step_days"
   ],
   "required": [
-   "layer_name",
-   "start_field"
+   "layer_name"
   ]
  },
  "export_to_csv": {
@@ -1316,6 +1599,17 @@
   ],
   "required": [
    "layer_name"
+  ]
+ },
+ "export_workflow_file": {
+  "properties": [
+   "description",
+   "layer_names",
+   "name",
+   "output_path"
+  ],
+  "required": [
+   "layer_names"
   ]
  },
  "extract_features_from_imagery": {
@@ -1661,6 +1955,7 @@
  "generate_mapping_task_grid": {
   "properties": [
    "aoi_layer",
+   "aoi_where",
    "cell_size_m",
    "export_geojson_path",
    "output_layer_name",
@@ -1736,7 +2031,8 @@
  },
  "geocode_and_enrich": {
   "properties": [
-   "location_name"
+   "location_name",
+   "source_layer"
   ],
   "required": [
    "location_name"
@@ -1744,7 +2040,8 @@
  },
  "geocode_batch": {
   "properties": [
-   "location_names"
+   "location_names",
+   "source_layer"
   ],
   "required": [
    "location_names"
@@ -1848,6 +2145,20 @@
    "layer_name"
   ]
  },
+ "get_raster_value": {
+  "properties": [
+   "band",
+   "crs",
+   "layer_name",
+   "x",
+   "y"
+  ],
+  "required": [
+   "layer_name",
+   "x",
+   "y"
+  ]
+ },
  "get_tool_operation_type": {
   "properties": [
    "tool_name"
@@ -1907,6 +2218,21 @@
    "radius"
   ]
  },
+ "identify_at_point": {
+  "properties": [
+   "crs",
+   "layers",
+   "max_features",
+   "radius",
+   "radius_m",
+   "x",
+   "y"
+  ],
+  "required": [
+   "x",
+   "y"
+  ]
+ },
  "import_humanitarian_table": {
   "properties": [
    "delimiter",
@@ -1955,6 +2281,7 @@
  },
  "inspect_canvas_visually": {
   "properties": [
+   "extent_layer",
    "prompt_guidance"
   ],
   "required": []
@@ -2096,8 +2423,25 @@
    "file_path"
   ]
  },
+ "load_stac_assets": {
+  "properties": [
+   "assets",
+   "bbox",
+   "end_date",
+   "layer_name",
+   "limit",
+   "max_cloud",
+   "start_date"
+  ],
+  "required": [
+   "assets",
+   "end_date",
+   "start_date"
+  ]
+ },
  "load_tabular_data_as_layer": {
   "properties": [
+   "as_table",
    "crs",
    "delimiter",
    "file_path",
@@ -2193,6 +2537,20 @@
    "method"
   ]
  },
+ "offset_curve": {
+  "properties": [
+   "distance",
+   "join",
+   "layer_name",
+   "miter_limit",
+   "output_name",
+   "segments"
+  ],
+  "required": [
+   "distance",
+   "layer_name"
+  ]
+ },
  "open_attribute_table": {
   "properties": [
    "layer_name"
@@ -2271,13 +2629,19 @@
   "properties": [
    "area_layer",
    "default_speed",
+   "direction_field",
    "facility_layer",
    "population_raster_layer",
+   "raster_unit",
    "reach_buffer_m",
    "reach_geometry",
    "road_network_layer",
+   "speed_field",
    "strategy",
-   "travel_cost"
+   "travel_cost",
+   "value_backward",
+   "value_both",
+   "value_forward"
   ],
   "required": [
    "area_layer",
@@ -2292,6 +2656,15 @@
    "output_path"
   ],
   "required": []
+ },
+ "raster_attribute_table": {
+  "properties": [
+   "band",
+   "layer_name"
+  ],
+  "required": [
+   "layer_name"
+  ]
  },
  "raster_calculator": {
   "properties": [
@@ -2310,6 +2683,22 @@
   "required": [
    "mask_layer",
    "raster_layer"
+  ]
+ },
+ "raster_time_series_stats": {
+  "properties": [
+   "align_to_first",
+   "baseline",
+   "min_observations",
+   "output_name",
+   "rasters",
+   "resampling",
+   "statistic",
+   "target",
+   "times"
+  ],
+  "required": [
+   "rasters"
   ]
  },
  "recommend_map_representation": {
@@ -2379,6 +2768,16 @@
    "layer_name"
   ]
  },
+ "remove_virtual_field": {
+  "properties": [
+   "layer_name",
+   "name"
+  ],
+  "required": [
+   "layer_name",
+   "name"
+  ]
+ },
  "rename_field": {
   "properties": [
    "field_name",
@@ -2431,6 +2830,40 @@
    "layer_name"
   ]
  },
+ "reshape_geometry": {
+  "properties": [
+   "feature_id",
+   "layer_name",
+   "line_wkt"
+  ],
+  "required": [
+   "feature_id",
+   "layer_name",
+   "line_wkt"
+  ]
+ },
+ "reverse_line": {
+  "properties": [
+   "feature_ids",
+   "layer_name"
+  ],
+  "required": [
+   "layer_name"
+  ]
+ },
+ "run_algorithm_in_place": {
+  "properties": [
+   "algorithm_id",
+   "layer_name",
+   "parameters",
+   "selected_only"
+  ],
+  "required": [
+   "algorithm_id",
+   "layer_name",
+   "selected_only"
+  ]
+ },
  "run_allowlisted_processing_algorithm": {
   "properties": [
    "alg_id",
@@ -2448,6 +2881,29 @@
   ],
   "required": [
    "preset_name"
+  ]
+ },
+ "run_processing_batch": {
+  "properties": [
+   "algorithm_id",
+   "group_name",
+   "input_parameter",
+   "layers",
+   "parameters"
+  ],
+  "required": [
+   "algorithm_id",
+   "layers"
+  ]
+ },
+ "run_processing_model": {
+  "properties": [
+   "inputs",
+   "model_file",
+   "output_name"
+  ],
+  "required": [
+   "model_file"
   ]
  },
  "run_query": {
@@ -2579,6 +3035,7 @@
  },
  "search_hdx_datasets": {
   "properties": [
+   "country",
    "limit",
    "query"
   ],
@@ -2591,6 +3048,7 @@
    "bbox",
    "end_date",
    "limit",
+   "max_cloud_cover",
    "start_date"
   ],
   "required": [
@@ -2665,6 +3123,28 @@
    "value"
   ]
  },
+ "set_canvas_decoration": {
+  "properties": [
+   "enabled",
+   "kind",
+   "placement",
+   "text"
+  ],
+  "required": [
+   "kind"
+  ]
+ },
+ "set_conditional_formatting": {
+  "properties": [
+   "clear",
+   "field",
+   "layer_name",
+   "rules"
+  ],
+  "required": [
+   "layer_name"
+  ]
+ },
  "set_dataset_status": {
   "properties": [
    "layer_name",
@@ -2672,6 +3152,34 @@
    "status"
   ],
   "required": [
+   "layer_name"
+  ]
+ },
+ "set_default_value": {
+  "properties": [
+   "apply_on_update",
+   "expression",
+   "field",
+   "layer_name"
+  ],
+  "required": [
+   "expression",
+   "field",
+   "layer_name"
+  ]
+ },
+ "set_field_constraint": {
+  "properties": [
+   "description",
+   "expression",
+   "field",
+   "layer_name",
+   "not_null",
+   "strength",
+   "unique"
+  ],
+  "required": [
+   "field",
    "layer_name"
   ]
  },
@@ -2906,6 +3414,16 @@
    "layout_name"
   ]
  },
+ "set_map_tip": {
+  "properties": [
+   "layer_name",
+   "template"
+  ],
+  "required": [
+   "layer_name",
+   "template"
+  ]
+ },
  "set_map_view": {
   "properties": [
    "center",
@@ -2939,6 +3457,14 @@
    "crs"
   ]
  },
+ "set_project_measurement": {
+  "properties": [
+   "area_units",
+   "distance_units",
+   "ellipsoid"
+  ],
+  "required": []
+ },
  "set_project_properties": {
   "properties": [
    "title",
@@ -2965,6 +3491,17 @@
   "required": [
    "end",
    "start"
+  ]
+ },
+ "set_project_transform_context": {
+  "properties": [
+   "dest_crs",
+   "operation_id",
+   "source_crs"
+  ],
+  "required": [
+   "dest_crs",
+   "source_crs"
   ]
  },
  "set_raster_relief": {
@@ -2994,6 +3531,17 @@
    "resampling"
   ],
   "required": [
+   "layer_name"
+  ]
+ },
+ "set_renderer": {
+  "properties": [
+   "kind",
+   "layer_name",
+   "options"
+  ],
+  "required": [
+   "kind",
    "layer_name"
   ]
  },
@@ -3170,6 +3718,16 @@
    "road_network_layer"
   ]
  },
+ "trim_extend_lines": {
+  "properties": [
+   "layer_name",
+   "tolerance"
+  ],
+  "required": [
+   "layer_name",
+   "tolerance"
+  ]
+ },
  "undo_last_operation": {
   "properties": [
    "confirmed"
@@ -3289,6 +3847,18 @@
   ],
   "required": [
    "layer_name"
+  ]
+ },
+ "write_workflow_report": {
+  "properties": [
+   "assumptions",
+   "layer_names",
+   "output_path",
+   "title"
+  ],
+  "required": [
+   "layer_names",
+   "title"
   ]
  },
  "zonal_statistics": {

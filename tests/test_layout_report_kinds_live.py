@@ -138,6 +138,24 @@ class TestReportLayouts(unittest.TestCase):
                                      key_figures_from={"layer_name": "fields", "label_field": "name", "value_field": "lost_ha", "top_n": 2})
         self.assertTrue(result.get("success"), result)
 
+    def test_the_text_of_every_report_template_fits_its_box_and_clears_the_footer_in_both_orientations(self):
+        """rc9 hand rows C20 and C25 (Windows, 2026-11-29): the METHOD AND LIMITS / NOTE text ran past its box and over the footer. Measured here with the real font."""
+        from cartogen_ai.core.agent.tools import layout_style as ls
+        from cartogen_ai.core.agent.tools.layout_tools import create_print_layout
+        summary = ("Cases of the notifiable disease reported to the surveillance system up to 2026-11-08 across nine districts. The highest crude rate is in the north-east, where one "
+                   "statistically significant cluster was found by the spatial scan; the south shows lower rates and several suppressed small numbers.")
+        for template in ls.REPORT_TEMPLATES:
+            for orientation in ("Landscape", "Portrait"):
+                with self.subTest(template=template, orientation=orientation):
+                    result = create_print_layout("Bulletin", template=template, page_orientation=orientation, body_text=summary,
+                                                 key_figures_from={"layer_name": "fields", "label_field": "name", "value_field": "lost_ha", "top_n": 2}, sources=["Ministry of Health weekly notifications", "WorldPop 2020"])
+                    self.assertTrue(result.get("success"), result)
+                    layout = QgsProject.instance().layoutManager().layoutByName(result["layout_name"])
+                    body, footer = layout.itemById("BODY_TEXT"), layout.itemById("FOOTER")
+                    needed = ls.body_label_needed_mm(body, body.text())
+                    self.assertLessEqual(needed, body.rect().height() + 0.01, f"text needs {needed:.1f} mm, box is {body.rect().height():.1f} mm")
+                    self.assertLessEqual(body.pos().y() + needed, footer.pos().y(), "the text runs over the footer")
+
     def test_sitrep_is_unchanged_and_an_unknown_template_is_the_standard_layout(self):
         from cartogen_ai.core.agent.tools import layout_style as ls
         from cartogen_ai.core.agent.tools.layout_tools import create_print_layout
