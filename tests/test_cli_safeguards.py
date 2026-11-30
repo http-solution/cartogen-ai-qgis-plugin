@@ -126,9 +126,13 @@ class TestWarning(unittest.TestCase):
         self.assertIn("WARNING", text)
         self.assertIn("Terms of Service", text)
 
-    def test_the_other_providers_keep_their_text(self):
-        self.assertNotIn("WARNING", st.consent_text("claude_cli"))
-        self.assertNotIn("WARNING", st.consent_text("codex_cli"))
+    def test_the_claude_and_codex_texts_say_the_terms_are_unclear_without_ruling(self):
+        for provider in ("claude_cli", "codex_cli"):
+            text = st.consent_text(provider)
+            self.assertIn("CHECK YOUR PLAN'S TERMS", text, provider)
+            self.assertIn("not certain", text, provider)
+            self.assertIn("API key", text, provider)
+            self.assertNotIn("WARNING: Google", text, provider)
 
 
 if __name__ == "__main__":

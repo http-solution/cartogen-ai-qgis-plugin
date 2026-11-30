@@ -3586,7 +3586,7 @@
   },
   {
     "id": "cli-account-safeguards",
-    "feature": "the Antigravity CLI provider never starts a program for an account the provider refused for a Terms of Service reason (a 24-hour block kept in the QGIS settings, also for the model list), spaces its calls (at least 3 seconds apart, at most 30 in 5 minutes) and shows an account warning in its first-use confirmation; an ordinary error does not block",
+    "feature": "the Antigravity CLI provider never starts a program for an account the provider refused for a Terms of Service reason (a 24-hour block kept in the QGIS settings, also for the model list), spaces its calls (at least 3 seconds apart, at most 30 in 5 minutes) and shows an account warning in its first-use confirmation; the Claude Code and Codex CLI confirmations carry a 'check your plan's terms' warning that says the terms are unclear and an API key is the clearly permitted way to automate; an ordinary error does not block",
     "issues": [],
     "since": "1.20.0-rc11",
     "sources": [
@@ -3597,7 +3597,8 @@
     "guards": [
       "tests/test_cli_safeguards.py::TestAntigravityClientUsesThem::test_a_refusal_for_terms_of_service_blocks_the_account_and_later_calls_start_no_process",
       "tests/test_cli_safeguards.py::TestPacer::test_a_burst_is_held_to_the_ceiling_per_window",
-      "tests/test_cli_safeguards.py::TestWarning::test_the_antigravity_consent_text_warns_about_the_account"
+      "tests/test_cli_safeguards.py::TestWarning::test_the_antigravity_consent_text_warns_about_the_account",
+      "tests/test_cli_safeguards.py::TestWarning::test_the_claude_and_codex_texts_say_the_terms_are_unclear_without_ruling"
     ],
     "hand_verified": "CI only; never run against a real Antigravity (the owner's account was disabled on 2026-11-29 and Google has not said why). These safeguards lower the risk, they cannot promise the account is safe.",
     "hand_row": "A2-settings-connections"

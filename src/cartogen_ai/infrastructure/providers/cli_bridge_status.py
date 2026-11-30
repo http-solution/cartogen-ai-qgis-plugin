@@ -238,6 +238,13 @@ _TERMS_WARNING = {
     "agy_cli": ("\n\nWARNING: Google has disabled accounts for Terms of Service violations after Antigravity was driven by other software, and an account that is disabled "
                 "may not come back. Running `agy` from Cartogen AI is automated use of your Google account. Check Google's current terms first, and do not use an account "
                 "you cannot afford to lose. Cartogen AI spaces its calls out and stops calling if Google says the account was refused, but that cannot guarantee the account is safe."),
+    # Read 2026-11-30 from secondary sources only (Anthropic's and OpenAI's own terms were not available to the search): they disagree, so the warning says what is unclear instead of ruling.
+    "claude_cli": ("\n\nCHECK YOUR PLAN'S TERMS: Anthropic's consumer terms are reported to restrict automated use of a Free, Pro or Max account unless Anthropic explicitly permits it, and its "
+                   "terms for Claude subscriptions are reported to allow them only in its own tools. Running `claude` from Cartogen AI is automated use of your account, and it is not "
+                   "certain that this is allowed. An API key is the clearly permitted way to automate. Do not use an account you cannot afford to lose."),
+    "codex_cli": ("\n\nCHECK YOUR PLAN'S TERMS: OpenAI documents `codex exec` for scripts, but your ChatGPT account stays under the ChatGPT Terms of Use, and OpenAI is reported to "
+                  "recommend an API key for programmatic use. Running `codex` from Cartogen AI is automated use of your account, and it is not certain that this is allowed for every "
+                  "plan. Do not use an account you cannot afford to lose."),
 }
 
 
