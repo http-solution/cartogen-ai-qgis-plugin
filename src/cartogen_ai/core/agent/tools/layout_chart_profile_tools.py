@@ -50,6 +50,26 @@ def _line_ends_of_layer(name):
     return ends, None
 
 
+def _on_new_page(layout, width_mm, height_mm):
+    """(x_mm, y_mm, width_mm, height_mm, note) for a box at the top left of a page added after the last one, the same size as the first page, or None when a page cannot be added.
+    The y is in layout coordinates (pages are stacked down the layout), which is what the callers pass to attemptMove. The box is cut down to the page when it is larger. Needs QGIS."""
+    try:
+        from qgis.core import QgsLayoutItemPage
+        collection = layout.pageCollection()
+        first = collection.page(0)
+        page = QgsLayoutItemPage(layout)
+        page.setPageSize(first.pageSize())
+        collection.addPage(page)
+        top = collection.page(collection.pageCount() - 1).pos().y()
+        size = first.pageSize()
+        w, h = min(float(width_mm), size.width() - 20), min(float(height_mm), size.height() - 20)
+        return 10, top + 10, w, h, f"The first page had no free spot, so the item is on a new page ({collection.pageCount()}) of the layout, at the top left."
+    except Exception as e:
+        from ...logger import log_event
+        log_event("layout_new_page_failed", tag="Agent", error_class=type(e).__name__)
+        return None
+
+
 def _auto_box(layout, x_mm, y_mm, width_mm, height_mm):
     """(x_mm, y_mm, width_mm, height_mm, note): the caller's position, or when it gave none a free spot on the first page, shrunk when the asked
     size does not fit (see gap_options.fit_free_box). note says when the item was made smaller, or when the page had no free spot at all and the
@@ -70,6 +90,11 @@ def _auto_box(layout, x_mm, y_mm, width_mm, height_mm):
     except Exception:
         spot = None
     if spot is None:
+        # rc9 Windows run, row E3 (2026-11-29): a chart and a profile on the standard page left no free spot for the profile, so it sat at 10, 10 over the header and map and the reply could only
+        # say so. An overlap is never what anyone wants: the item goes on a NEW PAGE of the same layout, at the size asked, and the reply says so.
+        placed = _on_new_page(layout, width_mm, height_mm)
+        if placed is not None:
+            return placed
         none_free = ("No free spot was found on the page even for a small item, so it was placed at 10, 10 and OVERLAPS other items. Tell the user, "
                      "and move or resize it, or remove something from the layout.")
         return 10, 10, width_mm, height_mm, none_free
@@ -225,7 +250,6 @@ def add_layout_chart(layout_name, layer_name, x_field, y_field, chart_type="bar"
     layout = _layout(layout_name)
     if layout is None:
         return {"error": f"Layout '{layout_name}' not found. See list_layouts."}
-    box["x_mm"], box["y_mm"], box["width_mm"], box["height_mm"], placement_note = _auto_box(layout, x_mm, y_mm, box["width_mm"], box["height_mm"])
     found = QgsProject.instance().mapLayersByName(layer_name)
     layer = found[0] if found and isinstance(found[0], QgsVectorLayer) else None
     if layer is None:
@@ -234,6 +258,8 @@ def add_layout_chart(layout_name, layer_name, x_field, y_field, chart_type="bar"
     missing = [f for f in (options["x_field"], options["y_field"]) if f not in names]
     if missing:
         return {"error": f"Layer '{layer_name}' has no field(s) {missing}. Fields: {sorted(names)}."}
+    # placed only once everything else is checked: a free spot may mean adding a page, and a failed call must not leave an empty page behind
+    box["x_mm"], box["y_mm"], box["width_mm"], box["height_mm"], placement_note = _auto_box(layout, x_mm, y_mm, box["width_mm"], box["height_mm"])
     plots = {"bar": QgsBarChartPlot, "line": QgsLineChartPlot, "pie": QgsPieChartPlot}
     item = QgsLayoutItemChart(layout)
     plot = plots[options["chart_type"]]()
@@ -310,7 +336,6 @@ def add_layout_elevation_profile(layout_name, layer_names, start_x=None, start_y
     layout = _layout(layout_name)
     if layout is None:
         return {"error": f"Layout '{layout_name}' not found. See list_layouts."}
-    box["x_mm"], box["y_mm"], box["width_mm"], box["height_mm"], placement_note = _auto_box(layout, x_mm, y_mm, box["width_mm"], box["height_mm"])
     layers, missing = [], []
     for name in layer_names:
         found = QgsProject.instance().mapLayersByName(str(name))
@@ -321,6 +346,8 @@ def add_layout_elevation_profile(layout_name, layer_names, start_x=None, start_y
     off = [layer.name() for layer in layers if hasattr(layer.elevationProperties(), "isEnabled") and not layer.elevationProperties().isEnabled()]
     if off:
         return {"error": f"Elevation is not turned on for {off}. Use set_layer_elevation (enabled=true) first."}
+    # placed only once everything else is checked: a free spot may mean adding a page, and a failed call must not leave an empty page behind
+    box["x_mm"], box["y_mm"], box["width_mm"], box["height_mm"], placement_note = _auto_box(layout, x_mm, y_mm, box["width_mm"], box["height_mm"])
     item = QgsLayoutItemElevationProfile(layout)
     item.setCrs(QgsProject.instance().crs() if QgsProject.instance().crs().isValid() else QgsCoordinateReferenceSystem("EPSG:4326"))
     item.setProfileCurve(QgsLineString([QgsPointXY(*line[0]), QgsPointXY(*line[1])]))

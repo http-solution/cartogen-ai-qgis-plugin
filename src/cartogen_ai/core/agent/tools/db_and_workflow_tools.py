@@ -11,7 +11,7 @@ from ....infrastructure.settings_keys import workflow_preset_key
 
 
 try:
-    from qgis.core import QgsProject, QgsSettings, QgsVectorLayer, QgsDataSourceUri, QgsProviderRegistry
+    from qgis.core import QgsProject, QgsSettings, QgsVectorLayer, QgsDataSourceUri, QgsProviderRegistry, QgsVirtualLayerDefinition
     QGIS_AVAILABLE = True
 except ImportError:
     QGIS_AVAILABLE = False
@@ -172,8 +172,12 @@ def execute_read_only_sql(sql_query: str, connection_name: str = "", geometry_co
             }
 
         # 2. Local Virtual Layer Fallback against project layers
-        v_uri = f"query=({sql_query})"
-        layer = QgsVectorLayer(v_uri, "sql_query_result", "virtual")
+        # rc9 Windows run, row B1 (2026-11-28): the old URI "query=(SELECT ...)" is not a virtual-layer URI, so EVERY query on a project layer failed with 'Failed to execute SQL query on
+        # virtual provider' (reproduced in a real QGIS 4.2.2: even "SELECT * FROM smoke_admin"; the model then answered from memory). QgsVirtualLayerDefinition builds the URI QGIS expects and
+        # lets the query name project layers directly.
+        definition = QgsVirtualLayerDefinition()
+        definition.setQuery(sql_query)
+        layer = QgsVectorLayer(definition.toString(), "sql_query_result", "virtual")
         if layer.isValid():
             QgsProject.instance().addMapLayer(layer)
             return {"success": True, "layer_name": "sql_query_result", "provider": "virtual", "feature_count": layer.featureCount()}

@@ -259,7 +259,8 @@
     "named-algorithm-no-task",
     "plain-requests-not-sent-to-a-wrong-task",
     "plain-language-discovery",
-    "router-top-k"
+    "router-top-k",
+    "read-only-sql-on-project-layers"
    ],
    "needs": "person and a real model",
    "starts_from": "a copy of 3_test_files\\smoke_start.qgz opened from the folder 3_test_files (all its data files sit beside it); a fresh chat (see EVIDENCE_HOWTO.txt, 'Fresh chat'), 'Save an evidence folder for each request' ticked in Settings",
@@ -831,8 +832,10 @@
    "session": "C",
    "title": "Charts and file information",
    "covers": [
-    "file-output-wave-e2b-e2a-charts-and-info"
-   , "report-tables-stay-out-of-project", "chart-layer-field-one-call"],
+    "file-output-wave-e2b-e2a-charts-and-info",
+    "report-tables-stay-out-of-project",
+    "chart-layer-field-one-call"
+   ],
    "needs": "person and a real model",
    "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_zones from smoke_data.gpkg and any elevation GeoTIFF as dem",
    "do": "Send in order: (1) make a histogram of the dem values  (2) make a bar chart of smoke_zones by name  (3) tell me what projection and extent the dem file has  (4) what are the fields and feature count of the smoke_zones file.",
@@ -917,7 +920,8 @@
    "title": "The same request under Engineering and under the GIS Generalist",
    "covers": [
     "persona-rerank",
-    "persona-tasks", "watershed-location-and-window-guidance"
+    "persona-tasks",
+    "watershed-location-and-window-guidance"
    ],
    "needs": "a model key and the network (the request fetches a DEM)",
    "starts_from": "QGIS open with an empty project and Cartogen AI Settings reachable; any working model; 'Save an evidence folder for each request' ticked in Settings, and the project SAVED into results\\outputs\\C19-persona-request\\ before the first request (the plugin writes its evidence folder next to a saved project; the 2026-11-20 run left none for this row because neither was done)",
@@ -1336,7 +1340,8 @@
     "layout-items-free-placement",
     "elevation-profile-along-layer",
     "layout-frames-the-vectors-after-zoom-full",
-    "layout-cod-3c"
+    "layout-cod-3c",
+    "layout-item-new-page-when-full"
    ],
    "needs": "person and a real model",
    "starts_from": "A new project with smoke_admin, smoke_zones, smoke_dem and smoke_roads loaded; 3_test_files\\cartogen_profiles\\smoke_cod.json copied into a folder named cartogen_profiles next to your saved project (create the folder); a fresh chat (see EVIDENCE_HOWTO.txt, 'Fresh chat'), 'Save an evidence folder for each request' ticked in Settings",

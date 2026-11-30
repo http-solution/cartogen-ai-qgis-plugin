@@ -46,6 +46,16 @@ class TestLoadTabularTwice(unittest.TestCase):
         self.assertEqual(len(QgsProject.instance().mapLayersByName("forecast")), 1)
         self.assertEqual(second["feature_count"], 2)
 
+    def test_the_same_file_under_another_layer_name_is_still_the_same_table(self):
+        # rc9 Windows run, row C1: after 'already loaded' the model retried with layer_name 'smoke_inform_2' and a second copy was added.
+        from cartogen_ai.core.agent.tools.vector_tools import load_tabular_data_as_layer
+        load_tabular_data_as_layer(self.path, layer_name="forecast", as_table=True)
+        again = load_tabular_data_as_layer(self.path, layer_name="forecast_2", as_table=True)
+        self.assertTrue(again.get("already_loaded"), again)
+        self.assertEqual(again["layer_name"], "forecast")
+        self.assertEqual(len(QgsProject.instance().mapLayersByName("forecast_2")), 0)
+        self.assertEqual(len(QgsProject.instance().mapLayers()), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

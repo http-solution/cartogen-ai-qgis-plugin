@@ -1140,8 +1140,11 @@ def _already_loaded_result(layer):
     load_tabular_data_as_layer (LR-21, no behaviour change).
 
     1.18.2 hand test D5 (2026-10-26): the same CSV was loaded three times in one turn until the loop guard stopped it. Each call silently added
-    another copy and said "success", so the model never learned the table was already there. A second identical load now adds nothing and says so."""
-    for existing in QgsProject.instance().mapLayersByName(layer.name()):
+    another copy and said "success", so the model never learned the table was already there. A second identical load now adds nothing and says so.
+
+    rc9 Windows run, row C1 (2026-11-28): the guard answered 'already loaded' correctly, then the model called again with layer_name 'smoke_inform_2' and got a second copy, because the
+    guard only looked at layers of the SAME NAME. The source string carries the file and the coordinate fields, so the same source under any name is the same table."""
+    for existing in QgsProject.instance().mapLayers().values():
         if existing.source() == layer.source():
             return {
                 "success": True,
