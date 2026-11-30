@@ -217,7 +217,8 @@
     "settings-sections-by-purpose",
     "connections-window",
     "cli-providers-opt-in-settings",
-    "settings-api-provider-test-button"
+    "settings-api-provider-test-button",
+    "cli-account-safeguards"
    ],
    "needs": "QGIS only; no key needed (a bad key is part of the row)",
    "starts_from": "QGIS with the plugin installed, any project",

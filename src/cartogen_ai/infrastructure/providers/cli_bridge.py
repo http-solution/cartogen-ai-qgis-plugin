@@ -26,7 +26,7 @@ import time
 import uuid
 
 from ...core.logger import log_event
-from . import cli_flags, cli_locator
+from . import cli_flags, cli_locator, cli_safeguards
 from .base import BaseAiProvider
 
 DEFAULT_TIMEOUT_SECONDS = 180
@@ -780,6 +780,31 @@ def parse_agy_models(text):
     return slugs
 
 
+class _SettingsStore:
+    """dict-like view of QgsSettings for cli_safeguards.PolicyBlock (a plain dict outside QGIS, so the offline tests and a headless run work)."""
+
+    def __init__(self):
+        self._fallback = {}
+
+    def get(self, key, default=None):
+        try:
+            from qgis.core import QgsSettings
+            return QgsSettings().value(key, default)
+        except ImportError:
+            return self._fallback.get(key, default)
+
+    def __setitem__(self, key, value):
+        try:
+            from qgis.core import QgsSettings
+            QgsSettings().setValue(key, value)
+        except ImportError:
+            self._fallback[key] = value
+
+
+_AGY_BLOCK = cli_safeguards.PolicyBlock(_SettingsStore())
+_AGY_PACER = cli_safeguards.Pacer()
+
+
 class AgyCliClient(_CliClient):
     """Antigravity (`agy`, stream-json mode) used as a model on the user's own Google login. UNVERIFIED against a real agy; see PLAN-071."""
     label = "Antigravity CLI"
@@ -789,8 +814,20 @@ class AgyCliClient(_CliClient):
     flag_table = cli_flags.AGY_FLAGS
 
     def _invoke(self, exe, system_text, prompt, workdir):
+        # 2026-11-30: the owner's Google account was disabled for a Terms of Service violation after this provider was tested (see cli_safeguards.py). A refused account is never called again until
+        # the block ends, and calls are spaced out so one agent request cannot become a burst of back-to-back processes.
+        if _AGY_BLOCK.active():
+            log_event("cli_policy_block_active", provider=self.log_name, status="refused")
+            raise CliBridgeError(_AGY_BLOCK.message(self.label))
+        cancel = self.cancel_event
+        if not _AGY_PACER.wait(cancelled=lambda: bool(cancel is not None and cancel.is_set())):
+            raise CliBridgeError("The request was cancelled while waiting between Antigravity calls.")
         stdin_text = agy_input(system_text + "\n\n" + prompt)
         code, out, err = self._run_with_flag_fallback(exe, lambda skip: agy_argv(exe, self.model, skip), stdin_text, workdir)
+        if cli_safeguards.looks_like_policy_block((out or "") + "\n" + (err or "")):
+            _AGY_BLOCK.set()
+            log_event("cli_policy_block_set", provider=self.log_name, status="refused", error=True)
+            raise CliBridgeError(_AGY_BLOCK.message(self.label))
         if code != 0 and not out.strip():
             raise CliBridgeError(f"The Antigravity CLI exited with status {code}. Is it signed in (run `agy` once in a terminal)?" + _stderr_tail(err))
         try:

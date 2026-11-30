@@ -97,6 +97,13 @@ class TestParseAgyStream(unittest.TestCase):
 
 
 class TestAgyClient(unittest.TestCase):
+    def setUp(self):
+        # the client now spaces its calls out and remembers a refused account (cli_safeguards); these tests run several calls in a row on a fresh, unblocked, unpaced client
+        from cartogen_ai.infrastructure.providers import cli_safeguards as sg
+        for patcher in (mock.patch.object(cb, "_AGY_BLOCK", sg.PolicyBlock({})), mock.patch.object(cb, "_AGY_PACER", sg.Pacer(min_gap=0))):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
     def _complete(self, code, out, err=""):
         runs = []
 
