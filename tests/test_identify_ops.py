@@ -55,3 +55,25 @@ class TestCheck(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMetreRadius(unittest.TestCase):
+    """rc9 hand row C6: 500 m on a lat/lon layer became 0.005 degrees by the model's own arithmetic. radius_m lets the tool do it right."""
+
+    def test_a_metre_radius_is_checked(self):
+        for bad in (0, -5, "far", float("nan"), 100_001):
+            self.assertIn("radius_m", io.metre_radius_problem(None, bad) or "", bad)
+        self.assertIsNone(io.metre_radius_problem(None, 500))
+        self.assertIsNone(io.metre_radius_problem(0, 500))
+        self.assertIsNone(io.metre_radius_problem(None, None))
+
+    def test_both_radii_together_are_refused(self):
+        self.assertIn("not both", io.metre_radius_problem(0.005, 500))
+
+    def test_degree_radii_follow_the_latitude(self):
+        dlat, dlon = io.degree_radii(500, 0)
+        self.assertAlmostEqual(dlat, 500 / 111_320.0)
+        self.assertAlmostEqual(dlon, dlat)
+        _, dlon60 = io.degree_radii(500, 60)
+        self.assertAlmostEqual(dlon60, dlat * 2, places=6)          # at 60 degrees a degree of longitude is half as long, so twice as many degrees
+        self.assertTrue(io.degree_radii(500, 90)[1] < float("inf"))   # the pole does not divide by zero

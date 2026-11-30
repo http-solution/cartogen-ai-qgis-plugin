@@ -257,7 +257,22 @@ def _visible_layer_field_names():
     return names
 
 
-def _page_geometry(page_orientation):
+REPORT_PORTRAIT_MAP_SHRINK_MM = 62       # a report page in portrait gives this much of the map's height to its text panel (see _page_geometry)
+
+
+def _label_fits(label, text, margin=1.03):
+    """True when `text` fits the height of `label` with a margin for the renderer's own line spacing. Why (rc9 hand rows C20, C25): the character budget alone let a report text need
+    1.5 to 1.7 times its box. Never raises: a failed measurement counts as fitting, so the layout is still made. Needs QGIS."""
+    try:
+        from . import layout_style
+        return layout_style.body_label_needed_mm(label, text) * margin <= label.rect().height()
+    except Exception as e:
+        from ...logger import log_event
+        log_event("report_text_fit_failed", tag="Agent", error_class=type(e).__name__)
+        return True
+
+
+def _page_geometry(page_orientation, report=False):
     """Item positions in mm for the two-column layout (map left, legend/scalebar/summary column right, or stacked
     below the map in portrait). Split out of create_print_layout unchanged; the comments record the live checks."""
     info_row_h = 6
@@ -266,7 +281,9 @@ def _page_geometry(page_orientation):
     portrait = str(page_orientation).lower() == "portrait"
     _page_width, page_height = (210, 297) if portrait else (297, 210)
     if portrait:
-        map_x, map_y, map_w, map_h = 15, 26, 180, 190 - (info_row_h + info_row_gap)
+        # A report template (sitrep, field_report, change_report, epi_bulletin) needs a real text panel: with the full-height map the panel is the 6 mm floor below, too small even for the
+        # standing note, so the note ran over the footer (measured in a real QGIS 2026-11-30). The map gives up the height instead; other templates keep the proven geometry.
+        map_x, map_y, map_w, map_h = 15, 26, 180, 190 - (info_row_h + info_row_gap) - (REPORT_PORTRAIT_MAP_SHRINK_MM if report else 0)
         col_x, col_w = 15, 180
         info_y, info_h = map_y + map_h + 2, info_row_h
         # legend_h shrunk 45->35 (2026-09-11, BUG-2026-09-11-1) to help
@@ -299,12 +316,14 @@ def _page_geometry(page_orientation):
     else:
         map_x, map_y, map_w, map_h = 15, 26, 175, 155 - (info_row_h + info_row_gap)
         col_x, col_w = 195, 95
-        legend_y, legend_h = map_y, 88
+        # A report template gives its text panel 26 mm of the legend's height (measured in a real QGIS 2026-11-30: with the reading guide, figures, sources and the standing note the text needs
+        # about 70 to 85 mm, the 78 mm panel was too short, and the guide was dropped or the note ran over the footer). Other templates keep the proven 88 / 78.
+        legend_y, legend_h = map_y, (62 if report else 88)
         # body_h shrunk from 87 to 78 (2026-09-02) to leave room for the
         # standing disclaimer footer below, without touching any of the
         # map/legend/scalebar/title numbers confirmed against a live
         # full-Yemen export.
-        body_y, body_h = legend_y + legend_h + 4, 78
+        body_y, body_h = legend_y + legend_h + 4, (104 if report else 78)
         info_y, info_h = map_y + map_h + 2, info_row_h
         scalebar_y, scalebar_h = info_y + info_h + 3, 12
         north_x, north_y = map_x + map_w - 12, scalebar_y
@@ -832,7 +851,7 @@ def create_print_layout(title: str, page_orientation: str | None = None, output_
         # (Phase 3, 2026-09-19) -- carved out of map_h in both orientations rather than
         # touching any already-live-verified footer/body position (BUG-2026-09-11-1's
         # footer-overlap history is exactly the failure mode this avoids repeating).
-        g = _page_geometry(page_orientation)
+        g = _page_geometry(page_orientation, report=sitrep_args is not None)
         map_x, map_y, map_w, map_h = g.map_x, g.map_y, g.map_w, g.map_h
         col_x, col_w, title_w = g.col_x, g.col_w, g.title_w
         legend_y, legend_h = g.legend_y, g.legend_h
@@ -925,8 +944,12 @@ def create_print_layout(title: str, page_orientation: str | None = None, output_
             if sitrep_args is not None:
                 from . import layout_style
                 summary, figures, srcs, guide, unverified_labels, report_kind = sitrep_args
+                body_label.attemptMove(QgsLayoutPoint(col_x, body_y, LAYOUT_MM))
+                body_label.attemptResize(QgsLayoutSize(col_w, body_h, LAYOUT_MM))       # sized first, so the text can be measured against the real box
+                layout_style.apply_body_format(body_label)                             # and in the font the page is printed with
                 body_label.setText(layout_style.sitrep_body(summary, figures, srcs, guide, max_chars=_text_budget(col_w, body_h),
-                                                            unverified_labels=unverified_labels, kind=report_kind))
+                                                            unverified_labels=unverified_labels, kind=report_kind,
+                                                            fits=lambda candidate: _label_fits(body_label, candidate)))
             else:
                 body_label.setText(_fit_text_to_box(body_text, col_w, body_h))
             layout.addLayoutItem(body_label)

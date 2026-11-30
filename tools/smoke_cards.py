@@ -68,8 +68,17 @@ DO_OVERRIDES = {
 # Text added to a card for a step this agent cannot do as the hand sheet wrote it (2026-11-24 review of every card after the first rc4 run: the agent stopped on A1 because the
 # promised PNG pages did not exist, and the same kind of gap sat in other rows). key -> sentence. tests/test_smoke_cards.py proves every row id here exists.
 APPEND = {
+    "C6-identify-at-point": {
+        "do": (" STEP (3) CHANGED 2026-11-30 (rc9 run: the model turned 500 m into 0.005 degrees by itself): the tool now has a radius in METRES (radius_m) that is converted for the latitude. "
+               "Ask 'what is within 500 m of ...' as the card says; the reply must say 500 m (not 0.005 degrees) and find the point. Also ask once 'what is within 5 degrees of that point': "
+               "that one is refused with the degrees explanation."),
+        "pass_if": " Step (3) passes when the 500 m question finds the point and states 500 m, and the 5-degree question is refused.",
+    },
     "C28-large-download-card": {
-        "do": (" EVIDENCE FOR BOTH CLICKS (added 2026-11-26): the 2026-11-25 run wrote that Cancel and Apply worked, but the plugin log has no line for either click, so that note could not be "
+        "do": (" FIRST A 'WHY THIS PROMPT' PANEL (added 2026-11-30 after the rc9 run, where the agent stopped here and wrote Fail): after your request the chat first shows a panel 'Why this prompt' ending "
+               "'Reply to send this, or tell me what to change.' That panel is NOT the download card. Type yes in the chat box and press Enter: the download card (size in MB, licence line, Apply and Cancel) comes next, "
+               "after a few seconds. Only write that no card appeared if it is still missing about a minute after you replied yes."
+               " EVIDENCE FOR BOTH CLICKS (added 2026-11-26): the 2026-11-25 run wrote that Cancel and Apply worked, but the plugin log has no line for either click, so that note could not be "
                "trusted. After you press Cancel, and again after you press Apply, take a screenshot straight away and write in the observations what you SAW on screen (did the card disappear, "
                "did a line starting with Cancelled or Confirmed appear in the chat). Then read the last lines of the plugin log (the card's evidence folder, log_cartogenai.txt): after an Apply "
                "there must be a line with tool_call, via=apply, status=done or failed. Write that line, or 'no apply line in the log'. If a click is blocked or does nothing, write SKIP for the "

@@ -8,14 +8,16 @@ metadata changelog, CHANGELOG.md, README and this module agree). Checklist: CONT
 releases listed in NEW_MARK_VERSIONS.
 """
 
-WHATS_NEW_VERSION = "1.20.0-rc9"
-NEW_MARK_VERSIONS = ("1.20.0-rc8", "1.20.0-rc9")
+WHATS_NEW_VERSION = "1.20.0-rc10"
+NEW_MARK_VERSIONS = ("1.20.0-rc9", "1.20.0-rc10")
 
 # Headline items of the current version (the full list is the metadata.txt changelog block and CHANGELOG.md).
 WHATS_NEW_ITEMS = [
-    ('A cell size larger than the data is refused up front', "Turning a mesh into a raster with a cell size far larger than the mesh (for example 5 on a mesh 0.01 degrees wide) failed in QGIS 4.2.2 with 'Could not write raster block: writeBlock() called on read-only provider', which never mentions the cell size. The request is now refused before anything runs, with a plain message that names the cell size and suggests a smaller one. A cell size given in other units than the layer's (metres on a degrees layer) is never refused by mistake, and a sensible size still builds the raster."),
-    ('Known limit', "Smoke row C28 and the repeat-download rows W2 and W3 were reproduced and fixed in a real QGIS 4.2.2 on Linux (rc7 and rc8), not on Windows 4.2.3, and it is not known whether the testing agent's Cancel and Apply clicks reached the plugin in the 2026-11-25 run. Those rows still need the testing agent's re-run on your machine."),
-    ('Not hand-tested', 'Everything above is checked by the offline suite and by CI on QGIS 4.2.2, and the cell-size case was run in a real QGIS 4.2.2 (Linux, no screen); none of it has been seen in desktop QGIS. Everything listed under 1.20.0-rc8, rc7, rc6, rc5, rc4, rc3, rc2 and rc1 still applies (smoke rows C28 and C29, issue 510 Connections).'),
+    ('Report page text fits its box', 'On the situation report, field report, change report and epidemic bulletin layouts the text (summary, figures, reading guide, sources and the standing note) ran past its box and over the footer in the 2026-11-29 Windows run (rows C20 and C25), because the box was sized by counting characters. The text is now measured with the real font and shortened until it fits, the standing note and the sources are never the part cut, a portrait report page gives its text panel room (it had 6 mm) and a landscape one 26 mm more. Measured in a real QGIS 4.2.2 for all four templates in both orientations. Not changed: the epidemic bulletin legend still lists the base layer.'),
+    ('A distance in metres at a point', "'What is within 500 m of this point' on a lat/lon layer was turned into 0.005 degrees by the model itself, which is only roughly 500 m and wrong away from the equator. identify_at_point now takes radius_m (metres in any coordinate system); on a lat/lon layer it is converted for the latitude so the search is a true circle on the ground. Giving radius and radius_m together is refused, and a radius of one degree or more is still refused with the degrees explanation."),
+    ('Source lines in a spatial report', "A spatial report written without naming layers (the 'source check' of row W3) had no 'Data source' line although the boundary layer carried a source record. The report now lists the layers that carry a source record (at most 10) when no layers are named; naming layers works as before."),
+    ('Known limits', "The 2026-11-29 Windows run (QGIS 4.2.3, Gemini and Codex CLI) found faults not fixed here: a 1 km task grid over a large area was made instead of refused on Gemini (D5; the Codex CLI refused it correctly), the read-only SQL tool failed on a sort request (B1), loading the same file twice adds a second layer (C1), an elevation profile is placed over other items (E3), and the Antigravity connection check answered ACCOUNT DISABLED (403) from the Google account. Smoke row C28 failed only because the test did not reply yes to the 'Why this prompt' panel; its card now says so. W2 passed."),
+    ('Not hand-tested', 'Everything above is checked by the offline suite and by CI on QGIS 4.2.2 and was run in a real QGIS 4.2.2 (Linux, no screen); none of the new fixes has been seen in desktop QGIS 4.2.3 on Windows. Everything listed under 1.20.0-rc9, rc8, rc7, rc6, rc5, rc4, rc3, rc2 and rc1 still applies.'),
 ]
 
 HUMANITARIAN_WORKFLOWS = [('1. Rapid crisis and base mapping',

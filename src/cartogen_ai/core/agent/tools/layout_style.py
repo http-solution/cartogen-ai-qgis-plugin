@@ -265,14 +265,17 @@ def _shorten(text, limit):
     return text[:limit - 1].rsplit(" ", 1)[0].rstrip(",;: ") + "\u2026"
 
 
-def sitrep_body(summary="", key_figures=None, sources=None, reading_guide="", today=None, max_chars=None, unverified_labels=(), kind="sitrep"):
+def sitrep_body(summary="", key_figures=None, sources=None, reading_guide="", today=None, max_chars=None, unverified_labels=(), kind="sitrep", fits=None):
     """The text panel of the `sitrep` template: SITUATION, KEY FIGURES, HOW TO READ THIS MAP, SOURCES, HANDLING, in that order, leaving out
     any section that has no content. Pure. HANDLING and the preparation date are always present; nothing else is added on the caller's
     behalf.
 
     With `max_chars` (the label box's budget) the text is made to fit by giving up, in this order: the reading guide, the tail of the
     situation summary, then the last key figures. The sources and the handling note are never cut, because plain truncation would
-    remove exactly them (they come last)."""
+    remove exactly them (they come last).
+
+    `fits(text) -> bool` is an optional second test, made with the real font (layout_tools._label_fits). Why: rc9 hand rows C20 and C25 (2026-11-29, Windows): the character budget
+    ignores the heading and blank lines, so the text needed 1.5 to 1.7 times the height of its box and ran over the footer. A text is accepted only when both the budget and `fits` agree."""
     summary_heading, figures_heading, _guide, note_heading, note = REPORT_KINDS.get(kind, REPORT_KINDS["sitrep"])
     summary = str(summary or "").strip()
     figures = list(normalise_key_figures(key_figures))
@@ -297,24 +300,37 @@ def sitrep_body(summary="", key_figures=None, sources=None, reading_guide="", to
         parts.append(handling)
         return "\n\n".join(parts)
 
+    def ok(candidate):
+        return (max_chars is None or len(candidate) <= max_chars) and (fits is None or fits(candidate))
+
     text = build(summary, figures, guide)
-    if max_chars is None or len(text) <= max_chars:
+    if ok(text):
         return text
     text = build(summary, figures, "")
-    if len(text) <= max_chars:
+    if ok(text):
         return text
+    if max_chars is None:
+        max_chars = len(text)                       # only the real-font test was given: start the summary from what it is now and shorten it until that test agrees
     fixed = len(build("", figures, "")) + len(summary_heading + "\n") + 2
     room = max_chars - fixed
-    if summary and room > 0:
+    while summary and room > 0:
         shortened = _shorten(summary, room)
         text = build(shortened, figures, "")
-        if len(text) <= max_chars:
+        if ok(text):
             return text
+        if len(shortened) <= 12:
+            break
+        room = int(room * 0.85)
     while figures:
         figures.pop()
         text = build("", figures, "")
-        if len(text) <= max_chars:
-            return build(_shorten(summary, max_chars - len(text) - 12), figures, "") if summary and max_chars - len(text) > 24 else text
+        if ok(text):
+            if summary and max_chars - len(text) > 24:
+                for room in range(max_chars - len(text) - 12, 24, -max(8, (max_chars - len(text)) // 8)):
+                    longer = build(_shorten(summary, room), figures, "")
+                    if ok(longer):
+                        return longer
+            return text
     return build("", [], "")
 
 
@@ -902,17 +918,32 @@ def _style_info(layout, today):
     label.setTextFormat(text_format(TYPE_SCALE["info"], PALETTE["muted"]))
 
 
+BODY_MARGIN_X_MM, BODY_MARGIN_Y_MM = 2.0, 1.5
+
+
+def apply_body_format(label):
+    """The panel font, colour and margins of the BODY_TEXT label. Called before the text is fitted (so the fit uses the font the page is printed with) and again when the layout is styled."""
+    label.setTextFormat(text_format(TYPE_SCALE["panel"], PALETTE["text"]))
+    label.setMarginX(BODY_MARGIN_X_MM)
+    label.setMarginY(BODY_MARGIN_Y_MM)
+
+
+def body_label_needed_mm(label, text):
+    """Height in mm that `text` needs inside `label`: the label's real font through measured_text_height_mm, wrapped at its width less the side margins, plus its top and bottom margins.
+    Why: body_text_height_mm is an estimate (0.5 em per character); on 2026-11-30 a real QGIS showed report texts needing 1.5 to 1.7 times the estimated box (rc9 rows C20, C25). Needs QGIS."""
+    fmt = label.textFormat()
+    return measured_text_height_mm(text, label.rect().width(), fmt.font(), fmt.size(), label.marginX(), label.marginY())
+
+
 def _style_body(layout, layout_mm):
     label = layout.itemById("BODY_TEXT")
     if label is None:
         return
-    label.setTextFormat(text_format(TYPE_SCALE["panel"], PALETTE["text"]))
+    apply_body_format(label)
     _panel(label, layout_mm)
-    label.setMarginX(2.0)
-    label.setMarginY(1.5)
     with contextlib.suppress(Exception):  # size the panel to its text instead of leaving a page-tall empty box (#129)
         size = label.rect()
-        needed = body_text_height_mm(label.text(), size.width(), TYPE_SCALE["panel"])
+        needed = max(body_text_height_mm(label.text(), size.width(), TYPE_SCALE["panel"]), body_label_needed_mm(label, label.text()) * 1.03)
         if needed < size.height():
             label.attemptResize(QgsLayoutSize(size.width(), needed, layout_mm))
 

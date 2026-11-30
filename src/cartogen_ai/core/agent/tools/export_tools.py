@@ -825,6 +825,25 @@ def _layer_provenance_entries(source_layers):
     return entries
 
 
+_MAX_DEFAULT_SOURCE_LAYERS = 10
+
+
+def _layers_with_source_records():
+    """Names of the project layers that carry a data-source record (where fetched data came from), for a report asked without `source_layers`.
+    Why (hand run rc9, row W3, 2026-11-29): a 'source check' report written WITHOUT source_layers held only the model's sentence, no 'Data source:' line, although
+    the project's boundary layer had a source record: the section appeared only when the model remembered to name the layer. Only layers with such a record are
+    listed (not every layer), so a report on an ordinary project is unchanged; capped so a project with many fetched layers does not flood the report. Never raises."""
+    try:
+        from qgis.core import QgsProject
+        from .. import source_record
+        names = [layer.name() for layer in QgsProject.instance().mapLayers().values() if source_record.collect(layer, _find_layer_by_name)]
+        return names[:_MAX_DEFAULT_SOURCE_LAYERS]
+    except Exception as e:
+        from ...logger import log_event
+        log_event("report_default_sources_failed", tag="Agent", error_class=type(e).__name__)
+        return []
+
+
 def _format_lineage_entry(h):
     sources = f" (from: {', '.join(h['sources'])})" if h.get("sources") else ""
     params = h.get("params") or {}
@@ -914,7 +933,7 @@ def generate_spatial_report(title, insights, source_layers=None):
     report = f"## 📊 Spatial Report: {title}\n\n{insights}"
 
     from .. import source_record
-    entries = _layer_provenance_entries(source_layers)
+    entries = _layer_provenance_entries(source_layers or _layers_with_source_records())
     if entries:
         lines = ["", "### Data Sources & Provenance"]
         for entry in entries:
