@@ -68,6 +68,21 @@ def legend_layer_ids(entries):
     return keep
 
 
+def drop_layers_under_looks(ids, entries):
+    """`ids` without the layers that a visible look layer was made from. Pure.
+
+    rc9 Windows run, row C25 (2026-11-29): an epidemic bulletin listed the base layer `smoke_districts_cases` in its legend next to the rate layer made from it, and its own symbol showed through
+    the hatch that marks suppressed districts. entries: {id, name, visible, look (the layer carries a cartogen_look), sources (names from its lineage)}. Only a VISIBLE look layer hides its sources,
+    and a layer that is itself a look layer is never dropped."""
+    hidden = set()
+    for e in entries:
+        if e.get("visible") and e.get("look"):
+            hidden.update(str(n) for n in (e.get("sources") or []))
+    names = {e["id"]: e.get("name") for e in entries}
+    looks = {e["id"] for e in entries if e.get("look")}
+    return [i for i in ids if i in looks or names.get(i) not in hidden]
+
+
 # --- access-map template: how the layers a service-area / access analysis leaves behind are ordered and explained.
 ACCESS_PARTS = (            # (name fragment, rank, plain-language reading-guide line)
     ("_reachable_area", 0, "Shaded area: the reachable area within the chosen travel cost."),
@@ -795,14 +810,14 @@ def installed_font(family):
     return None, f"font '{family}' is not installed on this computer; the default font is used"
 
 
-def apply_layout_style(layout, layout_mm, project=None, today=None, template="standard", sources=None, branding=None, view_known=True):
+def apply_layout_style(layout, layout_mm, project=None, today=None, template="standard", sources=None, branding=None, view_known=True, drop_look_sources=False):
     """Styles the items create_print_layout made. `branding` is a map profile (logo, masthead colours, font). Returns
     {'warnings': [...], 'legend_layers': [names], 'classification': str}."""
     branding = branding or {}
     family, font_warning = installed_font(branding.get("font_family"))
     _ACTIVE_FONT["family"] = family
     try:
-        report = _apply_layout_style(layout, layout_mm, project, today, template, sources, branding, view_known)
+        report = _apply_layout_style(layout, layout_mm, project, today, template, sources, branding, view_known, drop_look_sources)
     finally:
         _ACTIVE_FONT["family"] = None
     if font_warning:
@@ -810,13 +825,19 @@ def apply_layout_style(layout, layout_mm, project=None, today=None, template="st
     return report
 
 
-def _apply_layout_style(layout, layout_mm, project, today, template, sources, branding, view_known=True):
+def _apply_layout_style(layout, layout_mm, project, today, template, sources, branding, view_known=True, drop_look_sources=False):
     warnings = []
     if not QGIS_AVAILABLE:
         return {"warnings": ["QGIS not available"], "legend_layers": [], "classification": ""}
     project = project or QgsProject.instance()
     entries = visible_layer_entries(project)
     ids = legend_layer_ids(entries)
+    if drop_look_sources:
+        with contextlib.suppress(Exception):          # a legend that keeps the base layer is better than no layout
+            from ..lineage import get_layer_lineage
+            marked = [{**e, "look": bool(e["layer"].customProperty("cartogen_look", "")),
+                       "sources": [n for h in get_layer_lineage(e["layer"]) for n in (h.get("sources") or []) if isinstance(n, str)]} for e in entries]
+            ids = drop_layers_under_looks(ids, marked)
     if template == "access_map":
         ids = order_for_access_map(ids, {e["id"]: e["name"] for e in entries})
     by_id = {e["id"]: e["layer"] for e in entries}

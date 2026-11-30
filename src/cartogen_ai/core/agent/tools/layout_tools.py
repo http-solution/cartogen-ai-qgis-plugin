@@ -455,6 +455,8 @@ def _add_report_fields(res_msg, style_report, warnings):
 def _export_layout(layout, output_path, dpi):
     """Exports by file extension; returns an error dict, or None on success."""
     ext = os.path.splitext(output_path)[1].lower()
+    from .layout_wait import wait_for_items
+    wait_for_items(layout)          # items drawn by a background job (an elevation profile) must be finished, or the file holds an empty frame (DEF-38)
     exporter = QgsLayoutExporter(layout)
     if ext == ".pdf":
         pdf_settings = QgsLayoutExporter.PdfExportSettings()
@@ -977,7 +979,8 @@ def create_print_layout(title: str, page_orientation: str | None = None, output_
         try:
             from . import layout_style
             style_report = layout_style.apply_layout_style(layout, LAYOUT_MM, template="access_map" if template == "access_map" else "standard", sources=sources,
-                                                         branding=request["profile"], view_known=canvas is not None)
+                                                         branding=request["profile"], view_known=canvas is not None,
+                                                         drop_look_sources=(template == "epi_bulletin"))
         except Exception as style_error:
             style_report = {"warnings": [f"layout styling failed: {style_error}"]}
 
@@ -1183,6 +1186,8 @@ def export_layout_atlas(layout_name: str, coverage_layer_name: str, output_direc
                 out_path = os.path.join(output_directory, f"{safe_name}.{output_format}")
                 if os.path.exists(out_path):
                     overwritten.append(out_path)
+                from .layout_wait import wait_for_items
+                wait_for_items(layout)
                 exporter = QgsLayoutExporter(layout)
                 if output_format == "pdf":
                     result = exporter.exportToPdf(out_path, settings)

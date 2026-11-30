@@ -154,7 +154,17 @@ def edit_parts_and_rings(layer_name, feature_id, action, geometry_wkt=None, part
             arguments.update(action="delete_ring", part_index=hole[0], ring_index=hole[1])
         elif part is not None:
             arguments["part_index"] = part
-        return preview("edit_parts_and_rings", arguments, f"{sentence} of feature {fid} in '{layer_name}' ({label} now {measure:g}, {parts} part(s)).",
+        # rc9 Windows run, row C3: "area now 3.0014e+06" before cutting a hole and "area now 2.9914e+06" before filling it were both right (the area BEFORE the change) but read as the result, so
+        # the tester called them off by 10,000. The preview now also says what the area (or length) will be after, measured on a copy of the geometry; nothing is changed.
+        after_text = ""
+        try:
+            probe = QgsGeometry(geometry)
+            _change(act, probe, shape_rings, geometry_wkt, part, hole)
+            after_text = f"; about {(probe.area() if is_polygon else probe.length()):g} after"
+        except Exception as e:
+            from ...logger import log_event
+            log_event("parts_preview_after_failed", tag="Agent", error_class=type(e).__name__)
+        return preview("edit_parts_and_rings", arguments, f"{sentence} of feature {fid} in '{layer_name}' ({label} now {measure:g}{after_text}, {parts} part(s)).",
                        f"layer.startEditing()\ngeometry = layer.getFeature({fid}).geometry()\ngeometry.{_METHOD[act]}(...)\n"
                        "layer.changeGeometry(feature_id, geometry)\nlayer.commitChanges()")
     from ._edit_session import EditError, edit_command

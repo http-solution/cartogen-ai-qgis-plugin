@@ -40,6 +40,16 @@ class TestEditPartsAndRingsLive(unittest.TestCase):
         self.assertEqual(out.get("status"), "PREVIEW_REQUIRED")
         self.assertAlmostEqual(layer.getFeature(fid).geometry().area(), 100.0)
 
+    def test_the_preview_says_the_area_after_as_well_as_now(self):
+        # rc9 Windows run, row C3: 'area now' is the area BEFORE the change and was read as the result.
+        layer, fid = self._layer("Polygon", SQUARE, "sq")
+        cut = self._call(layer, fid, action="add_ring", geometry_wkt=HOLE)
+        self.assertIn("area now 100; about 84 after", cut["rationale"], cut)
+        self._call(layer, fid, action="add_ring", geometry_wkt=HOLE, confirmed=True)
+        fill = self._call(layer, fid, action="fill_ring", x=5.0, y=5.0)
+        self.assertIn("area now 84; about 100 after", fill["rationale"], fill)
+        self.assertAlmostEqual(layer.getFeature(fid).geometry().area(), 84.0)          # a preview changes nothing
+
     def test_a_hole_takes_the_area_to_84_and_filling_it_restores_100(self):
         layer, fid = self._layer("Polygon", SQUARE, "sq")
         out = self._call(layer, fid, action="add_ring", geometry_wkt=HOLE, confirmed=True)

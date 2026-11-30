@@ -156,6 +156,33 @@ class TestReportLayouts(unittest.TestCase):
                     self.assertLessEqual(needed, body.rect().height() + 0.01, f"text needs {needed:.1f} mm, box is {body.rect().height():.1f} mm")
                     self.assertLessEqual(body.pos().y() + needed, footer.pos().y(), "the text runs over the footer")
 
+    def test_the_bulletin_legend_leaves_out_the_base_layer_a_visible_look_layer_was_made_from(self):
+        """rc9 Windows run, row C25: the base layer was in the bulletin legend next to the rate layer made from it, and its own symbol showed through the hatch."""
+        from cartogen_ai.core.agent.lineage import tag_layer_lineage
+        from cartogen_ai.core.agent.tools.layout_tools import create_print_layout
+        base = QgsProject.instance().mapLayersByName("fields")[0]
+        rates = QgsVectorLayer("Polygon?crs=EPSG:4326&field=name:string&field=rate:double", "fields_rates", "memory")
+        feats = []
+        for f0 in base.getFeatures():
+            f = QgsFeature(rates.fields())
+            f.setGeometry(f0.geometry())
+            f.setAttributes([f0["name"], 1.0])
+            feats.append(f)
+        rates.dataProvider().addFeatures(feats)
+        rates.setCustomProperty("cartogen_look", "rate")
+        QgsProject.instance().addMapLayer(rates)
+        tag_layer_lineage(rates, "calculate_health_rates", {"layer_name": "fields"}, ["fields"], [base.id()])
+        result = create_print_layout("Epidemic bulletin", template="epi_bulletin", body_text="Cases to 2026-11-08")
+        self.assertTrue(result.get("success"), result)
+        layout = QgsProject.instance().layoutManager().layoutByName(result["layout_name"])
+        legend = layout.itemById("LEGEND")
+        listed = [n.name() for n in legend.model().rootGroup().findLayers()]
+        self.assertIn("fields_rates", listed)
+        self.assertNotIn("fields", listed)
+        other = create_print_layout("Standard", body_text="x")                 # other templates keep listing every visible layer
+        legend2 = QgsProject.instance().layoutManager().layoutByName(other["layout_name"]).itemById("LEGEND")
+        self.assertIn("fields", [n.name() for n in legend2.model().rootGroup().findLayers()])
+
     def test_sitrep_is_unchanged_and_an_unknown_template_is_the_standard_layout(self):
         from cartogen_ai.core.agent.tools import layout_style as ls
         from cartogen_ai.core.agent.tools.layout_tools import create_print_layout
