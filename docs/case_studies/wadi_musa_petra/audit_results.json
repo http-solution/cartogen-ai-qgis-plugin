@@ -1,0 +1,105 @@
+{
+ "dem_difference_in_basin_m": {
+  "mean": -2.91,
+  "rmse": 6.81,
+  "p05": -9.8,
+  "p95": 3.1
+ },
+ "area_at_outlet_cell_and_each_cell_downstream_km2": {
+  "copernicus": [
+   78.7,
+   101.9,
+   101.9,
+   101.9,
+   102.0,
+   102.0,
+   102.0,
+   102.0,
+   102.0
+  ],
+  "srtm": [
+   0.0,
+   0.0,
+   101.9,
+   101.9,
+   102.1,
+   102.1,
+   102.1,
+   102.1,
+   102.1
+  ]
+ },
+ "basin_area_km2": {
+  "copernicus": 78.68,
+  "srtm_same_outlet": 0.01
+ },
+ "basin_overlap_jaccard": 0.0,
+ "stage_1m_area_km2": {
+  "copernicus": 1.99,
+  "srtm": 2.37,
+  "jaccard": 0.513
+ },
+ "stage_3m_area_km2": {
+  "copernicus": 2.55,
+  "srtm": 3.05,
+  "jaccard": 0.554
+ },
+ "stage_5m_area_km2": {
+  "copernicus": 3.38,
+  "srtm": 3.98,
+  "jaccard": 0.594
+ },
+ "stage_area_if_stage_is_off_by_pm_1m_at_3m_km2": {
+  "2m": 2.22,
+  "3m": 2.55,
+  "4m": 2.95
+ },
+ "base_shares": {
+  "VL": 32.2,
+  "L": 33.1,
+  "M": 25.1,
+  "H": 7.0,
+  "VH": 2.6
+ },
+ "variants_vs_base": {
+  "equal weights": {
+   "kappa": 0.14,
+   "same_class_percent": 28.1,
+   "high_or_very_high_percent": 58.0,
+   "high_class_overlap_jaccard": 0.17
+  },
+  "slope flipped (steep = high, as the paper's text implies)": {
+   "kappa": -0.22,
+   "same_class_percent": 6.3,
+   "high_or_very_high_percent": 27.4,
+   "high_class_overlap_jaccard": 0.23
+  },
+  "no land-cover factor": {
+   "kappa": 0.61,
+   "same_class_percent": 71.4,
+   "high_or_very_high_percent": 16.0,
+   "high_class_overlap_jaccard": 0.6
+  },
+  "HAND weight halved": {
+   "kappa": 0.29,
+   "same_class_percent": 44.2,
+   "high_or_very_high_percent": 32.7,
+   "high_class_overlap_jaccard": 0.29
+  }
+ },
+ "srtm_instead_of_copernicus": {
+  "kappa": 0.67,
+  "same_class_percent": 76.2,
+  "high_or_very_high_percent": 9.0,
+  "high_class_overlap_jaccard": 0.59
+ },
+ "spearman_between_factor_scores": {
+  "HAND~slope": -0.02,
+  "HAND~accumulation": 0.67,
+  "HAND~curve number": -0.01,
+  "slope~accumulation": -0.03,
+  "slope~curve number": 0.04,
+  "accumulation~curve number": 0.07
+ },
+ "note_hand_zero_cells_in_basin_percent": 2.45
+}

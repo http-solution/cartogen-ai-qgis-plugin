@@ -1,6 +1,6 @@
 # Case study: flash-flood mapping for the Wadi Musa - Petra catchment, Jordan
 
-Date: 2026-12-01. Status: prototype run on real data; **a screening study, not a hazard assessment**. Written because the owner asked for maps like three reference
+Date: 2026-12-01. Status: prototype run on real data; **a screening study, not a hazard assessment**. **Corrected the same day after an independent audit: read `AUDIT_2026-12-01.md` first; where this page and the audit differ, the audit and the corrections marked "corrected" below win.** Written because the owner asked for maps like three reference
 examples (a watershed and stream map, a DEM map with streams and a boundary, and a four-class flood hazard map of a town) and said the earlier answer avoided the work.
 Everything below was run for real in QGIS 4.2.2 on downloaded data; the numbers are in `results.json`, the maps are the four PNG files in this folder.
 
@@ -30,7 +30,7 @@ Analytical Hierarchy (AHP) Modeling", *Water* 2024, 16(16), 2283, <https://doi.o
 
 | Need | Source | Resolution / size | Licence (as listed by the provider) | Status in this study |
 |---|---|---|---|---|
-| Elevation | Copernicus DEM GLO-30, AWS open data bucket `copernicus-dem-30m`, tile N30E035 | 30 m, 43 MB tile | Copernicus DEM licence (free, attribution) | **Downloaded and used** (window 603 x 532 cells, 414 - 1,733 m) |
+| Elevation | Copernicus DEM GLO-30, AWS open data bucket `copernicus-dem-30m`, tile N30E035 | 30 m, 43 MB tile | Copernicus DEM licence (free, attribution). A surface model (buildings and trees included); the public release does not cover every country | **Downloaded and used** (window 603 x 532 cells, 414 - 1,733 m) |
 | Elevation (cross-check) | SRTM 1 arc-second, AWS terrain tiles, tile N30E035 | 30 m, 26 MB | public domain (NASA/USGS) | Downloaded, not used |
 | Roads | OpenStreetMap through Humanitarian OpenStreetMap Team / HDX, `hotosm_jor_roads` | GeoPackage 86 MB (all Jordan) | ODbL | **Downloaded and used** (1,461 line parts in the window) |
 | Buildings | same, `hotosm_jor_buildings` | GeoPackage 83 MB (all Jordan) | ODbL | **Downloaded and used** (1,315 buildings in the window; OSM completeness here is not checked) |
@@ -62,24 +62,23 @@ directions, flow accumulation, Strahler order, HAND. Steps (scripts: `analysis.p
 
 ## 5. Results
 
-**Catchment (the strongest result).** Measured on the real DEM, the basin reaches 78.1-78.3 km2 and stays there for about 1.2 km of channel before a large tributary
-(+23 km2) joins. The basin at 3.87 km below the centre of Petra, elevation 555 m, is **78.68 km2 against the published 79.03 km2 (-0.4 %)**. The paper gives no outlet
-coordinates, so which point it used is an inference; the plateau is the natural place for a catchment to end. The tool run with its default 8 km window gave 73.85 km2 and warned
+**Catchment (corrected: consistent, not validated).** Measured on the real DEM, the basin reaches 78.1-78.3 km2 and stays there for about 1.2 km of channel before a large tributary
+(+23 km2) joins. The basin at 3.87 km below the centre of Petra, elevation 555 m, is **78.68 km2, consistent with the published 79.03 km2**. This is not a validation: the outlet cell was chosen to be the one closest to the published area; the cell 30 m further down has 101.9 km2 (+30 %); the same cell on the SRTM DEM has area 0; only the area was compared, not the shape; and the paper gives no outlet coordinates and used its own 12.5 m and 5 m DEMs. The tool run with its default 8 km window gave 73.85 km2 and warned
 that the basin touches the DEM edge, which is correct behaviour but means a user needs a bigger DEM for a basin this size (finding G2 in the plan).
 
 **Susceptibility classes in the basin** (prototype, relative, uncalibrated): very low 32.2 %, low 33.1 %, moderate 25.1 %, high 7.0 %, very high 2.6 % (breaks 1.39 / 1.67 /
 2.12 / 3.15 on the 1-5 score). The published map has 13 / 24.2 / 31 / 22.5 / 9.2 %. **These do not agree** and are not expected to: the prototype has no rainfall (0.27 of the paper's weight) and no
 flood control points (0.12), uses different scoring tables, and natural breaks spread whatever distribution it is given. The class shares prove nothing either way. What can be
 compared is where the high classes fall: the paper says highest susceptibility is where the three main wadis meet at the base of the mountains in the west and centre. The prototype puts
-its high and very high classes along the main wadis and at their junctions (`map3`), which is consistent in kind, but this was judged by eye on a map, not measured, because the paper's raster is not available.
+its high and very high classes along the main wadis and at their junctions (`map3`), but that is circular: HAND, flow accumulation and slope are computed from the channel network, so the classes follow the channels by construction. It is not evidence of agreement. The audit shows the classes change a great deal with defensible alternative weights and DEMs (kappa -0.22 to 0.67; 9 % to 58 % of the basin in the high classes).
 
-**Exposure (OSM only).** Of 1,162 buildings in the basin, 15 are in the very high and 166 in the high class (15.6 % together); 17 stand within 1 m of a channel's height, 34 within 5 m.
+**Exposure (OSM only; corrected: unreliable at this resolution).** The counts within 1 m and 2 m of channel height are identical (17), which means those buildings sit on channel cells of a 30 m surface model; two DEMs of this ground differ by 6.8 m RMSE, more than the stages mapped. Of 1,162 buildings in the basin, 15 are in the very high and 166 in the high class (15.6 % together); 17 stand within 1 m of a channel's height, 34 within 5 m.
 Roads: 267.8 km in the basin, 19.5 km (7.3 %) within 2 m of channel height, 28.1 km within 5 m. OSM is incomplete in places, so these are minimums for the mapped objects, not counts of what exists.
 
 ## 6. What this does and does not show
 
-- Shows: the plugin's hydrology runs on a real 79 km2 catchment and reproduces the published catchment area within 0.4 %; the maps of examples 1 and 2 can be produced from open data in minutes; open data for a hazard-style map exists and downloads.
-- Does **not** show: that the susceptibility map is right. It is uncalibrated and unvalidated, has no rainfall, and its class shares differ from the published ones. The stage map is a scenario (a water level is assumed; no discharge, no hydraulics, no culverts, no debris). Neither may be used for design, insurance, evacuation or planning decisions.
+- Shows: the plugin's hydrology runs on a real 79 km2 catchment and finds a natural outlet at an area consistent with the published one (not a validation, see section 5); the maps of examples 1 and 2 can be produced from open data in minutes; open data for a hazard-style map exists and downloads.
+- Does **not** show: that the susceptibility map is right. It is uncalibrated and unvalidated, has no rainfall, and its class shares differ from the published ones. The stage map is a scenario (a water level is assumed; no discharge, no hydraulics, no culverts, no debris) and is **not robust at 30 m**: the footprints from two DEMs overlap by 55 %, and a stage off by 1 m changes the area by -13 % / +16 %. Its depth classes below the DEM's vertical error carry no information. Neither may be used for design, insurance, evacuation or planning decisions.
 - A DEM at 30 m smooths a Siq a few metres wide. Street-level hazard like example 3 needs the 0.5 m UAV terrain or a lidar DEM.
 
 ## 7. Gaps against the reference maps
@@ -90,7 +89,7 @@ Roads: 267.8 km in the basin, 19.5 km (7.3 %) within 2 m of channel height, 28.1
 4. The layout has no poster template with a coordinate grid, per-layer legend and inset map; `engineering_sheet` is a drawing sheet.
 5. No validation data (recorded flood points).
 
-## 8. Next steps
+## 8. Next steps (revised after the audit)
 
 See `docs/plans/PLAN-075-flood-hazard-mapping-programme.md` for phases, tools to build, data to obtain, validation metrics and the decisions needed from the owner.
 
