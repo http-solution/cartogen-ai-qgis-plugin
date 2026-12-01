@@ -8,7 +8,7 @@ A persona is a lens, not a gate: it changes which tools are suggested first and 
 |---|---|---|---|---|---|---|---|
 | 1 | GIS Generalist | 0 | 5 | 3 | 0 | 0 | 0 |
 | 2 | Humanitarian Aid / Crisis Response | 0 | 6 | 3 | 0 | 0 | 6 |
-| 3 | Engineering / Infrastructure | 0 | 13 | 0 | 1 | 0 | 14 |
+| 3 | Engineering / Infrastructure | 0 | 14 | 0 | 1 | 0 | 15 |
 | 4 | Urban Planning / Local Government | 0 | 5 | 5 | 0 | 0 | 5 |
 | 5 | Logistics / Supply Chain | 0 | 4 | 4 | 1 | 0 | 4 |
 | 6 | Agriculture / Food Security | 0 | 6 | 2 | 0 | 1 | 5 |
@@ -127,6 +127,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - Basin and peak flow screening: `delineate_watershed` -> `extract_stream_network` -> `calculate_hand` -> `assess_watershed_hydrology_request` -> `calculate_rational_watershed_peak_flow`
 - Flood scenario and earthworks (screening): `flood_footprint_bathtub` -> `calculate_cut_fill` -> `viewshed_analysis`
 - Water surface along the main channel for a stated discharge (screening model): `fetch_dem` -> `delineate_watershed` -> `calculate_water_surface_profile`
+- Export the modelled sections to HEC-RAS and compare an engineer's run with the screening model: `calculate_water_surface_profile` -> `export_hecras_geometry` -> `compare_with_hecras_results`
 - Design flood from a stated storm, then the water depth it gives (screening chain): `delineate_watershed` -> `calculate_design_flood` -> `calculate_water_surface_profile`
 
 **Tasks in the register:**
@@ -145,6 +146,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - 39.11 Model the water depth and velocity along the main channel for a discharge the user states and sources (a one-dimensional steady screening model, never a forecast)
 - 39.12 Plan the open data for a flood or watershed study anywhere and name what only a local authority can supply
 - 39.13 Compute a design flood for a basin from a stated rainfall depth, curve number and time of concentration, then the water depth it gives (a screening chain, never a forecast)
+- 39.14 Export the modelled cross-sections to HEC-RAS for an engineer to run, then compare HEC-RAS's water levels with the plugin's against a pass band (a check, not a validation)
 
 **Available (checked by automatic tests):**
 
@@ -160,6 +162,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - static flood footprint at a stated water level (a scenario, not a forecast) [flood_footprint_bathtub]
 - viewshed from a point [viewshed_analysis]
 - water surface, depth and velocity along the main channel for a stated discharge (one-dimensional, steady, a screening model) [calculate_water_surface_profile]
+- HEC-RAS exchange: the plugin's sections as a HEC-RAS import file, and a per-station comparison with an engineer's HEC-RAS results against a stated pass band (the file has not been confirmed to open in HEC-RAS) [export_hecras_geometry]
 - design flood from a stated rainfall, curve number and time of concentration (NRCS method, screening) [calculate_design_flood]
 
 **Out of scope:**
@@ -176,6 +179,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - State the datum and the DEM resolution behind every terrain figure.
 - A flood footprint is a static water level on a DEM: say it is a scenario, not a forecast and not a hydraulic simulation, and give the datum of the level.
 - Landslide susceptibility is a screening with layers and weights the user supplies: no calibration, no validation against past slides; never call it a hazard map.
+- A HEC-RAS comparison is evidence about the screening model only after an engineer has run HEC-RAS on the plugin's own export with the same discharge, boundary and roughness; the export file has not been confirmed to open in HEC-RAS, and passing the band is not a validation.
 
 
 ## 4. Urban Planning / Local Government

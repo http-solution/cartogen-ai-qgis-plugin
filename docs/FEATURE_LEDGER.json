@@ -3907,6 +3907,27 @@
     ],
     "hand_verified": "CI only; offline. Not compared with HEC-HMS or with a gauged flood (PLAN-075 item B acceptance needs an engineer's HEC-HMS run on identical inputs). The method's applicability outside small US agricultural watersheds is the caller's assumption and is stated in every reply.",
     "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "hecras-exchange-geometry-and-comparison",
+    "feature": "export_hecras_geometry writes the plugin's own cross-sections (left to right looking downstream, stations in km counting up stream, Manning's n by fraction, bank positions, reach lengths, centreline) as a HEC-RAS GIS import file in the layout documented in the HEC-RAS 5.0 User's Manual Appendix B, plus a results file of the plugin's own water level, velocity and Froude number per station; a DEM in degrees is carried to the UTM zone of the outlet; an existing file is not replaced without confirmation; no discharge means no file. compare_with_hecras_results reads a HEC-RAS profile output table (CSV) or RASExport.sdf and reports per-station differences, bias, RMSE and a verdict against a pass band fixed beforehand (max 0.15 m, mean 0.05 m, Froude 0.15), and refuses a different discharge, an unnamed profile among several, or stations that do not line up. Every reply says the import file has not been confirmed to open in HEC-RAS and that passing the band is not validation",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/hecras_exchange.py",
+      "src/cartogen_ai/core/agent/tools/hecras_exchange_tool.py"
+    ],
+    "guards": [
+      "tests/test_hecras_exchange.py::TestWriter::test_the_file_has_the_documented_blocks_in_order",
+      "tests/test_hecras_exchange.py::TestWriter::test_orientation_is_reversed_to_left_to_right",
+      "tests/test_hecras_exchange.py::TestParsers::test_profile_table_skips_title_and_units_and_flags_interpolated",
+      "tests/test_hecras_exchange.py::TestCompare::test_known_differences_come_out_with_the_right_sign_and_size",
+      "tests/test_hecras_exchange.py::TestCompare::test_different_discharge_is_not_the_same_case",
+      "tests/test_hecras_exchange_tool_live.py::TestHecRasExchangeLive::test_the_import_file_holds_the_plugins_sections_on_the_ground_left_to_right_with_stations_rising_upstream",
+      "tests/test_hecras_exchange_tool_live.py::TestHecRasExchangeLive::test_the_comparison_reports_the_offset_and_judges_it_against_the_band"
+    ],
+    "hand_verified": "CI only. The import file follows the documented layout and its sample but has NOT been opened in HEC-RAS (not available); the parsers are tested on files shaped like the manual's samples, not on a real HEC-RAS run; the comparison's 'HEC-RAS' table in tests is the plugin's own numbers with a known offset. Needs an engineer's HEC-RAS import and run (PLAN-075 item C5 acceptance).",
+    "hand_row": "E6-terrain-flood-engineering"
   }
 ]
 }

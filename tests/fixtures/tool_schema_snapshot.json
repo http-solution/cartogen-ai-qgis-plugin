@@ -1107,6 +1107,20 @@
    "mask_layer"
   ]
  },
+ "compare_with_hecras_results": {
+  "properties": [
+   "max_abs_froude",
+   "max_abs_wse_m",
+   "mean_abs_wse_m",
+   "plugin_results_path",
+   "profile_name",
+   "results_path"
+  ],
+  "required": [
+   "plugin_results_path",
+   "results_path"
+  ]
+ },
  "compute_jiaf_patterns": {
   "properties": [
    "correlation_threshold",
@@ -1593,6 +1607,34 @@
   ],
   "required": [
    "layer_name"
+  ]
+ },
+ "export_hecras_geometry": {
+  "properties": [
+   "channel_threshold_km2",
+   "confirmed",
+   "dem_layer",
+   "discharge_m3s",
+   "discharge_source",
+   "downstream_water_level_m",
+   "file_stem",
+   "half_width_m",
+   "n_channel",
+   "n_overbank",
+   "outlet_lat",
+   "outlet_lon",
+   "output_folder",
+   "reach_length_km",
+   "reach_name",
+   "river_name",
+   "section_spacing_m"
+  ],
+  "required": [
+   "dem_layer",
+   "discharge_m3s",
+   "discharge_source",
+   "outlet_lat",
+   "outlet_lon"
   ]
  },
  "export_layer": {

@@ -22,6 +22,7 @@ from . import watershed_tools
 from . import terrain_flood_tools
 from . import design_flood_tool
 from . import flood_study_data
+from . import hecras_exchange_tool
 from . import hydraulic_profile_tool
 from . import raster_calculator_tool
 from . import spectral_index_tool
@@ -141,6 +142,7 @@ __all__ = [
     "get_tools_schema",
     "hazard_monitoring_tools",
     "health_rates_tool",
+    "hecras_exchange_tool",
     "hotspot_tool",
     "humanitarian_look_tools",
     "humanitarian_tools",

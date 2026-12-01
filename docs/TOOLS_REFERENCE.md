@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (346 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (348 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2415,6 +2415,45 @@ Compute disease or incident RATES for areas from a case count and a population: 
 | `min_population` | number | no | Flag areas with a smaller population (default: no population floor). |
 | `min_cases` | integer | no | Flag areas with fewer cases than this (default 5). |
 | `output_layer_name` | string | no | Name of the new layer (default '<layer>_rates'). |
+
+## hecras_exchange_tool
+
+### `compare_with_hecras_results`
+
+Compare what HEC-RAS computed with the plugin's own water surface at the same stations. Give results_path (a HEC-RAS profile output table saved as CSV, or its RASExport.sdf) and plugin_results_path (the _cartogen_results.json written by export_hecras_geometry). Reports per-station differences in water level, velocity and Froude number, their maximum, mean, bias and RMSE, and whether they are within a pass band fixed beforehand (max 0.15 m, mean 0.05 m, Froude 0.15; the caller may change it, and the reply says it did). Refuses when the discharges differ, when several profiles are present and none is named (profile_name), or when the stations do not line up. Reads files only; changes nothing.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `results_path` | string | yes | Path of the HEC-RAS profile output CSV or RASExport.sdf. |
+| `plugin_results_path` | string | yes | Path of the _cartogen_results.json written by export_hecras_geometry. |
+| `profile_name` | string | no | Which HEC-RAS profile to use when the file holds several. |
+| `max_abs_wse_m` | number | no | Pass band: largest allowed water-level difference, metres (default 0.15). |
+| `mean_abs_wse_m` | number | no | Pass band: largest allowed mean absolute water-level difference, metres (default 0.05). |
+| `max_abs_froude` | number | no | Pass band: largest allowed Froude-number difference (default 0.15). |
+
+### `export_hecras_geometry`
+
+Write the plugin's own cross-sections as a HEC-RAS GIS import file (RASImport.sdf, the documented layout of the HEC-RAS 5.0 manual, Appendix B) so an engineer can import them into HEC-RAS and run the same case, and save the plugin's own water level, velocity and Froude number per station beside it for compare_with_hecras_results. Takes the same inputs as calculate_water_surface_profile (DEM layer, outlet, discharge_m3s with discharge_source, optional roughness, reach length, half-width, spacing, downstream_water_level_m) plus output_folder. Never invents a flow. A DEM in degrees is carried to the UTM zone of the outlet. The file has NOT been confirmed to open in HEC-RAS; the reply says so.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dem_layer` | string | yes | Name of the DEM raster layer (metres). |
+| `discharge_m3s` | number | yes | Discharge in cubic metres per second. Required; never guessed. |
+| `discharge_source` | string | yes | Where the discharge came from. Required; written into the results file. |
+| `outlet_lat` | number | yes | Latitude of the outlet (WGS84 decimal degrees). |
+| `outlet_lon` | number | yes | Longitude of the outlet (WGS84 decimal degrees). |
+| `output_folder` | string | no | Folder to write into (a relative path is anchored to the project folder). Default: the profile export folder. |
+| `file_stem` | string | no | Start of the two file names (default 'cartogen_reach'). |
+| `river_name` | string | no | River name written to the file (default 'River'). |
+| `reach_name` | string | no | Reach name written to the file (default 'Reach 1'). |
+| `reach_length_km` | number | no | How far upstream of the outlet to model, km (default: the whole main channel in the DEM). |
+| `n_channel` | number | no | Manning's n of the channel (default 0.035, assumed). |
+| `n_overbank` | number | no | Manning's n of the banks and floodplain (default 0.06, assumed). |
+| `half_width_m` | number | no | How far each side of the channel the sections reach, metres (default 150). |
+| `section_spacing_m` | number | no | Distance between cross-sections, metres (default 50, at least two cells). |
+| `downstream_water_level_m` | number | no | A known water level at the outlet (the DEM's own datum); needed where the bed is flat. |
+| `channel_threshold_km2` | number | no | Upstream area in km2 that makes a cell channel (default 1). |
+| `confirmed` | boolean | no | Set by the confirmation step when an existing file would be replaced. |
 
 ## hotspot_tool
 
