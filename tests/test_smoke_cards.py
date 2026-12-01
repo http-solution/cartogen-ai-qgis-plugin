@@ -51,7 +51,9 @@ class TestCards(unittest.TestCase):
 
 class TestWindowsPieces(unittest.TestCase):
     def test_the_screen_capture_runs_outside_qgis_and_only_on_windows(self):
-        argv = sc.screen_capture_command(r"C:\Pkg\results\screens\it's.png", platform="win32")
+        # program= is passed so the answer does not depend on whether this machine has the full-path powershell.exe
+        # (the Windows CI runner does, which is how this test failed there on PR 745).
+        argv = sc.screen_capture_command(r"C:\Pkg\results\screens\it's.png", platform="win32", program="powershell")
         self.assertEqual(argv[0], "powershell")
         self.assertIn("CopyFromScreen", argv[-1])
         self.assertIn("it''s.png", argv[-1])                                                # a quote in the path is escaped, not executed
