@@ -3884,6 +3884,26 @@
     ],
     "hand_verified": "CI only; offline. The licence and access wording of each source is quoted as the provider states it and not independently verified; coverage rules exist only where the provider publishes a latitude limit. Not checked by an engineer or a data librarian.",
     "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "design-flood-nrcs-method",
+    "feature": "calculate_design_flood computes a design flood hydrograph (peak, time to peak, runoff volume) from a stated rainfall depth over a stated duration, a curve number and a time of concentration, with the NRCS curve-number runoff equation and dimensionless unit hydrograph (National Engineering Handbook Part 630 chapters 2 and 16, formulas read in the primary documents); a Gumbel depth can be fitted from at least 15 annual maxima. It refuses without a stated source for the rainfall and for the curve number, never picks a storm pattern silently, warns that the method comes from small US agricultural watersheds (no dryland transmission loss, no snowmelt), and returns a ready source sentence for calculate_water_surface_profile. Known answers: the handbook's own worked example (Tp 1.53 h, qp 1455 cfs), the printed table's area against 645.33 / 484, hand runoff, volume conservation",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/hydrology_design.py",
+      "src/cartogen_ai/core/agent/tools/design_flood_tool.py"
+    ],
+    "guards": [
+      "tests/test_hydrology_design.py::TestUnitHydrographTable::test_time_to_peak_and_peak_follow_the_handbook_example",
+      "tests/test_hydrology_design.py::TestUnitHydrographTable::test_its_area_reproduces_the_handbooks_484_against_645_33",
+      "tests/test_hydrology_design.py::TestRunoff::test_cn_80_and_100_mm_by_hand",
+      "tests/test_hydrology_design.py::TestDesignFlood::test_the_hydrograph_volume_equals_the_runoff_volume",
+      "tests/test_design_flood_tool.py::TestRefusals::test_no_rainfall_source_or_curve_number_source_is_refused_naming_the_field",
+      "tests/test_design_flood_tool.py::TestResult::test_a_fitted_depth_reports_the_fit_and_its_sample_size"
+    ],
+    "hand_verified": "CI only; offline. Not compared with HEC-HMS or with a gauged flood (PLAN-075 item B acceptance needs an engineer's HEC-HMS run on identical inputs). The method's applicability outside small US agricultural watersheds is the caller's assumption and is stated in every reply.",
+    "hand_row": "E6-terrain-flood-engineering"
   }
 ]
 }

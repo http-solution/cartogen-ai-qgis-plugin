@@ -20,6 +20,7 @@ from . import symbology_extra_tools
 from . import web_research_tools
 from . import watershed_tools
 from . import terrain_flood_tools
+from . import design_flood_tool
 from . import flood_study_data
 from . import hydraulic_profile_tool
 from . import raster_calculator_tool
@@ -127,6 +128,7 @@ __all__ = [
     "dataset_status_tools",
     "db_and_workflow_tools",
     "dem_tools",
+    "design_flood_tool",
     "edit_ops_tools",
     "elevation_tools",
     "engineering_tools",

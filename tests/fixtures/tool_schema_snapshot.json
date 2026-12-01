@@ -721,6 +721,30 @@
    "unit_name_field"
   ]
  },
+ "calculate_design_flood": {
+  "properties": [
+   "annual_maxima_mm",
+   "area_km2",
+   "curve_number",
+   "curve_number_source",
+   "duration_h",
+   "exponent",
+   "ia_ratio",
+   "pattern",
+   "rainfall_depth_mm",
+   "rainfall_source",
+   "return_period_years",
+   "time_of_concentration_h"
+  ],
+  "required": [
+   "area_km2",
+   "curve_number",
+   "curve_number_source",
+   "duration_h",
+   "rainfall_source",
+   "time_of_concentration_h"
+  ]
+ },
  "calculate_hand": {
   "properties": [
    "dem_layer",

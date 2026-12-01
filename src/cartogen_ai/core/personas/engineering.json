@@ -56,6 +56,15 @@
     "delineate_watershed",
     "calculate_water_surface_profile"
    ]
+  },
+  {
+   "id": "eng.design_flood",
+   "title": "Design flood from a stated storm, then the water depth it gives (screening chain)",
+   "tools": [
+    "delineate_watershed",
+    "calculate_design_flood",
+    "calculate_water_surface_profile"
+   ]
   }
  ],
  "tool_priority": [
@@ -118,7 +127,8 @@
   "39.09",
   "39.10",
   "39.11",
-  "39.12"
+  "39.12",
+  "39.13"
  ],
  "data_sources": [
   "geocoding"
@@ -190,6 +200,11 @@
    "capability": "IFC/Revit to CityGML and 3D rendering",
    "state": "out of scope",
    "reason": "needs FME or ifcopenshell, which this plugin does not depend on"
+  },
+  {
+   "capability": "design flood from a stated rainfall, curve number and time of concentration (NRCS method, screening)",
+   "state": "CI-checked",
+   "tool": "calculate_design_flood"
   }
  ],
  "guardrails": [

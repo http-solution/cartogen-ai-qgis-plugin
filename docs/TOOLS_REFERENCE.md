@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (345 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (346 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2078,6 +2078,27 @@ Download elevation (a DEM raster) for an area from the Copernicus DEM GLO-30 ope
 | `radius_km` | number | no | Half-width of the square around the centre, km. |
 | `output_path` | string | no | Optional GeoTIFF path; relative paths are anchored to the project folder. |
 | `output_name` | string | no | Optional layer name. |
+
+## design_flood_tool
+
+### `calculate_design_flood`
+
+Compute a design flood hydrograph (peak discharge in m3/s, time to peak, runoff volume) for a basin from a rainfall depth over a stated duration, a runoff curve number and a time of concentration, with the NRCS curve-number runoff equation and dimensionless unit hydrograph (National Engineering Handbook Part 630, chapters 2 and 16). Give area_km2, curve_number and curve_number_source, time_of_concentration_h (delineate_watershed or assess_watershed_hydrology_request give measured inputs for it), duration_h, rainfall_source, and EITHER rainfall_depth_mm OR annual_maxima_mm (at least 15 yearly maximum depths of that duration) with return_period_years for a fitted Gumbel depth. Optional: pattern ('uniform' or 'alternating_block' with exponent) and ia_ratio (default 0.2). It never invents rainfall or a curve number and refuses without their sources. The peak is a screening value from a method developed on small US agricultural watersheds (no dryland transmission loss, no snowmelt); its discharge can be passed to calculate_water_surface_profile.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `area_km2` | number | yes | Basin area in km2 (delineate_watershed gives it). |
+| `curve_number` | number | yes | Runoff curve number, above 0 and at most 100. |
+| `curve_number_source` | string | yes | Where the curve number came from (a handbook table for the land cover and soil, a calibration, or an explicit assumption). Required. |
+| `time_of_concentration_h` | number | yes | Time of concentration in hours (for example from the Kirpich figure of the watershed tools). |
+| `duration_h` | number | yes | Duration of the design storm in hours. |
+| `rainfall_source` | string | yes | Where the rainfall depth or the annual maxima came from. Required. |
+| `rainfall_depth_mm` | number | no | Design rainfall depth over duration_h, mm (give this or annual_maxima_mm). |
+| `annual_maxima_mm` | array[number] | no | At least 15 annual maximum rainfall depths (mm) of duration_h; a Gumbel depth is fitted. |
+| `return_period_years` | number | no | Return period for the fitted depth (needed with annual_maxima_mm). |
+| `pattern` | string | no | 'uniform' (default) or 'alternating_block'. |
+| `exponent` | number | no | Depth-duration exponent between 0 and 1 for the alternating-block pattern; the caller states it, it is not guessed. |
+| `ia_ratio` | number | no | Initial abstraction as a share of S (default 0.2, the handbook's value). |
 
 ## edit_ops_tools
 

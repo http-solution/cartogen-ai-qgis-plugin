@@ -128,6 +128,7 @@ TOOL_OPERATION_TYPES = {
 
     # -- humanitarian_tools.py --
     "search_hdx_datasets": READ,
+    "calculate_design_flood": READ,      # PLAN-075 B: pure computation from the caller's stated inputs; adds no layer and changes nothing
     "plan_flood_study_data": READ,       # PLAN-075: answers from coordinates which open sources cover a study area and what only a local authority holds; changes nothing
     "fetch_fts_funding_data": READ,
     # Returns a JSON feature summary only; does not add a layer.
