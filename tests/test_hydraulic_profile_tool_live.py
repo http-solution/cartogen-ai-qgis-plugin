@@ -79,7 +79,7 @@ class TestWaterSurfaceProfileLive(unittest.TestCase):
         for phrase in ("One-dimensional", "validated"):
             self.assertIn(phrase, out["limits"])
         names = out["layers_added"]
-        self.assertEqual(len(names), 3)
+        self.assertEqual(len(names), 4)
         for name in names:
             self.assertEqual(len(QgsProject.instance().mapLayersByName(name)), 1, name)
         depth = QgsProject.instance().mapLayersByName(names[0])[0]
@@ -90,6 +90,67 @@ class TestWaterSurfaceProfileLive(unittest.TestCase):
         self.assertAlmostEqual(float(arr[40, 30]), y, delta=0.1)
         self.assertAlmostEqual(float(arr[40, 29]), y - 1.0, delta=0.1)
         self.assertTrue(np.all(arr[40, :20] == -9999.0))
+
+    def test_hazard_to_people_classes_follow_the_published_rule_at_the_centre_and_the_edge_of_the_water(self):
+        import numpy as np
+        from cartogen_ai.core.agent.tools.flood_hazard_people import hazard_class, hazard_rating
+        from cartogen_ai.core.agent.tools.hydraulic_profile_tool import calculate_water_surface_profile
+        s, y = 0.002, 2.0
+        q = tri_q(y, s)
+        self._valley(slope=s)
+        lat, lon = self._lonlat(72, 30)
+        out = calculate_water_surface_profile("valley", q, "test discharge", lat, lon, n_channel=N, n_overbank=N, half_width_m=100.0, channel_threshold_km2=0.004, debris_land_use="urban")
+        self.assertTrue(out.get("success"), out)
+        hz = out["hazard_to_people"]
+        self.assertIn("FD2321/TR2", hz["source"])
+        self.assertFalse(hz["assumed"])
+        v = q / (10.0 * y * y)
+        self.assertAlmostEqual(hz["max_rating"], hazard_rating(y, v, "urban"), delta=0.3)
+        self.assertEqual(hazard_class(hz["max_rating"]), 3)                                        # 2 m deep at about 1.3 m/s: danger for all
+        self.assertEqual(len(QgsProject.instance().mapLayersByName(out["layers_added"][2])), 1)
+        self.assertIsNone(out["ensemble"])
+        self.assertTrue(np.isfinite(hz["max_rating"]))
+
+    def test_the_default_debris_land_use_is_labelled_assumed(self):
+        from cartogen_ai.core.agent.tools.hydraulic_profile_tool import calculate_water_surface_profile
+        self._valley()
+        lat, lon = self._lonlat(72, 30)
+        out = calculate_water_surface_profile("valley", 40.0, "an explicit assumption", lat, lon, half_width_m=100.0, channel_threshold_km2=0.004)
+        if out.get("success") and "hazard_to_people" in out:
+            self.assertTrue(out["hazard_to_people"]["assumed"])
+            self.assertIn("pasture_arable", out["hazard_to_people"]["note"])
+        self.assertIn("debris_land_use", calculate_water_surface_profile("valley", 40.0, "x", lat, lon, debris_land_use="desert")["error"])
+
+    def test_two_dems_on_one_grid_give_an_agreement_map_and_a_different_grid_is_refused(self):
+        from cartogen_ai.core.agent.tools.hydraulic_profile_tool import calculate_water_surface_profile
+        s, y = 0.002, 2.0
+        q = tri_q(y, s)
+        self._valley(slope=s)
+        import numpy as np
+        r, c = np.indices((80, 61))
+        z2 = (80 - r) * CELL * s + np.abs(c - 30) * CELL / 6.0                                     # a narrower valley: steeper banks
+        path = os.path.join(self.dir, "narrow.tif")
+        ds = gdal.GetDriverByName("GTiff").Create(path, 61, 80, 1, gdal.GDT_Float32)
+        ds.SetGeoTransform((ORIGIN[0], CELL, 0.0, ORIGIN[1], 0.0, -CELL))
+        ds.SetProjection(UTM36)
+        band = ds.GetRasterBand(1)
+        band.SetNoDataValue(-9999.0)
+        band.WriteArray(z2.astype(np.float32))
+        band.FlushCache()
+        ds = None
+        QgsProject.instance().addMapLayer(QgsRasterLayer(path, "narrow"))
+        self._valley(name="smaller", rows=60)
+        lat, lon = self._lonlat(72, 30)
+        out = calculate_water_surface_profile("valley", q, "test discharge", lat, lon, n_channel=N, n_overbank=N, half_width_m=100.0, channel_threshold_km2=0.004, compare_dem_layer="narrow")
+        self.assertTrue(out.get("success"), out)
+        ens = out["ensemble"]
+        self.assertGreater(ens["wet_area_both_km2"], 0)
+        self.assertGreater(ens["wet_area_one_only_km2"], 0)
+        self.assertLess(ens["overlap_share"], 1.0)
+        self.assertEqual(len(out["layers_added"]), 5)
+        self.assertEqual(len(QgsProject.instance().mapLayersByName(out["layers_added"][3])), 1)
+        bad = calculate_water_surface_profile("valley", q, "test discharge", lat, lon, n_channel=N, n_overbank=N, half_width_m=100.0, channel_threshold_km2=0.004, compare_dem_layer="smaller")
+        self.assertIn("same grid", bad["error"])
 
     def test_default_roughness_is_labelled_assumed(self):
         from cartogen_ai.core.agent.tools.hydraulic_profile_tool import calculate_water_surface_profile

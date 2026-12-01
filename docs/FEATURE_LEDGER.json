@@ -3847,7 +3847,7 @@
   },
   {
     "id": "hydraulic-water-surface-profile",
-    "feature": "calculate_water_surface_profile: the plugin's own one-dimensional steady open-channel model (owner decision 2026-12-01). Cross-sections are cut from a DEM along the main channel to an outlet, the water surface is solved for a stated discharge by the standard-step method (subcritical, supercritical or a flagged mixed reach), and the level is carried over the ground that drains to the channel as a modelled depth raster, depth-class polygons and a cross-section layer. It refuses without a discharge and a stated source, labels default roughness as assumed, and says in every reply that it is a screening model (one dimension, steady, one channel, no jumps, no structures) until an engineer has validated it. Known answers: Manning normal depth, critical depth, uniform flow stays uniform, an M1 backwater against an independent numerical integration",
+    "feature": "calculate_water_surface_profile: the plugin's own one-dimensional steady open-channel model (owner decision 2026-12-01). Cross-sections are cut from a DEM along the main channel to an outlet, the water surface is solved for a stated discharge by the standard-step method (subcritical, supercritical or a flagged mixed reach), and the level is carried over the ground that drains to the channel as a modelled depth raster, depth-class polygons and a cross-section layer. It also maps hazard to people from depth and velocity by the published rule HR = d x (v + 0.5) + DF (Defra and Environment Agency FD2321/TR2, formula, debris-factor table and class edges read in the report; a United Kingdom screening convention, thresholds differ by country), and, given a second DEM on the same grid, maps where the two models disagree as unreliable. It refuses without a discharge and a stated source, labels default roughness as assumed, and says in every reply that it is a screening model (one dimension, steady, one channel, no jumps, no structures) until an engineer has validated it. Known answers: Manning normal depth, critical depth, uniform flow stays uniform, an M1 backwater against an independent numerical integration",
     "issues": [],
     "since": "1.20.0-rc11",
     "sources": [
@@ -3863,7 +3863,10 @@
       "tests/test_reach_hydraulics.py::TestSolve::test_a_reach_that_changes_regime_is_flagged_and_says_jumps_are_not_modelled",
       "tests/test_hydraulic_profile_tool.py::TestRefusals::test_no_discharge_is_refused_and_says_what_to_give_and_points_to_the_stage_tool",
       "tests/test_hydraulic_profile_tool_live.py::TestWaterSurfaceProfileLive::test_uniform_flow_in_a_v_valley_gives_manning_depth_and_a_depth_map_across_the_valley",
-      "tests/test_hydraulic_profile_tool_live.py::TestWaterSurfaceProfileLive::test_no_discharge_or_no_source_is_refused_and_adds_no_layer"
+      "tests/test_hydraulic_profile_tool_live.py::TestWaterSurfaceProfileLive::test_no_discharge_or_no_source_is_refused_and_adds_no_layer",
+      "tests/test_hydraulic_profile_tool_live.py::TestWaterSurfaceProfileLive::test_hazard_to_people_classes_follow_the_published_rule_at_the_centre_and_the_edge_of_the_water",
+      "tests/test_hydraulic_profile_tool_live.py::TestWaterSurfaceProfileLive::test_two_dems_on_one_grid_give_an_agreement_map_and_a_different_grid_is_refused",
+      "tests/test_flood_hazard_people.py::TestFormula::test_class_edges_are_the_sources_and_an_edge_belongs_to_the_higher_class"
     ],
     "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 on a synthetic V valley with a known Manning depth. Never compared with HEC-RAS or with a measured flood: PLAN-075 item C acceptance needs an engineer's HEC-RAS run on identical cross-sections. Not validated; a screening model.",
     "hand_row": "E6-terrain-flood-engineering"

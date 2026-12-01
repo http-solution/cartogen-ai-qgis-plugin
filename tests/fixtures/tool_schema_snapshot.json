@@ -980,6 +980,8 @@
  "calculate_water_surface_profile": {
   "properties": [
    "channel_threshold_km2",
+   "compare_dem_layer",
+   "debris_land_use",
    "dem_layer",
    "discharge_m3s",
    "discharge_source",

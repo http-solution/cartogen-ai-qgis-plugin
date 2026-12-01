@@ -286,8 +286,9 @@ def _class_polygons(classes, info):
     return out
 
 
-def _add_depth_class_layer(classes, info, names, layer_name, suffix, reason):
-    """The depth-class polygon layer (one category per class, DEPTH_COLOURS, 80 % opaque, confidence MODELED). Returns (layer, {class: geometry}); shared by the bathtub footprint and the hydraulic profile."""
+def _add_depth_class_layer(classes, info, names, layer_name, suffix, reason, colours=None):
+    """The class polygon layer (one category per class, `colours` or DEPTH_COLOURS, 80 % opaque, confidence MODELED). Returns (layer, {class: geometry}); shared by the bathtub footprint and the hydraulic profile (depth, hazard and agreement classes)."""
+    palette = tuple(colours) if colours else DEPTH_COLOURS
     poly = QgsVectorLayer(f"Polygon?crs={info['crs'].authid()}&field=depth_class:integer&field=label:string&field=area_km2:double", layer_name, "memory")
     feats = []
     geoms = _class_polygons(classes, info)
@@ -301,7 +302,7 @@ def _add_depth_class_layer(classes, info, names, layer_name, suffix, reason):
     QgsProject.instance().addMapLayer(poly)
     cats = []
     for k in sorted(geoms):
-        symbol = QgsFillSymbol.createSimple({"color": DEPTH_COLOURS[min(k - 1, 3)], "outline_style": "no"})
+        symbol = QgsFillSymbol.createSimple({"color": palette[min(k - 1, len(palette) - 1)], "outline_style": "no"})
         cats.append(QgsRendererCategory(k, symbol, f"{names[k - 1] if k - 1 < len(names) else k}  ({suffix})"))
     poly.setRenderer(QgsCategorizedSymbolRenderer("depth_class", cats))
     poly.setOpacity(0.8)

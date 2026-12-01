@@ -12,12 +12,13 @@ Rules it keeps, because a hydraulic result looks authoritative and is not, until
   * It states its limits in every reply: one dimension, steady, one channel (tributaries not modelled), hydraulic jumps not modelled, no structures, no debris, terrain only as good as the DEM.
 No place is assumed: it needs a DEM file in metres, an outlet and a discharge, and works wherever those exist."""
 from ...models.confidence import set_layer_confidence
+from . import flood_hazard_people as fh
 from . import reach_hydraulics as rh
 from . import terrain_hydrology as th
 from . import watershed_delineation as wd
 from .registry import register_tool
 from .terrain_flood_tools import (
-    NODATA, QGIS_AVAILABLE, _add_depth_class_layer, _add_raster, _geographic_point, _read_dem,
+    DEPTH_COLOURS, NODATA, QGIS_AVAILABLE, _add_depth_class_layer, _add_raster, _geographic_point, _read_dem,
 )
 
 DEFAULT_N_CHANNEL = 0.035     # mid-range of textbook values for a natural earth or gravel channel with some pools and shoals (Chow 1959, Open-Channel Hydraulics; USGS Water-Supply Paper 2339)
@@ -65,13 +66,51 @@ def trim_path(path_rc, dx_m, dy_m, reach_length_km):
     return list(reversed(kept))
 
 
+def _run_model(info, cell, q, reach_length_km, nc, no, half_width_m, spacing, boundary, threshold_km2):
+    """The model on one DEM: dict(basin, path, built, solved, depth, speed, wet, prep) or {'error': text}. QGIS only for the DEM read done by the caller."""
+    import numpy as np
+    dem = info["array"]
+    dx, dy = info["dx_m"], info["dy_m"]
+    basin = wd.delineate(dem, dx, dy, cell[0], cell[1], snap_radius_m=300.0)
+    if not basin.get("success"):
+        return {"error": basin.get("error", "No basin could be delineated at the outlet.")}
+    prep = th.prepare(dem, dx, dy)
+    threshold_cells = max(1, round(float(threshold_km2) * 1e6 / info["cell_area_m2"]))
+    channel_path = channel_part(basin["path_rc"], prep["acc"], threshold_cells)
+    if len(channel_path) < 3:
+        return {"error": f"No channel collecting {float(threshold_km2):g} km2 lies above this outlet in the DEM (the basin is {basin['area_km2']:.2f} km2). Lower channel_threshold_km2, or "
+                         "give an outlet further downstream."}
+    path = trim_path(channel_path, dx, dy, reach_length_km)
+    try:
+        built = rh.build_sections(dem, dx, dy, path, spacing, float(half_width_m), nc, no)
+        solved = rh.solve_reach(built, q, boundary_wse=boundary)
+    except ValueError as e:
+        return {"error": f"Water surface profile: {e}"}
+    channel = np.zeros(dem.shape, dtype=bool)
+    cells = []
+    w = dem.shape[1]
+    for r, c in path:
+        channel[r, c] = True
+        cells.append(r * w + c)
+    drain = th.nearest_drainage(prep, channel)
+    depth, speed = rh.corridor_depth(dem, drain, cells, built, solved, dx, dy, built["half_width_m"])
+    return {"basin": basin, "path": path, "built": built, "solved": solved, "depth": depth, "speed": speed, "wet": np.isfinite(depth)}
+
+
+def _hazard_colours():
+    from ...representation import style_profiles
+    return [c.lower() for c in style_profiles.colours("YlOrRd")[1:]]
+
+
 @register_tool(
     "calculate_water_surface_profile",
     "Model the water surface along the main channel that drains to an outlet, for a discharge you give, with the plugin's own one-dimensional steady open-channel model (standard-step method on "
     "cross-sections cut from the DEM). Needs the DEM layer, the outlet (outlet_lat, outlet_lon), the discharge in m3/s (discharge_m3s) and where it came from (discharge_source: a gauge record, a "
     "design-storm calculation, a study, or an explicit assumption): it never invents a flow and refuses without them. Optional: reach_length_km (how far upstream of the outlet), n_channel and "
     "n_overbank (Manning's n; mid-range textbook values are used and labelled assumed if you give none), half_width_m (how far each side the sections reach, default 150), section_spacing_m, and "
-    "downstream_water_level_m (a known level at the outlet, needed where the bed is flat), and channel_threshold_km2 (the upstream area that makes a cell channel, default 1). Adds a modelled depth raster, depth-class polygons and a cross-section layer with water level, depth, "
+    "downstream_water_level_m (a known level at the outlet, needed where the bed is flat), channel_threshold_km2 (the upstream area that makes a cell channel, default 1), debris_land_use "
+    "('pasture_arable', 'woodland' or 'urban': the debris factor of the hazard-to-people rating, default pasture_arable and labelled assumed) and compare_dem_layer (a second DEM on the SAME grid: the "
+    "model is run on both and the ground wet in only one is shown as unreliable). Also adds hazard-to-people classes from depth and velocity (a published UK hazard rating, cited in the reply). Adds a modelled depth raster, depth-class polygons and a cross-section layer with water level, depth, "
     "velocity and Froude number, and reports the flow regime. It is a one-dimensional, steady SCREENING model (one channel, no jumps, no structures) until an engineer has validated it. The DEM must be "
     "a file in metres, at most about 630 x 630 cells.",
     {"type": "object", "properties": {
@@ -87,13 +126,15 @@ def trim_path(path_rc, dx_m, dy_m, reach_length_km):
         "section_spacing_m": {"type": "number", "description": "Distance between cross-sections along the channel, metres (default 50, at least two cells)."},
         "downstream_water_level_m": {"type": "number", "description": "A known water level at the outlet (in the DEM's own datum); needed where the bed is flat, otherwise normal depth is used."},
         "channel_threshold_km2": {"type": "number", "description": "Upstream area in km2 that makes a cell channel; the modelled channel starts where the flow first collects this much (default 1)."},
+        "debris_land_use": {"type": "string", "description": "Dominant land use for the debris factor of the hazard rating: pasture_arable (default, assumed), woodland or urban."},
+        "compare_dem_layer": {"type": "string", "description": "Name of a second DEM on the same grid as dem_layer; the model is run on both and the disagreement is mapped."},
         "scenario_name": {"type": "string", "description": "A label for the result (default: the discharge)."}},
      "required": ["dem_layer", "discharge_m3s", "discharge_source", "outlet_lat", "outlet_lon"]},
     keywords=["water surface profile", "hydraulic model", "water depth for a discharge", "flood depth from discharge", "backwater", "standard step", "manning roughness", "channel hydraulics",
               "flood depth and velocity", "one dimensional hydraulic model", "steady flow profile", "flood hazard depth velocity", "river water level for a flow", "hec-ras style profile"],
 )
 def calculate_water_surface_profile(dem_layer, discharge_m3s, discharge_source, outlet_lat, outlet_lon, reach_length_km=None, n_channel=None, n_overbank=None, half_width_m=150.0,
-                                    section_spacing_m=None, downstream_water_level_m=None, channel_threshold_km2=1.0, scenario_name=None):
+                                    section_spacing_m=None, downstream_water_level_m=None, channel_threshold_km2=1.0, scenario_name=None, debris_land_use=None, compare_dem_layer=None):
     if not QGIS_AVAILABLE:
         return {"error": "QGIS not available"}
     from qgis.core import QgsFeature, QgsGeometry, QgsLineSymbol, QgsPointXY, QgsProject, QgsVectorLayer
@@ -101,43 +142,38 @@ def calculate_water_surface_profile(dem_layer, discharge_m3s, discharge_source, 
     if refusal:
         return {"error": refusal}
     q = float(discharge_m3s)
+    land_use_assumed = debris_land_use is None
+    land_use = debris_land_use or "pasture_arable"
+    if land_use not in fh.LAND_USES:
+        return {"error": f"debris_land_use must be one of {', '.join(fh.LAND_USES)}."}
     info, err = _read_dem(dem_layer)
     if err:
         return err
     cell = _geographic_point(info, outlet_lon, outlet_lat)
     if cell is None:
         return {"error": "The outlet lies outside the DEM window. Give an outlet inside it, or fetch a DEM that covers it."}
+    info2 = None
+    if compare_dem_layer:
+        info2, err2 = _read_dem(compare_dem_layer, role="compare_dem_layer")
+        if err2:
+            return err2
+        if info2["array"].shape != info["array"].shape or tuple(round(v, 6) for v in info2["gt"]) != tuple(round(v, 6) for v in info["gt"]) or info2["crs"].authid() != info["crs"].authid():
+            return {"error": "compare_dem_layer must be on exactly the same grid as dem_layer (same size, cell size, origin and coordinate system). Resample it onto the first DEM's grid first (for example "
+                             "with a raster warp), then run again."}
     import numpy as np
-    dem = info["array"]
-    dx, dy = info["dx_m"], info["dy_m"]
-    basin = wd.delineate(dem, dx, dy, cell[0], cell[1], snap_radius_m=300.0)
-    if not basin.get("success"):
-        return {"error": basin.get("error", "No basin could be delineated at the outlet.")}
-    prep = th.prepare(dem, dx, dy)
-    threshold_cells = max(1, round(float(channel_threshold_km2) * 1e6 / info["cell_area_m2"]))
-    channel_path = channel_part(basin["path_rc"], prep["acc"], threshold_cells)
-    if len(channel_path) < 3:
-        return {"error": f"No channel collecting {float(channel_threshold_km2):g} km2 lies above this outlet in the DEM (the basin is {basin['area_km2']:.2f} km2). Lower channel_threshold_km2, or "
-                         "give an outlet further downstream."}
-    path = trim_path(channel_path, dx, dy, reach_length_km)
     assumed = n_channel is None or n_overbank is None
     nc = float(n_channel) if n_channel is not None else DEFAULT_N_CHANNEL
     no = float(n_overbank) if n_overbank is not None else DEFAULT_N_OVERBANK
+    dx, dy = info["dx_m"], info["dy_m"]
     spacing = float(section_spacing_m) if section_spacing_m else max(50.0, 2 * max(dx, dy))
-    try:
-        built = rh.build_sections(dem, dx, dy, path, spacing, float(half_width_m), nc, no)
-        solved = rh.solve_reach(built, q, boundary_wse=float(downstream_water_level_m) if downstream_water_level_m is not None else None)
-    except ValueError as e:
-        return {"error": f"Water surface profile: {e}"}
-    channel = np.zeros(dem.shape, dtype=bool)
-    cells = []
-    w = dem.shape[1]
-    for r, c in path:
-        channel[r, c] = True
-        cells.append(r * w + c)
-    drain = th.nearest_drainage(prep, channel)
-    depth, speed = rh.corridor_depth(dem, drain, cells, built, solved, dx, dy, built["half_width_m"])
-    wet = np.isfinite(depth)
+    boundary = float(downstream_water_level_m) if downstream_water_level_m is not None else None
+    main = _run_model(info, cell, q, reach_length_km, nc, no, half_width_m, spacing, boundary, channel_threshold_km2)
+    if "error" in main:
+        return main
+    other = _run_model(info2, cell, q, reach_length_km, nc, no, half_width_m, spacing, boundary, channel_threshold_km2) if info2 else None
+    if other is not None and "error" in other:
+        return {"error": f"On compare_dem_layer: {other['error']}"}
+    built, solved, depth, speed, wet, basin = main["built"], main["solved"], main["depth"], main["speed"], main["wet"], main["basin"]
     label = (scenario_name or "").strip() or f"{q:g} m3/s"
     if not wet.any():
         return {"success": True, "wet_cells": 0, "message": "The model ran but no ground is under water: the water stays inside the channel cells of the DEM. A DEM of this resolution cannot show a "
@@ -152,6 +188,26 @@ def calculate_water_surface_profile(dem_layer, discharge_m3s, discharge_source, 
     names = list(th.DEPTH_CLASS_NAMES)
     poly_name = f"Modelled depth classes ({label})"
     _poly, geoms = _add_depth_class_layer(classes, info, names, poly_name, "modelled, not validated", reason)
+    hr, hcls = fh.hazard_arrays(depth, speed, land_use)
+    hazard_classes = np.where(wet, hcls, 0)
+    hazard_name = f"Modelled hazard to people ({label})"
+    _hp, hgeoms = _add_depth_class_layer(hazard_classes, info, list(fh.CLASS_NAMES), hazard_name, "modelled, not validated", reason, colours=_hazard_colours())
+    layers = [depth_layer.name(), poly_name, hazard_name]
+    ensemble = None
+    if other is not None:
+        wet2 = other["wet"]
+        both, one = wet & wet2, wet ^ wet2
+        union = int((wet | wet2).sum())
+        agree_name = f"Modelled water, agreement of two DEMs ({label})"
+        agree_classes = np.where(both, 1, np.where(one, 2, 0))
+        _ag, _ageoms = _add_depth_class_layer(agree_classes, info, ["Water in both DEMs (more reliable)", "Water in one DEM only (unreliable)"], agree_name, "two DEMs", reason,
+                                              colours=[DEPTH_COLOURS[3], DEPTH_COLOURS[0]])
+        layers.append(agree_name)
+        cell_km2 = info["cell_area_m2"] / 1e6
+        ensemble = {"compare_dem": info2["layer"].name(), "wet_area_both_km2": round(float(both.sum()) * cell_km2, 4), "wet_area_one_only_km2": round(float(one.sum()) * cell_km2, 4),
+                    "overlap_share": round(float(both.sum()) / union, 3) if union else None,
+                    "max_depth_m": {"dem_layer": round(float(depth[wet].max()), 2), "compare_dem_layer": round(float(other["depth"][wet2].max()), 2) if wet2.any() else None},
+                    "note": "Where the two elevation models disagree the ground is shown as unreliable; the depth and hazard layers are those of dem_layer alone."}
     sect_name = f"Cross-sections ({label})"
     sect = QgsVectorLayer(f"LineString?crs={info['crs'].authid()}&field=distance_m:double&field=water_level_m:double&field=depth_m:double&field=velocity_ms:double&field=froude:double&field=controlled:integer",
                           sect_name, "memory")
@@ -169,17 +225,26 @@ def calculate_water_surface_profile(dem_layer, discharge_m3s, discharge_source, 
     sect.renderer().setSymbol(QgsLineSymbol.createSimple({"color": "60,60,60", "width": "0.3"}))
     sect.triggerRepaint()
     set_layer_confidence(sect, "MODELED", reason=reason)
-    area_km2 = float(wet.sum()) * info["cell_area_m2"] / 1e6
+    layers.append(sect_name)
+    cell_km2 = info["cell_area_m2"] / 1e6
     rows = [{"distance_m": round(d, 1), "water_level_m": round(r["wse"], 2), "depth_m": round(r["depth"], 2), "velocity_ms": round(r["velocity"], 2), "froude": round(r["froude"], 2),
              "critical_depth_imposed": r["controlled"]} for d, r in zip(built["distance"], solved["rows"], strict=True)]
-    return {"success": True, "layers_added": [depth_layer.name(), poly_name, sect_name], "scenario": "A modelled scenario for the stated discharge, not a forecast.",
-           "discharge": {"m3_per_s": q, "source": discharge_source.strip()},
-           "roughness": {"n_channel": nc, "n_overbank": no, "assumed": assumed,
-                         "note": ("Assumed mid-range textbook values (Chow 1959; USGS WSP 2339): confirm them for the site." if assumed else "As given by the caller.")},
-           "regime": solved["regime"], "reach_length_km": round(built["distance"][-1] / 1000.0, 3), "sections": len(rows), "section_spacing_m": round(spacing, 1),
-           "max_depth_m": round(float(depth[wet].max()), 2), "max_velocity_ms": round(float(np.nanmax(speed)), 2), "max_depth_times_velocity_m2s": round(float(np.nanmax(depth * speed)), 2),
-           "wet_area_km2": round(area_km2, 4), "area_by_class_km2": {names[k - 1] if k - 1 < len(names) else str(k): round(float((classes == k).sum()) * info["cell_area_m2"] / 1e6, 4) for k in sorted(geoms)},
-           "profile": rows if len(rows) <= 40 else rows[:: max(1, len(rows) // 40)], "warnings": solved["warnings"] + ([] if basin["snapped_to_channel"] else ["No drainage channel was found within 300 m of the outlet: the model follows the best candidate path."]),
-           "dem": {"layer": info["layer"].name(), "cell_size_m": [round(dx, 1), round(dy, 1)], "vertical_unit_assumed_metres": info["unit_assumed"],
-                   "note": "A DEM of this kind is usually a surface model (buildings and trees included); heights are in the file's own vertical datum."},
-           "limits": MODEL_LIMITS}
+    return {"success": True, "layers_added": layers, "scenario": "A modelled scenario for the stated discharge, not a forecast.",
+            "discharge": {"m3_per_s": q, "source": discharge_source.strip()},
+            "roughness": {"n_channel": nc, "n_overbank": no, "assumed": assumed,
+                          "note": ("Assumed mid-range textbook values (Chow 1959; USGS WSP 2339): confirm them for the site." if assumed else "As given by the caller.")},
+            "regime": solved["regime"], "reach_length_km": round(built["distance"][-1] / 1000.0, 3), "sections": len(rows), "section_spacing_m": round(spacing, 1),
+            "max_depth_m": round(float(depth[wet].max()), 2), "max_velocity_ms": round(float(np.nanmax(speed)), 2), "max_depth_times_velocity_m2s": round(float(np.nanmax(depth * speed)), 2),
+            "wet_area_km2": round(float(wet.sum()) * cell_km2, 4),
+            "area_by_class_km2": {names[k - 1] if k - 1 < len(names) else str(k): round(float((classes == k).sum()) * cell_km2, 4) for k in sorted(geoms)},
+            "hazard_to_people": {"source": fh.HAZARD_SOURCE, "debris_land_use": land_use, "assumed": land_use_assumed, "max_rating": round(float(np.nanmax(hr)), 2),
+                                 "area_by_class_km2": {fh.CLASS_NAMES[k - 1]: round(float((hazard_classes == k).sum()) * cell_km2, 4) for k in sorted(hgeoms)},
+                                 "note": "A screening convention from United Kingdom research on danger to people; thresholds differ by country, so check them against local guidance. It says nothing about "
+                                         "vulnerability, warning time or evacuation, and the velocities come from a one-dimensional screening model."
+                                         + (" The debris land use was not given: pasture_arable (the lowest debris factor) was assumed." if land_use_assumed else "")},
+            "ensemble": ensemble,
+            "profile": rows if len(rows) <= 40 else rows[:: max(1, len(rows) // 40)],
+            "warnings": solved["warnings"] + ([] if basin["snapped_to_channel"] else ["No drainage channel was found within 300 m of the outlet: the model follows the best candidate path."]),
+            "dem": {"layer": info["layer"].name(), "cell_size_m": [round(dx, 1), round(dy, 1)], "vertical_unit_assumed_metres": info["unit_assumed"],
+                    "note": "A DEM of this kind is usually a surface model (buildings and trees included); heights are in the file's own vertical datum."},
+            "limits": MODEL_LIMITS}
