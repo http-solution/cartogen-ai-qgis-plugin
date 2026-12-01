@@ -16,7 +16,10 @@ def _line(item):
     text = item["capability"]
     state = item["state"]
     if state == "not built":
-        text += f" - due in {item['since']}"
+        # LR-19 / row R1-H1: two items carry since="user-supplied only" (licensed data the user must bring), which printed "due in user-supplied only".
+        # A release label (R5, 1.23.0) is a "due in"; anything else is a plain status and is shown as written.
+        since = str(item["since"])
+        text += f" - due in {since}" if since[:1].isdigit() or (since[:1] in "Rr" and since[1:2].isdigit()) else f" - {since}"
         if item.get("reason"):
             text += f" ({item['reason']})"
     elif state in ("out of scope", "declined"):

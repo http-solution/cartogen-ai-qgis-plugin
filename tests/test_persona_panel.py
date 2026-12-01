@@ -5,6 +5,19 @@ from cartogen_ai.core import personas as pp
 from cartogen_ai.core.personas import panel
 
 
+class TestNotBuiltWording(unittest.TestCase):
+    """LR-19 (row R1-H1): items whose 'since' is a status, not a release, used to read 'due in user-supplied only'."""
+    def test_a_release_is_due_in_and_a_status_is_shown_as_written(self):
+        self.assertIn("- due in R5 (1.23.0)", panel._line({"capability": "x", "state": "not built", "since": "R5 (1.23.0)"}))
+        self.assertIn("- due in 1.23.0", panel._line({"capability": "x", "state": "not built", "since": "1.23.0"}))
+        line = panel._line({"capability": "AIS feeds", "state": "not built", "since": "user-supplied only", "reason": "licensed data is supplied by the user"})
+        self.assertEqual(line, "AIS feeds - user-supplied only (licensed data is supplied by the user)")
+
+    def test_no_panel_says_due_in_before_a_non_release(self):
+        for pid in pp.ids():
+            self.assertNotIn("due in user", panel.panel_text(pid), pid)
+
+
 class TestSections(unittest.TestCase):
     def test_headings_come_in_a_fixed_order_and_empty_ones_are_left_out(self):
         persona = pp.get("public_health")

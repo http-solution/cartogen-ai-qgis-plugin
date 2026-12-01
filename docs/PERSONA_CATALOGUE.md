@@ -97,7 +97,7 @@ Crisis response: affected people, access, needs and severity, 3W/4W presence and
 
 - Kobo/ODK survey pull - due in R7 (1.25.0) (needs the owner's credentials; goes through the egress gate)
 - ACLED conflict events - due in R7 (1.25.0) (needs a licence key)
-- QField package export - due in no release planned yet (see the humanitarian gap analysis)
+- QField package export - no release planned yet (see the humanitarian gap analysis)
 
 **Data sources:** Humanitarian Data Exchange (HDX) (open), geoBoundaries (open), OpenStreetMap (Overpass and Geofabrik extracts) (open), WorldPop population rasters (open), GDACS disaster alerts (open), NASA FIRMS active fires (needs a free key), OCHA Financial Tracking Service (FTS) (open), UCDP candidate georeferenced events (open)
 
@@ -217,7 +217,7 @@ Land use, zoning checks, service catchments, population served and planning scen
 - scenario allocation of future land use - due in R6 (1.24.0)
 - planning board layout - due in R6 (1.24.0)
 - line of sight - due in R4 (1.22.0)
-- urban heat island (needs land-surface temperature) - due in no release planned yet
+- urban heat island (needs land-surface temperature) - no release planned yet
 
 **Data sources:** OpenStreetMap (Overpass and Geofabrik extracts) (open), Microsoft Global ML Building Footprints (open), WorldPop population rasters (open)
 
@@ -263,7 +263,7 @@ Routes, hubs and coverage: travel cost over a road network, depot siting and all
 - vehicle routing with capacity and time windows - due in R5 (1.23.0)
 - weighted centre of gravity - due in R6 (1.24.0)
 - route plan layout with a stop table - due in R5 (1.23.0)
-- AIS and licensed traffic feeds - due in user-supplied only (licensed data is supplied by the user)
+- AIS and licensed traffic feeds - user-supplied only (licensed data is supplied by the user)
 
 **Out of scope:**
 
@@ -313,7 +313,7 @@ Fields and crops from satellite imagery: vegetation and moisture indices, season
 
 **Not built yet:**
 
-- index class and management-zone looks drawn on a raster (the class ranges, units and 3 to 5 zone legend text exist and are tested; nothing paints them yet) - due in after R3-6 (needs a discrete colour shader)
+- index class and management-zone looks drawn on a raster (the class ranges, units and 3 to 5 zone legend text exist and are tested; nothing paints them yet) - after R3-6 (needs a discrete colour shader)
 - rainfall and climate grids (CHIRPS, ERA5) - due in R7 (1.25.0)
 
 **Declined:**
@@ -474,9 +474,9 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 
 **Not built yet:**
 
-- hazard brief layout - due in after the profile packages
+- hazard brief layout - after the profile packages
 - rainfall grids (CHIRPS, GPM) - due in R7 (1.25.0)
-- rainfall data fetched by the plugin (CHIRPS and others) - due in PLAN-023 R7-3
+- rainfall data fetched by the plugin (CHIRPS and others) - PLAN-023 R7-3
 
 **Data sources:** WorldPop population rasters (open), GDACS disaster alerts (open), NASA EONET natural events (open), NASA FIRMS active fires (needs a free key), USGS earthquake catalogue (open)
 
@@ -520,7 +520,7 @@ Network assets and service: topology checks, nearest assets, service areas and o
 
 - upstream and downstream trace with valve isolation - due in R5 (1.23.0)
 - network topology enforcement (dangles, disconnected parts) - due in R5 (1.23.0)
-- utility colour code look (APWA default) - due in after the profile packages
+- utility colour code look (APWA default) - after the profile packages
 
 **Out of scope:**
 
@@ -617,7 +617,7 @@ Incident patterns and response coverage with lawful, aggregated handling of sens
 **Not built yet:**
 
 - viewshed - due in R4 (1.22.0)
-- patrol brief layout - due in after the profile packages
+- patrol brief layout - after the profile packages
 
 **Out of scope:**
 
@@ -718,7 +718,7 @@ Site comparison: what is near, who lives around, how long it takes to get there,
 - weighted centre of gravity - due in R6 (1.24.0)
 - revenue scenarios from explicit inputs - due in R6 (1.24.0)
 - site comparison layout - due in R6 (1.24.0)
-- licensed place and spending data - due in user-supplied only (licensed data is supplied by the user with their own key)
+- licensed place and spending data - user-supplied only (licensed data is supplied by the user with their own key)
 
 **Data sources:** OpenStreetMap (Overpass and Geofabrik extracts) (open), WorldPop population rasters (open), Geocoding (OpenStreetMap Nominatim) (open)
 

@@ -3977,6 +3977,70 @@
     ],
     "hand_verified": "CI only; offline. Whether the model then removes its scratch layers was not run with a model.",
     "hand_row": null
+  },
+  {
+    "id": "safety-card-confirm-wording-and-typed-hint",
+    "feature": "The in-chat confirmation card for a step that changes nothing (is_destructive False, for example a Sentinel-2 download) reads 'Confirm' instead of 'Apply edit', and every card except the cloud-data override says that typing 'confirm' also works; the cloud-data override card still reads 'Send to cloud once' with no typed hint, because a typed confirm cannot approve it",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/ui/chat_formatting.py",
+      "src/cartogen_ai/core/ui/help_content.py"
+    ],
+    "guards": [
+      "tests/test_chat_formatting.py::TestSummarizeToolResult::test_a_step_that_changes_nothing_says_confirm_not_apply_edit_and_the_card_says_typing_works",
+      "tests/test_chat_widget_live.py::TestChatWidgetLive::test_a_download_card_reads_confirm_and_a_typed_confirm_runs_it"
+    ],
+    "hand_verified": "Developer run 2026-12-01 in real QGIS 4.2.2 (Linux, headless): the dock rendered at 340 and 420 px wide shows the card with its button on screen; the label and hint were changed after the picture was read. NOT a Windows run, no model.",
+    "hand_row": "C17-stac-load"
+  },
+  {
+    "id": "project-ellipsoid-stored-as-listed-acronym",
+    "feature": "set_project_measurement stores a well-known ellipsoid word (WGS84, GRS80, ...) under the acronym QGIS's Project Properties lists (EPSG:7030 for WGS 84), so the dialog shows it selected after the project is saved and reopened; a name outside the list is stored as given with a note that the dialog may show None / Planimetric",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/project_settings_ops.py",
+      "src/cartogen_ai/core/agent/tools/project_settings_tools.py"
+    ],
+    "guards": [
+      "tests/test_project_settings_ops.py::TestEllipsoidResolution::test_wgs84_in_any_spelling_resolves_to_the_listed_epsg_acronym",
+      "tests/test_project_settings_tools_live.py::TestProjectSettingsLive::test_the_stored_ellipsoid_survives_save_and_reload_under_its_listed_name"
+    ],
+    "hand_verified": "Cause reproduced 2026-12-01 in real QGIS 4.2.2: 'WGS84' is not in QgsEllipsoidUtils.acronyms(), 'EPSG:7030' is. The dialog itself (Project Properties) was not opened: it cannot be driven headlessly, so that it now shows WGS 84 selected is inferred from the list it selects from, not seen.",
+    "hand_row": "C11-project-coordinates-and-decorations"
+  },
+  {
+    "id": "persona-panel-not-built-wording",
+    "feature": "The persona readiness panel says 'due in R5 (1.23.0)' only for a release label; an item whose 'since' is a status (user-supplied only, no release planned yet) is shown as written, not as 'due in user-supplied only'",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/personas/panel.py"
+    ],
+    "guards": [
+      "tests/test_persona_panel.py::TestNotBuiltWording::test_a_release_is_due_in_and_a_status_is_shown_as_written",
+      "tests/test_persona_panel.py::TestNotBuiltWording::test_no_panel_says_due_in_before_a_non_release"
+    ],
+    "hand_verified": "Developer run 2026-12-01: panel text read for public health plus logistics (headless Qt widget); steps 1 to 4 of row R1-H1 pass, steps 5 and 6 (reopening Settings, onboarding) were not run. NOT a Windows run.",
+    "hand_row": "R1-H1-persona-panel"
+  },
+  {
+    "id": "rename-never-runs-past-the-gate",
+    "feature": "In a saved project with Cloud data protection = Block, rename_layer on a SENSITIVE layer returns a confirmation card and does not rename; with two such cards pending, confirming one renames only that layer; an untagged layer renames with no card",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/agent_orchestrator.py",
+      "src/cartogen_ai/core/agent/tools/vector_tools.py"
+    ],
+    "guards": [
+      "tests/test_rename_gate_live.py::TestRenameNeverRunsPastTheGate::test_a_rename_of_a_protected_layer_waits_for_a_card_and_changes_nothing",
+      "tests/test_rename_gate_live.py::TestRenameNeverRunsPastTheGate::test_confirming_one_card_renames_only_that_layer",
+      "tests/test_rename_gate_live.py::TestRenameNeverRunsPastTheGate::test_an_untagged_layer_renames_with_no_card"
+    ],
+    "hand_verified": "Developer run 2026-12-01 in real QGIS 4.2.2 (Linux, headless, scripted calls, no model): no run-without-click path found. The tester's own chat on Windows was not reproduced.",
+    "hand_row": "E1-protection-lineage"
   }
 ]
 }

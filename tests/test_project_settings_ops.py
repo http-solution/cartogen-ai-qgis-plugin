@@ -21,6 +21,22 @@ class TestUnits(unittest.TestCase):
             self.assertIsNotNone(ps.check_measurement(*args), args)
 
 
+class TestEllipsoidResolution(unittest.TestCase):
+    """LR-8 (row C11): the dialog lists ellipsoids by acronym, so 'WGS84' must be stored as 'EPSG:7030' to show as selected."""
+    LISTED = ("EPSG:7030", "EPSG:7019", "EPSG:7008", "PROJ:WGS60")
+
+    def test_wgs84_in_any_spelling_resolves_to_the_listed_epsg_acronym(self):
+        for word in ("WGS84", "wgs 84", "WGS-84", "EPSG:7030", "epsg:7030"):
+            self.assertEqual(ps.resolve_ellipsoid(word, self.LISTED), "EPSG:7030", word)
+
+    def test_other_well_known_names_resolve_only_when_the_live_list_holds_them(self):
+        self.assertEqual(ps.resolve_ellipsoid("GRS80", self.LISTED), "EPSG:7019")
+        self.assertEqual(ps.resolve_ellipsoid("Clarke 1866", self.LISTED), "EPSG:7008")
+        self.assertIsNone(ps.resolve_ellipsoid("Bessel 1841", self.LISTED))          # a known alias, but not in this list
+        self.assertIsNone(ps.resolve_ellipsoid("bogus", self.LISTED))
+        self.assertEqual(ps.resolve_ellipsoid("PROJ:WGS60", self.LISTED), "PROJ:WGS60")
+
+
 class TestCrs(unittest.TestCase):
     def test_a_proj_string_and_a_wkt_are_told_apart(self):
         self.assertEqual(ps.definition_kind("+proj=utm +zone=36 +datum=WGS84 +units=m +no_defs"), "proj")

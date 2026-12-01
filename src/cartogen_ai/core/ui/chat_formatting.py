@@ -810,7 +810,18 @@ def render_safety_gate_html(task, colors):
     # icon gap) for exactly this class of Qt rich-text CSS limitation.
     # rc11 smoke test (#124): the cloud-data override card said "Apply edit", which reads as a data edit. It is a decision
     # to let protected data leave the machine, so say that.
-    confirm_label = "Send to cloud once" if task.get("egress_override") else "Apply edit"
+    # Round-3 smoke row C17 (LR-2): a Sentinel-2 download card said "Apply edit", and the tester found no control to finish the download and saw
+    # typing "confirm" do nothing. Rendered headlessly at 340 and 420 px wide the button IS on screen at both sizes, so the likely cause is the
+    # wording: a download is not an edit. A step that adds files or layers and changes nothing (is_destructive False) says "Confirm"; the card also
+    # says that typing "confirm" works, which it does for every card except the cloud-data override (that one must be clicked, see the test).
+    if task.get("egress_override"):
+        confirm_label = "Send to cloud once"
+    elif task.get("is_destructive") is False:
+        confirm_label = "Confirm"
+    else:
+        confirm_label = "Apply edit"
+    typed_hint = "" if task.get("egress_override") else (
+        f'<div style="font-size:11px;color:{subtle_color};margin-top:6px;">Or type <b>confirm</b> in the box below.</div>')
     actions = (
         f'<a href="cartogen://confirm/{task_id}" style="text-decoration:none;'
         f'display:inline-block;padding:5px 14px;'
@@ -825,7 +836,7 @@ def render_safety_gate_html(task, colors):
         '<table border="0" cellspacing="0" cellpadding="0" width="100%" '
         f'style="margin:10px 0;background-color:{danger_bg};"><tr>'
         f'<td style="border:1px solid {danger};padding:10px 12px;">'
-        f'{heading}{summary_html}{rationale_html}{code_html}{actions}'
+        f'{heading}{summary_html}{rationale_html}{code_html}{actions}{typed_hint}'
         '</td></tr></table>'
     )
 
