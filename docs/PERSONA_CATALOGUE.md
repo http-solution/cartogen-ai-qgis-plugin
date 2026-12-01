@@ -14,7 +14,7 @@ A persona is a lens, not a gate: it changes which tools are suggested first and 
 | 6 | Agriculture / Food Security | 0 | 6 | 2 | 0 | 1 | 5 |
 | 7 | Environment / Natural Resources | 0 | 7 | 1 | 0 | 0 | 7 |
 | 8 | Public Health / Epidemiology | 0 | 10 | 1 | 0 | 0 | 8 |
-| 9 | Disaster Risk / Climate Resilience | 0 | 5 | 3 | 1 | 0 | 4 |
+| 9 | Disaster Risk / Climate Resilience | 0 | 5 | 4 | 0 | 0 | 4 |
 | 10 | Utilities / Energy / Water | 0 | 4 | 3 | 1 | 0 | 4 |
 | 11 | Transport / Mobility | 0 | 4 | 3 | 1 | 0 | 4 |
 | 12 | Public Safety / Security | 0 | 5 | 2 | 1 | 0 | 5 |
@@ -460,10 +460,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 - flood extent and depth for a stated return period (rainfall, runoff, hydraulics) - due in PLAN-075 phases 2 and 3
 - hazard brief layout - due in after the profile packages
 - rainfall grids (CHIRPS, GPM) - due in R7 (1.25.0)
-
-**Out of scope:**
-
-- hydraulic simulation - the plugin does not fake a flood model; it states exposure to a stated level
+- one-dimensional steady hydraulic model (water surface, depth, velocity) for a stated discharge - due in PLAN-075 item C; owner decision 2026-12-01 reversed the earlier 'out of scope': it is built inside the plugin, labelled a screening model until an engineer has validated it
 
 **Data sources:** WorldPop population rasters (open), GDACS disaster alerts (open), NASA EONET natural events (open), NASA FIRMS active fires (needs a free key), USGS earthquake catalogue (open)
 
@@ -474,6 +471,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 - A scenario is not a forecast: say 'scenario' and list the assumptions.
 - Quote the source and time of every hazard feed.
 - A bathtub footprint ignores flow; never call it a flood model.
+- A hydraulic result is a screening model until an engineer has validated it: say 'modelled', and state the discharge and where it came from, the roughness values and their source, and the terrain's vertical uncertainty.
 
 
 ## 10. Utilities / Energy / Water

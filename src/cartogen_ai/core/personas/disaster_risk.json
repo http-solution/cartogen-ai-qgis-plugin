@@ -120,14 +120,15 @@
    "since": "R7 (1.25.0)"
   },
   {
-   "capability": "hydraulic simulation",
-   "state": "out of scope",
-   "reason": "the plugin does not fake a flood model; it states exposure to a stated level"
+   "capability": "one-dimensional steady hydraulic model (water surface, depth, velocity) for a stated discharge",
+   "state": "not built",
+   "since": "PLAN-075 item C; owner decision 2026-12-01 reversed the earlier 'out of scope': it is built inside the plugin, labelled a screening model until an engineer has validated it"
   }
  ],
  "guardrails": [
   "A scenario is not a forecast: say 'scenario' and list the assumptions.",
   "Quote the source and time of every hazard feed.",
-  "A bathtub footprint ignores flow; never call it a flood model."
+  "A bathtub footprint ignores flow; never call it a flood model.",
+  "A hydraulic result is a screening model until an engineer has validated it: say 'modelled', and state the discharge and where it came from, the roughness values and their source, and the terrain's vertical uncertainty."
  ]
 }
