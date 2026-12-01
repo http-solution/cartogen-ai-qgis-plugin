@@ -14,7 +14,7 @@ A persona is a lens, not a gate: it changes which tools are suggested first and 
 | 6 | Agriculture / Food Security | 0 | 6 | 2 | 0 | 1 | 5 |
 | 7 | Environment / Natural Resources | 0 | 7 | 1 | 0 | 0 | 7 |
 | 8 | Public Health / Epidemiology | 0 | 10 | 1 | 0 | 0 | 8 |
-| 9 | Disaster Risk / Climate Resilience | 0 | 3 | 4 | 1 | 0 | 4 |
+| 9 | Disaster Risk / Climate Resilience | 0 | 5 | 3 | 1 | 0 | 4 |
 | 10 | Utilities / Energy / Water | 0 | 4 | 3 | 1 | 0 | 4 |
 | 11 | Transport / Mobility | 0 | 4 | 3 | 1 | 0 | 4 |
 | 12 | Public Safety / Security | 0 | 5 | 2 | 1 | 0 | 5 |
@@ -452,11 +452,12 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 - hazard feeds (GDACS, EONET, FIRMS, USGS) [fetch_gdacs_disaster_alerts]
 - forecast triggers and scheduled workflows [evaluate_forecast_trigger]
 - population exposure and damage severity [estimate_population_exposure]
+- flood footprint from a DEM and a water level (bathtub, HAND) [flood_footprint_bathtub]
+- landslide susceptibility as a documented weighted overlay [weighted_overlay_analysis]
 
 **Not built yet:**
 
-- flood footprint from a DEM and a water level (bathtub, HAND) - due in R4 (1.22.0)
-- landslide susceptibility as a documented weighted overlay - due in R4 (1.22.0)
+- flood extent and depth for a stated return period (rainfall, runoff, hydraulics) - due in PLAN-075 phases 2 and 3
 - hazard brief layout - due in after the profile packages
 - rainfall grids (CHIRPS, GPM) - due in R7 (1.25.0)
 

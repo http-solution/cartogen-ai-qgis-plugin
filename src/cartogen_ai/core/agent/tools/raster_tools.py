@@ -703,6 +703,13 @@ def slope_analysis(dem_layer, dem_vertical_unit="m"):
     )
     if isinstance(result, dict) and "error" not in result:
         result["vertical_unit_used"] = str(dem_vertical_unit or "m")
+        # A slope surface arrived in QGIS's raw grey stretch on top of every vector layer (found by running the Wadi Musa case study through the plugin's own tools, 2026-12-01):
+        # an ordered opaque ramp under the vectors, like the other continuous-surface results (output_style.style_continuous_raster). Best effort: the numbers do not depend on it.
+        with contextlib.suppress(Exception):
+            from .output_style import style_continuous_raster
+            made = QgsProject.instance().mapLayersByName(f"{dem_layer}_slope")
+            if made:
+                result["styled"] = style_continuous_raster(made[-1], "surface")
     return result
 
 

@@ -83,6 +83,33 @@ class TestTerrainFloodToolsLive(unittest.TestCase):
             self.assertAlmostEqual(float(hand[15, 10 + d]), d, delta=0.1)
         self.assertAlmostEqual(float(hand[15, 10]), 0.0, delta=1e-4)
 
+    def test_hand_and_cut_fill_arrive_styled_and_under_the_vector_layers(self):
+        """The plugin-only run of the Wadi Musa case study (2026-12-01): HAND arrived as QGIS's grey stretch above every vector layer and hid them. A result raster must arrive in the
+        style registry's colours and below the vectors, like the other raster results (output_style.send_under_vectors)."""
+        import numpy as np
+        from qgis.core import QgsSingleBandPseudoColorRenderer
+        from cartogen_ai.core.agent.tools.terrain_flood_tools import calculate_cut_fill, calculate_hand
+        from cartogen_ai.core.representation import style_profiles
+        self._dem("valley", self._valley())
+        points = QgsVectorLayer("Point?crs=EPSG:32636", "A vector layer", "memory")
+        QgsProject.instance().addMapLayer(points)
+        self.assertTrue(calculate_hand("valley", threshold_cells=15).get("success"))
+        hand = QgsProject.instance().mapLayersByName("HAND")[0]
+        self.assertIsInstance(hand.renderer(), QgsSingleBandPseudoColorRenderer)
+        order = [layer.name() for layer in QgsProject.instance().layerTreeRoot().layerOrder()]
+        self.assertGreater(order.index("HAND"), order.index("A vector layer"), order)
+        colours = [item.color.name() for item in hand.renderer().shader().rasterShaderFunction().colorRampItemList()]
+        self.assertEqual(colours, [c.lower() for c in reversed(style_profiles.colours("Blues"))])
+        before, after = np.zeros((10, 10)), np.zeros((10, 10))
+        after[:5, :] = 3.0
+        self._dem("before", before)
+        self._dem("after", after)
+        self.assertTrue(calculate_cut_fill("before", "after").get("success"))
+        cut_fill = QgsProject.instance().mapLayersByName("Cut and fill")[0]
+        self.assertIsInstance(cut_fill.renderer(), QgsSingleBandPseudoColorRenderer)
+        colours = [item.color.name() for item in cut_fill.renderer().shader().rasterShaderFunction().colorRampItemList()]
+        self.assertEqual(colours, [c.lower() for c in style_profiles.colours("PuOr")])
+
     def _lonlat(self, row, col):
         crs = QgsCoordinateReferenceSystem("EPSG:32636")
         p = QgsCoordinateTransform(crs, QgsCoordinateReferenceSystem("EPSG:4326"), QgsProject.instance()).transform(

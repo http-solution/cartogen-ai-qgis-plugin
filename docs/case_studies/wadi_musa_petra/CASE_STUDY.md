@@ -12,7 +12,7 @@ Everything below was run for real in QGIS 4.2.2 on downloaded data; the numbers 
 | 2. DEM colour ramp with stream networks and a watershed boundary | One watershed over a coloured elevation surface | `map2_dem_streams_boundary.png`: very close in content and layout |
 | 3. Four-class flood hazard (low to very high) over a grey aerial image of a town, UTM grid | Classified hazard polygons, buildings visible | `map3_susceptibility_classes.png`: five relative susceptibility classes over buildings and roads, UTM axes. Plus `map4_stage_inundation_3m.png`, a depth scenario |
 
-**Maps: the four `map*.png` files are the first version and are superseded** (cartographic faults listed in `docs/cartography/CARTOGRAPHIC_STANDARD.md`). The redrawn A3 sheets are `v2_sheet1_susceptibility`, `v2_sheet2_stage_agreement` and `v2_sheet3_elevation_streams` (PNG and PDF). They show class limits and area shares, a lightness-ordered colour ramp, hatching where the two elevation models disagree, a graticule, scale ratio, key map and title block. They were drawn by a script, not by the plugin.
+**Read `INTEGRATION_AUDIT_2026-12-01.md` before this page: it re-runs this study through the plugin's own tools and records what fits the system and what did not.** **Maps: the four `map*.png` files are the first version and are superseded** (cartographic faults listed in `docs/cartography/CARTOGRAPHIC_STANDARD.md`). The redrawn A3 sheets are `v2_sheet1_susceptibility`, `v2_sheet2_stage_agreement` and `v2_sheet3_elevation_streams` (PNG and PDF). They show class limits and area shares, a lightness-ordered colour ramp, hatching where the two elevation models disagree, a graticule, scale ratio, key map and title block. They were drawn by a script from the system's colour registry, not by the plugin; they are a target look. `plugin_only_sheet.png` is what the plugin's own tools produce today from the same data (headless).
 
 ## 2. Study area and the published benchmark
 
@@ -62,10 +62,14 @@ directions, flow accumulation, Strahler order, HAND. Steps (scripts: `analysis.p
 7. **Stage scenario**: depth = stage - HAND for cells within the stage of a channel (3 m shown), depth classes < 0.5, 0.5-1.5, 1.5-2.5, > 2.5 m.
 8. Exposure: OSM building centroids and road lengths sampled at 30 m, counted by class and by stage.
 
+## 4b. Through the plugin's own tools only
+
+The streams (150 reaches, order 4), the basin, HAND, slope, a two-factor screening surface (HAND and slope scored with `native:reclassifybytable`, combined with `weighted_overlay_analysis`) and an `engineering_sheet` layout with its title block were reproduced by the agent's own tools. Not reproducible that way: the four-factor index (no tool outputs flow accumulation or a curve-number raster; the raster calculator refuses `if()`), classes with limits and shares, uncertainty. The run found three styling defects (HAND and slope as raw grey above every vector layer; engineering colours not from the registry), now fixed. Details and the table of steps: `INTEGRATION_AUDIT_2026-12-01.md` section 4.
+
 ## 5. Results
 
 **Catchment (corrected: consistent, not validated).** Measured on the real DEM, the basin reaches 78.1-78.3 km2 and stays there for about 1.2 km of channel before a large tributary
-(+23 km2) joins. The basin at 3.87 km below the centre of Petra, elevation 555 m, is **78.68 km2, consistent with the published 79.03 km2**. This is not a validation: the outlet cell was chosen to be the one closest to the published area; the cell 30 m further down has 101.9 km2 (+30 %); the same cell on the SRTM DEM has area 0; only the area was compared, not the shape; and the paper gives no outlet coordinates and used its own 12.5 m and 5 m DEMs. The tool run with its default 8 km window gave 73.85 km2 and warned
+(+23 km2) joins. The basin at 3.87 km below the centre of Petra, elevation 555 m, is **78.68 km2, consistent with the published 79.03 km2**. Through the plugin's own tool (`delineate_watershed`, 12 km window) the snapped outlet drains **101.88 km2**, and since 2026-12-01 its reply says why: a confluence lies 30 m above, the main stem just above it drains 78.68 km2 and a tributary adds 23.2 km2. This is not a validation: the outlet cell was chosen to be the one closest to the published area; the cell 30 m further down has 101.9 km2 (+30 %); the same cell on the SRTM DEM has area 0; only the area was compared, not the shape; and the paper gives no outlet coordinates and used its own 12.5 m and 5 m DEMs. The tool run with its default 8 km window gave 73.85 km2 and warned
 that the basin touches the DEM edge, which is correct behaviour but means a user needs a bigger DEM for a basin this size (finding G2 in the plan).
 
 **Susceptibility classes in the basin** (prototype, relative, uncalibrated): very low 32.2 %, low 33.1 %, moderate 25.1 %, high 7.0 %, very high 2.6 % (breaks 1.39 / 1.67 /

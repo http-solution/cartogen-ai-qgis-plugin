@@ -199,7 +199,64 @@ def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=D
         "max_basin_elevation_m": float(np.nanmax(np.where(mask2d, dem, -np.inf))),
         "mean_basin_elevation_m": float(np.nanmean(np.where(mask2d, dem, np.nan))),
         "touches_dem_edge": touches_edge,
+        "outlet_check": outlet_position_check(down, acc2d.ravel(), outlet, w, dx_m, dy_m),
     }
+
+
+OUTLET_JUMP_FRACTION = 0.10     # a basin that grows by more than this where the outlet sits, or within OUTLET_LOOKAHEAD_CELLS below it, is flagged
+OUTLET_LOOKAHEAD_CELLS = 3
+MIN_BRANCH_CELLS = 10           # a branch is at least this many cells ...
+MIN_BRANCH_SHARE = 0.05         # ... and at least this share of the outlet's area
+
+
+def outlet_position_check(down, acc_flat, outlet, w, dx_m, dy_m):
+    """Where the chosen outlet sits relative to a confluence. Pure; a dict whose entries are None when there is nothing to report.
+
+    Why (audit of the Wadi Musa case study, 2026-12-01): on a real 79 km2 catchment the plugin's snapped outlet had 101.9 km2 while the main stem 30 to 60 m above it had 78.7 km2 (+30 %),
+    because a tributary joined there, and nothing in the reply said so. A basin area that jumps by a third over one or two 30 m cells is an outlet-position question the user must answer, not a
+    number to quote.
+      confluence_at_outlet: the outlet cell itself has several real branches and the largest carries less than (1 - OUTLET_JUMP_FRACTION) of its area.
+      confluence_upstream: the same, found 1 to OUTLET_LOOKAHEAD_CELLS cells up the main stem (the basin just above that junction is smaller by the other branches' area).
+      confluence_downstream: within OUTLET_LOOKAHEAD_CELLS cells below the outlet the accumulated area grows by more than OUTLET_JUMP_FRACTION."""
+    cell_km2 = dx_m * dy_m / 1e6
+    here = float(acc_flat[outlet])
+    out = {"confluence_at_outlet": None, "confluence_upstream": None, "confluence_downstream": None}
+    cur, step = outlet, 0
+    while step <= OUTLET_LOOKAHEAD_CELLS:
+        area = float(acc_flat[cur])
+        # a branch counts only if it carries a real share of the basin: single hillside cells also drain into a channel cell and are not tributaries
+        floor = max(MIN_BRANCH_CELLS, MIN_BRANCH_SHARE * area)
+        inflow = [i for i in _inflowing(down, cur) if float(acc_flat[i]) >= floor]
+        if not inflow:
+            break
+        main = max(inflow, key=lambda i: float(acc_flat[i]))
+        if len(inflow) > 1 and float(acc_flat[main]) < area * (1 - OUTLET_JUMP_FRACTION):
+            found = {"branches": len(inflow), "outlet_area_km2": round(here * cell_km2, 2), "area_at_junction_km2": round(area * cell_km2, 2),
+                     "largest_branch_km2": round(float(acc_flat[main]) * cell_km2, 2), "other_branches_km2": round((area - float(acc_flat[main]) - 1) * cell_km2, 2)}
+            if step == 0:
+                out["confluence_at_outlet"] = found
+            else:
+                out["confluence_upstream"] = dict(found, cells_above_outlet=step, distance_m=round(step * min(dx_m, dy_m), 1))
+            break
+        cur, step = main, step + 1
+    cur, step = outlet, 0
+    while step < OUTLET_LOOKAHEAD_CELLS:
+        nxt = int(down[cur])
+        if nxt < 0 or nxt == cur:
+            break
+        step += 1
+        if float(acc_flat[nxt]) > here * (1 + OUTLET_JUMP_FRACTION):
+            out["confluence_downstream"] = {"cells_below_outlet": step, "distance_m": round(step * min(dx_m, dy_m), 1), "outlet_area_km2": round(here * cell_km2, 2),
+                                            "area_there_km2": round(float(acc_flat[nxt]) * cell_km2, 2)}
+            break
+        cur = nxt
+    return out
+
+
+def _inflowing(down, cell):
+    """Flat indexes of the cells whose D8 direction points at `cell`."""
+    np = _np()
+    return np.flatnonzero(down == cell).tolist()
 
 
 def mask_to_row_runs(mask):

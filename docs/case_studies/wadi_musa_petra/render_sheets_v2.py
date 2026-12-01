@@ -1,12 +1,18 @@
 # ruff: noqa
-"""Draws the three v2 sheets (A3, PNG and PDF) described in docs/cartography/CARTOGRAPHIC_STANDARD.md from out/render.pkl, out/render2.pkl (prep_v2.py) and docs/cartography/palettes.json. matplotlib, paths /case. Not made by the plugin layout engine."""
+"""Draws the three v2 sheets (A3, PNG and PDF) of the case study. Colours come from core/representation/style_profiles.py (the system registry); this script defines no palette. matplotlib, paths /case and /repo. A target look drawn by a script, not made by the plugin layout engine."""
 import pickle, json, textwrap, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt, matplotlib.patheffects as pe
 from matplotlib.colors import LinearSegmentedColormap, ListedColormap, to_rgb
 from matplotlib.collections import LineCollection, PolyCollection
 from matplotlib.patches import Rectangle, Patch, Polygon
-REG = json.load(open("/case/palettes.json")); PAL = REG["palettes"]; FX = REG["fixed_colours"]
+import sys
+sys.path.insert(0, "/repo/src")
+from cartogen_ai.core.representation import style_profiles as sp      # the system's one colour registry; this script defines no palette of its own
+PAL = {"susceptibility_5": {"colours": sp.colours("YlOrRd"), "names": ["Very low", "Low", "Moderate", "High", "Very high"]},      # the disaster_risk profile's intensity palette
+       "depth_4": {"colours": sp.colours("Blues")[1:]}, "elevation_5": {"colours": sp.colours("Greys")}}                          # engineering profile: greys under hillshade
+FX = {"stream": "#1f5fa8", "watershed_outline": "#262626", "watershed_halo": "#ffffff", "building_fill": "#7a7a7a", "building_outline": "#444444", "road": "#ffffff",
+      "road_casing": "#9a9a9a", "label": "#1a1a1a", "uncertainty_hatch": "#1a1a1a", "neatline": "#1a1a1a"}
 d = pickle.load(open("/case/out/render.pkl", "rb")); e = pickle.load(open("/case/out/render2.pkl", "rb"))
 dem, gt, basin = d["dem"], d["gt"], d["basin"]; H, W = dem.shape
 X = gt[0] + (np.arange(W) + .5) * gt[1]; Y = gt[3] + (np.arange(H) + .5) * gt[5]; ext = (gt[0], gt[0] + gt[1] * W, gt[3] + gt[5] * H, gt[3])
@@ -123,18 +129,18 @@ def leg2(pn, y):
 notes2 = ("Method: HAND (height above nearest drainage) from a D8 flow network, channels\nstarting at 1 km² of upstream area; a cell is inundated if its HAND is 3 m or less.\nThe 3 m stage is assumed; no discharge, rainfall, roughness, structures, culverts or\ndebris. Elevation: Copernicus GLO-30 and SRTM 1″ (30 m surface models).\nRoads, buildings: © OpenStreetMap contributors (ODbL) via HOT/HDX.\n\nA stage of 1 m more or less changes the area by about −13 % / +16 %.")
 s2 = sheet("Stage scenario: where two elevation models agree", "Wadi Musa to Petra, Jordan · water level 3 m above the channel (assumed) · not a forecast", ZOOM, draw2, leg2, "S-02 of 03", "assumed stage, no return period", notes2, "/case/out/v2_sheet2_stage_agreement")
 # ---------- Sheet 3: DEM with streams and boundary, full catchment window (cf. the second reference example)
-el = LinearSegmentedColormap.from_list("hyps", PAL["elevation_hypsometric_7"]["colours"])
+el = LinearSegmentedColormap.from_list("greys", PAL["elevation_5"]["colours"])
 def draw3(ax):
     ax.imshow(dem, extent=ext, cmap=el, vmin=np.nanpercentile(dem, 1), vmax=np.nanpercentile(dem, 99), zorder=1)
-    ax.imshow(hs, extent=ext, cmap="gray", vmin=0, vmax=1, alpha=.35, zorder=2)
+    ax.imshow(hs, extent=ext, cmap="gray", vmin=0, vmax=1, alpha=.45, zorder=2)
     ax.add_collection(LineCollection([s for s, o in streams if o >= 3], colors=FX["stream"], linewidths=[0.9 + 0.6 * (o - 3) for s, o in streams if o >= 3], zorder=8)); outline(ax)
     ax.plot(*d["outlet"], marker="v", mfc="white", mec="#1a1a1a", ms=9, zorder=15); ax.text(d["outlet"][0] + 250, d["outlet"][1] - 500, "Outlet 78.7 km²", fontsize=9, fontweight="bold", zorder=16, path_effects=HALO)
     labels(ax)
 def leg3(pn, y):
     y = lg_title(pn, y, "ELEVATION (m, EGM2008)")
     lo, hi = np.nanpercentile(dem, 1), np.nanpercentile(dem, 99)
-    for k, c in enumerate(PAL["elevation_hypsometric_7"]["colours"]):
-        a = lo + (hi - lo) * k / 7; b = lo + (hi - lo) * (k + 1) / 7; y = lg_patch(pn, y, c, f"{a:,.0f} – {b:,.0f}")
+    for k, c in enumerate(PAL["elevation_5"]["colours"]):
+        a = lo + (hi - lo) * k / 5; b = lo + (hi - lo) * (k + 1) / 5; y = lg_patch(pn, y, c, f"{a:,.0f} – {b:,.0f}")
     y -= 0.014; y = lg_title(pn, y, "MAP FEATURES"); y = lg_line(pn, y, FX["watershed_outline"], "Catchment boundary (78.7 km²)", 2.2); y = lg_line(pn, y, FX["stream"], "Stream network, Strahler order 3 and above", 2.2); return y
 notes3 = ("Elevation: Copernicus GLO-30 (ESA), 30 m surface model (buildings and trees\nincluded), shown with hillshade (azimuth 315°, altitude 40°, vertical ×1).\nStreams: D8 flow directions after priority-flood depression filling, channels from\n1 km² of upstream area. The catchment is the area draining to the marked outlet,\nchosen so that its area is close to the 79.03 km² of Al Kuisi et al. 2024; one cell\n(30 m) further down it would be 101.9 km².")
 _r, _c = np.where(basin); _bx0, _bx1 = X[_c.min()], X[_c.max()]; _by0, _by1 = Y[_r.max()], Y[_r.min()]

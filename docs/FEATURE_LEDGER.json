@@ -3695,7 +3695,8 @@
     "guards": [
       "tests/test_terrain_hydrology.py::TestStreamsAndHand::test_hand_is_the_distance_from_the_channel_in_a_v_valley",
       "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_hand_is_the_distance_from_the_channel_in_metres",
-      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_dem_in_feet_is_refused_by_name"
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_dem_in_feet_is_refused_by_name",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_hand_and_cut_fill_arrive_styled_and_under_the_vector_layers"
     ],
     "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
     "hand_row": "E6-terrain-flood-engineering"
@@ -3768,7 +3769,7 @@
   },
   {
     "id": "engineering-look-cut-fill-hand",
-    "feature": "apply_engineering_look draws a cut and fill raster with a diverging ramp symmetric about zero (cut in reds, fill in blues, no change white, legend in metres) and a HAND raster in blues from the stream to a limit; it changes how the layer is drawn, not its values",
+    "feature": "apply_engineering_look draws a cut and fill raster with a diverging ramp symmetric about zero (cut in orange, fill in purple, no change white, legend in metres; the style registry's PuOr, the engineering profile's choice) and a HAND raster in the registry's Blues from the stream to a limit; calculate_hand and calculate_cut_fill now apply these looks on arrival and place the raster under the vector layers; it changes how the layer is drawn, not its values",
     "issues": [],
     "since": "1.20.0-rc11",
     "sources": [
@@ -3776,7 +3777,9 @@
     ],
     "guards": [
       "tests/test_engineering_sheet_and_looks.py::TestRamps::test_the_cut_and_fill_ramp_is_symmetric_about_zero_with_white_in_the_middle",
-      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_the_cut_and_fill_look_is_symmetric_about_zero_and_changes_no_value"
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_the_cut_and_fill_look_is_symmetric_about_zero_and_changes_no_value",
+      "tests/test_engineering_sheet_and_looks.py::TestRamps::test_the_ramps_and_depth_colours_are_the_style_registrys_not_their_own",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_hand_and_cut_fill_arrive_styled_and_under_the_vector_layers"
     ],
     "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
     "hand_row": "E6-terrain-flood-engineering"
@@ -3811,6 +3814,36 @@
     ],
     "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
     "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "watershed-outlet-confluence-check",
+    "feature": "delineate_watershed says when its outlet sits on, just above or just below a confluence, with the basin areas on each side, instead of quoting one number: on the real Wadi Musa - Petra catchment the snapped outlet drains 101.88 km2 while the main stem 30 m above it drains 78.68 km2 (a tributary of 23.2 km2 joins between), and the reply now says so. Only branches carrying a real share of the basin count; single hillside cells are not tributaries",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/watershed_delineation.py",
+      "src/cartogen_ai/core/agent/tools/watershed_tools.py"
+    ],
+    "guards": [
+      "tests/test_watershed_outlet_check.py::TestOutletCheck::test_an_outlet_on_the_junction_reports_the_branches",
+      "tests/test_watershed_outlet_check.py::TestOutletCheck::test_an_outlet_two_cells_below_the_junction_says_a_confluence_lies_just_above",
+      "tests/test_watershed_outlet_check.py::TestOutletCheck::test_an_outlet_well_below_the_junction_is_quiet",
+      "tests/test_watershed_outlet_check.py::TestWarningsSayIt::test_a_confluence_just_above_the_outlet_becomes_a_plain_warning"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 on a Copernicus 30 m DEM of the Wadi Musa - Petra catchment run through the plugin's own tool (docs/case_studies/wadi_musa_petra/INTEGRATION_AUDIT_2026-12-01.md). Not run on Windows; not compared with an engineer's report."
+  },
+  {
+    "id": "slope-result-styled-under-vectors",
+    "feature": "slope_analysis adds its raster in an ordered opaque ramp (output_style 'surface') under the vector layers instead of QGIS's raw grey stretch on top of them; the numbers are unchanged",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/raster_tools.py"
+    ],
+    "guards": [
+      "tests/test_output_style_live.py::TestRasterStyles::test_the_slope_tool_result_arrives_styled_and_under_the_vector_layers"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 (found by running a real DEM through the plugin's own tools, where the grey slope raster hid the vector layers in a layout)."
   }
 ]
 }

@@ -97,6 +97,21 @@ def hydrology_warnings(result, dem_resolution_m):
                    "outlet position on the map.")
     if result["snap_moved_m"] > 150:
         out.append(f"The outlet was moved {result['snap_moved_m']:.0f} m onto the derived channel; confirm it is the intended location.")
+    check = result.get("outlet_check") or {}
+    at = check.get("confluence_at_outlet")
+    if at:
+        out.append(f"The outlet sits on a confluence: {at['branches']} branches meet there, and the largest carries {at['largest_branch_km2']} km2 of the {at['outlet_area_km2']} km2 "
+                   f"reported. One cell upstream on the main stem the basin is {at['largest_branch_km2']} km2 (the other branches add {at['other_branches_km2']} km2). Say which "
+                   "basin you mean and move the outlet, or give a point on the main stem above or below the junction.")
+    up = check.get("confluence_upstream")
+    if up:
+        out.append(f"A confluence lies {up['distance_m']:.0f} m above the outlet: the main stem just above it drains {up['largest_branch_km2']} km2, and the other {up['branches'] - 1} branch(es) add "
+                   f"{up['other_branches_km2']} km2, so the {up['outlet_area_km2']} km2 reported includes a tributary. If you meant the main stem alone, move the outlet up above the junction "
+                   f"({up['largest_branch_km2']} km2); if you meant the whole catchment, the outlet is right.")
+    down_jump = check.get("confluence_downstream")
+    if down_jump:
+        out.append(f"A tributary joins {down_jump['distance_m']:.0f} m below the outlet: the basin grows from {down_jump['outlet_area_km2']} km2 to {down_jump['area_there_km2']} km2 "
+                   "there, so a small shift of the outlet changes the basin a lot. Confirm the outlet position.")
     if area > RATIONAL_AREA_LIMIT_KM2:
         out.append(f"The basin is {area:.2f} km2, above the {RATIONAL_AREA_LIMIT_KM2} km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat "
                    "the discharge as a rough screening value or use a method suited to larger catchments.")

@@ -96,13 +96,18 @@
   },
   {
    "capability": "flood footprint from a DEM and a water level (bathtub, HAND)",
-   "state": "not built",
-   "since": "R4 (1.22.0)"
+   "state": "CI-checked",
+   "tool": "flood_footprint_bathtub"
   },
   {
    "capability": "landslide susceptibility as a documented weighted overlay",
+   "state": "CI-checked",
+   "tool": "weighted_overlay_analysis"
+  },
+  {
+   "capability": "flood extent and depth for a stated return period (rainfall, runoff, hydraulics)",
    "state": "not built",
-   "since": "R4 (1.22.0)"
+   "since": "PLAN-075 phases 2 and 3"
   },
   {
    "capability": "hazard brief layout",
