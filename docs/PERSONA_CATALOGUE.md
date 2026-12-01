@@ -123,7 +123,8 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 **Workflows:**
 
 - Terrain products for a site: `fetch_dem` -> `hillshade` -> `slope_analysis` -> `generate_contours` -> `elevation_profile`
-- Basin and peak flow screening: `delineate_watershed` -> `assess_watershed_hydrology_request` -> `calculate_rational_watershed_peak_flow`
+- Basin and peak flow screening: `delineate_watershed` -> `extract_stream_network` -> `calculate_hand` -> `assess_watershed_hydrology_request` -> `calculate_rational_watershed_peak_flow`
+- Flood scenario and earthworks (screening): `flood_footprint_bathtub` -> `calculate_cut_fill` -> `viewshed_analysis`
 
 **Tasks in the register:**
 
@@ -428,6 +429,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 
 - Current hazards: `fetch_gdacs_disaster_alerts` -> `fetch_nasa_eonet_events` -> `fetch_nasa_active_fires` -> `fetch_usgs_earthquakes`
 - Who and what is exposed: `estimate_population_exposure` -> `calculate_damage_exposure_severity` -> `evaluate_forecast_trigger` -> `generate_situation_dashboard`
+- Flood scenario at a water level (static, screening): `extract_stream_network` -> `calculate_hand` -> `flood_footprint_bathtub`
 
 **Tasks in the register:**
 

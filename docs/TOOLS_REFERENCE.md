@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (336 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (341 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -3795,6 +3795,72 @@ Split an area of interest into a grid of square mapping tasks for remote or crow
 | `aoi_where` | string | no | Optional QGIS expression (e.g. "ADM1_EN" = 'Aden') limiting the area to matching features of aoi_layer. Use this instead of filtering the source layer, which would hide features from the whole project. |
 | `output_layer_name` | string | no | Name of the new task layer. Default 'mapping_tasks'. |
 | `export_geojson_path` | string | no | Optional file path for the GeoJSON export. Use 'auto' to write into the system temp folder. |
+
+## terrain_flood_tools
+
+### `calculate_cut_fill`
+
+Calculate cut and fill volumes between two DEMs (a before and an after surface, for example existing ground and a design grade): per-cell difference = after minus before, FILL where after is higher, CUT where lower, volumes in m3 (cell area x height difference) and the net. Adds a Float32 difference raster (positive = fill). Optional boundary_layer (a polygon layer) limits the volumes to cells inside it. Both surfaces must share one grid (or pass align_to_first) and use metres and the SAME height datum; the tool cannot check the datum, so say it in the answer. Cells with no data in either surface are left out and counted.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dem_before` | string | yes | Name of the existing-ground DEM layer (metres). |
+| `dem_after` | string | yes | Name of the design or later DEM layer (metres). |
+| `boundary_layer` | string | no | Optional polygon layer limiting the volumes. |
+| `output_name` | string | no | Name of the difference raster (default 'Cut and fill'). |
+| `align_to_first` | boolean | no | If the rasters are not on one pixel grid, warp the others onto the first raster's grid (its CRS, extent and cell size) instead of refusing. The result says which raster was the reference and the resampling used. Default false: refuse. |
+| `resampling` | string | no | With align_to_first: 'bilinear' (default, for continuous values such as reflectance), 'nearest' (for classes or counts) or 'cubic'. |
+
+### `calculate_hand`
+
+Calculate HAND (Height Above Nearest Drainage): for each cell, how many metres it stands above the stream cell it drains to, using the same D8 chain and a stream threshold (threshold_km2, default 1, or threshold_cells). Adds a Float32 raster (0 on the streams, larger uphill). HAND is a TERRAIN INDEX that helps see which low ground sits next to the drainage; it is not a flood depth and not a flood forecast. Cells whose flow leaves the DEM without meeting a stream are NoData. The DEM must be a file in metres, at most about 630 x 630 cells.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dem_layer` | string | yes | Name of the DEM raster layer (metres). |
+| `threshold_km2` | number | no | Upstream area in km2 that starts a stream (default 1). |
+| `threshold_cells` | integer | no | The same threshold in cells. |
+| `output_name` | string | no | Name of the new raster (default 'HAND'). |
+
+### `extract_stream_network`
+
+Extract the stream (drainage) network from a DEM: D8 flow directions after depression filling, then every cell that collects at least a threshold of cells upstream is channel. Adds a line layer with each reach's Strahler stream order and length, drawn thicker for higher orders. Give threshold_km2 (the upstream area that starts a stream, default 1 km2) or threshold_cells; a smaller threshold gives more, smaller channels. This is a terrain-derived network on the DEM's resolution, not a surveyed river map. The DEM must be a file in metres and at most about 630 x 630 cells (clip a bigger one first). Follow up with delineate_watershed for a basin, or calculate_hand.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dem_layer` | string | yes | Name of the DEM raster layer (metres). |
+| `threshold_km2` | number | no | Upstream area in km2 that starts a stream (default 1). |
+| `threshold_cells` | integer | no | The same threshold in cells (give one of the two). |
+| `output_name` | string | no | Name of the new line layer (default 'Stream network'). |
+
+### `flood_footprint_bathtub`
+
+Make a STATIC flood footprint ('bathtub'): every DEM cell below water_level_m (metres, in the DEM's own height datum) that is connected to a flood source is flooded, with its depth = level minus ground height. The source is a point in the water (source_lat and source_lon) or a point layer (source_layer); it is never guessed. Adds a depth raster and a polygon layer of depth classes (Low under 0.5 m, Moderate 0.5 to 1.5, High 1.5 to 2.5, Very high 2.5 and more, or your depth_class_edges_m), named as a scenario. This is a scenario, not a forecast and not a hydraulic simulation: no flow, no time, no rainfall, no defences; separate pools below the level that do not connect to the source are left out and counted. The DEM must be a file in metres, at most about 630 x 630 cells. Tell the user the level is a scenario and which datum the DEM uses.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dem_layer` | string | yes | Name of the DEM raster layer (metres). |
+| `water_level_m` | number | yes | The static water level in metres, in the same height datum as the DEM. |
+| `source_lat` | number | no | Latitude (WGS84) of a point in the water the flood comes from. |
+| `source_lon` | number | no | Longitude (WGS84) of that point. |
+| `source_layer` | string | no | Or the name of a point layer whose features are the sources (at most 50). |
+| `connectivity` | integer | no | Cell connectivity for spreading (default 8). |
+| `depth_class_edges_m` | array[number] | no | Increasing depth class limits in metres (default 0.5, 1.5, 2.5). |
+| `scenario_name` | string | no | A name for the scenario, used in the layer names (default 'level <x> m'). |
+
+### `viewshed_analysis`
+
+Work out what can be seen from a point: a viewshed on a DEM using GDAL's own viewshed (line of sight over the terrain). Give the observer as observer_lat and observer_lon (WGS84, inside the DEM), observer_height_m (eye height above the ground, default 1.7), target_height_m (height of the thing to be seen, default 0) and max_distance_m (how far to look, default 5000, at most 50000). Adds a raster of visible cells and reports the visible area. The DEM is bare terrain or a surface model as supplied: it does not know about buildings or trees unless it is a surface model, and curvature of the earth and refraction are GDAL's defaults. The DEM must be a file in metres, at most about 630 x 630 cells.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dem_layer` | string | yes | Name of the DEM raster layer (metres). |
+| `observer_lat` | number | yes | Latitude (WGS84) of the observer. |
+| `observer_lon` | number | yes | Longitude (WGS84) of the observer. |
+| `observer_height_m` | number | no | Eye height above the ground in metres (default 1.7). |
+| `target_height_m` | number | no | Height of the target above the ground in metres (default 0). |
+| `max_distance_m` | number | no | How far to look in metres (default 5000, at most 50000). |
+| `output_name` | string | no | Name of the new raster (default 'Viewshed'). |
 
 ## tool_discovery
 

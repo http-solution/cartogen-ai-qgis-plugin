@@ -677,6 +677,20 @@
    "raster_b"
   ]
  },
+ "calculate_cut_fill": {
+  "properties": [
+   "align_to_first",
+   "boundary_layer",
+   "dem_after",
+   "dem_before",
+   "output_name",
+   "resampling"
+  ],
+  "required": [
+   "dem_after",
+   "dem_before"
+  ]
+ },
  "calculate_damage_exposure_severity": {
   "properties": [
    "admin_layer",
@@ -694,6 +708,17 @@
    "raster_after",
    "raster_before",
    "unit_name_field"
+  ]
+ },
+ "calculate_hand": {
+  "properties": [
+   "dem_layer",
+   "output_name",
+   "threshold_cells",
+   "threshold_km2"
+  ],
+  "required": [
+   "dem_layer"
   ]
  },
  "calculate_health_rates": {
@@ -1633,6 +1658,17 @@
    "file_path"
   ]
  },
+ "extract_stream_network": {
+  "properties": [
+   "dem_layer",
+   "output_name",
+   "threshold_cells",
+   "threshold_km2"
+  ],
+  "required": [
+   "dem_layer"
+  ]
+ },
  "extract_word_tables": {
   "properties": [
    "file_path"
@@ -1876,6 +1912,22 @@
   ],
   "required": [
    "layer_name"
+  ]
+ },
+ "flood_footprint_bathtub": {
+  "properties": [
+   "connectivity",
+   "dem_layer",
+   "depth_class_edges_m",
+   "scenario_name",
+   "source_lat",
+   "source_layer",
+   "source_lon",
+   "water_level_m"
+  ],
+  "required": [
+   "dem_layer",
+   "water_level_m"
   ]
  },
  "forecast_trend": {
@@ -3806,6 +3858,22 @@
   "required": [
    "layer1",
    "layer2"
+  ]
+ },
+ "viewshed_analysis": {
+  "properties": [
+   "dem_layer",
+   "max_distance_m",
+   "observer_height_m",
+   "observer_lat",
+   "observer_lon",
+   "output_name",
+   "target_height_m"
+  ],
+  "required": [
+   "dem_layer",
+   "observer_lat",
+   "observer_lon"
   ]
  },
  "voronoi_polygons": {

@@ -25,8 +25,19 @@
    "title": "Basin and peak flow screening",
    "tools": [
     "delineate_watershed",
+    "extract_stream_network",
+    "calculate_hand",
     "assess_watershed_hydrology_request",
     "calculate_rational_watershed_peak_flow"
+   ]
+  },
+  {
+   "id": "eng.flood_earthworks",
+   "title": "Flood scenario and earthworks (screening)",
+   "tools": [
+    "flood_footprint_bathtub",
+    "calculate_cut_fill",
+    "viewshed_analysis"
    ]
   }
  ],
@@ -45,6 +56,28 @@
   "parse_dms_location"
  ],
  "tool_aliases": {
+  "extract_stream_network": [
+   "stream network",
+   "drainage network",
+   "stream order"
+  ],
+  "calculate_hand": [
+   "height above nearest drainage",
+   "hand"
+  ],
+  "flood_footprint_bathtub": [
+   "flood footprint",
+   "flood scenario",
+   "inundation at a water level"
+  ],
+  "calculate_cut_fill": [
+   "cut and fill",
+   "earthworks volume"
+  ],
+  "viewshed_analysis": [
+   "viewshed",
+   "line of sight"
+  ],
   "delineate_watershed": [
    "watershed",
    "catchment boundary",

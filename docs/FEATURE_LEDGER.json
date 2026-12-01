@@ -3665,6 +3665,90 @@
     ],
     "hand_verified": "CI only; a real QGIS 4.2.2 run on 2026-11-30: the render test failed in 4 of 12 and 1 of 14 runs before, 0 of 16 after. DEF-38.",
     "hand_row": "E3-layout-model"
+  },
+  {
+    "id": "stream-network-from-dem",
+    "feature": "extract_stream_network: D8 stream network from a DEM file in metres at a threshold (km2 or cells), as a line layer with Strahler order and reach length; refuses a DEM over about 630 x 630 cells (names the clip), a DEM in feet and a threshold that gives no stream; says it is terrain-derived, not a surveyed river map",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_hydrology.py::TestStreamsAndHand::test_two_tributaries_meeting_raise_the_order_to_two",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_the_stream_network_is_the_valley_floor_with_order_one",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_dem_larger_than_the_limit_is_refused_with_the_number_to_clip_to"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "hand-height-above-drainage",
+    "feature": "calculate_hand: Height Above Nearest Drainage raster from a DEM and a stream threshold (0 on streams, metres uphill, NoData where the flow leaves the DEM); a terrain index, not a flood depth. Known answer: a V valley rising 1 m per cell gives HAND = distance in cells",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_hydrology.py::TestStreamsAndHand::test_hand_is_the_distance_from_the_channel_in_a_v_valley",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_hand_is_the_distance_from_the_channel_in_metres",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_dem_in_feet_is_refused_by_name"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "flood-footprint-static-scenario",
+    "feature": "flood_footprint_bathtub: cells below a stated water level that connect to a stated source (a point or a point layer; never guessed) are flooded with depth = level minus ground; adds a depth raster and depth-class polygons whose layer names and legend say 'scenario'; says it is a static level, not a forecast and not a hydraulic simulation; cells below the level that do not connect are left out and counted; a source above the level floods nothing and adds no layer",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_hydrology.py::TestBathtub::test_a_separate_pit_below_the_level_is_not_flooded_and_is_counted",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_flood_at_three_metres_fills_the_bowl_with_the_known_depths_and_leaves_the_pit",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_no_source_means_no_flood_and_the_reply_says_what_to_give",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_source_above_the_level_floods_nothing_and_adds_no_layer"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "viewshed-line-of-sight",
+    "feature": "viewshed_analysis: GDAL viewshed from an observer point inside a DEM (eye height, target height, distance up to 50 km), adding a visible-cells raster and the visible area; a 50 m wall hides the cells behind it; says buildings and trees are only in a surface model",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_wall_hides_the_cells_behind_it_in_the_viewshed"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "cut-fill-volumes",
+    "feature": "calculate_cut_fill: per-cell difference of two DEMs (after minus before) on one grid, fill and cut volumes in m3 and the net, optional boundary polygon, NoData left out and counted. Known answers: +2 m over 100 cells of 30 m is 180,000 m3 of fill; plus and minus 1 m halves give 45,000 m3 each",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_hydrology.py::TestCutFill::test_a_constant_two_metre_rise_over_a_hundred_30_m_cells_is_180000_m3_of_fill",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_constant_two_metre_rise_is_180000_m3_of_fill",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_cut_and_fill_inside_a_boundary_only_counts_the_cells_inside"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
   }
 ]
 }
