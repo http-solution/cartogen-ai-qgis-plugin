@@ -72,6 +72,11 @@ class TestJiafReviewLive(unittest.TestCase):
         self.assertEqual(self.layer.fields().indexOf("jf_fin_pin"), -1)
         first = finalize_jiaf_results(self.path, sectors_in_scope=SCOPE, bulk_accepted_flags=[1, 2, 3, 4, 5, 6], bulk_rationale="test: flags expected in the toy file", layer_name="districts", layer_key_field="pcode", write_fields=True)
         self.assertEqual(first.get("status"), "PREVIEW_REQUIRED", first)
+        # DEF-35: the card text itself (not only the payload) carries the standing statement and the open validation items
+        self.assertIn("not endorsed by OCHA", first["rationale"])
+        self.assertIn("flag_formulas", first["rationale"])
+        self.assertIn("annex4_reader", first["rationale"])
+        self.assertIn("validation_blockers", first)
         out = finalize_jiaf_results(self.path, sectors_in_scope=SCOPE, bulk_accepted_flags=[1, 2, 3, 4, 5, 6], bulk_rationale="test: flags expected in the toy file", layer_name="districts", layer_key_field="pcode",
                                     write_fields=True, confirmed=True)
         self.assertNotIn("write_warning", out, out)

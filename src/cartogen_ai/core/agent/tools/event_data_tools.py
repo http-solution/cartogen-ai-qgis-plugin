@@ -22,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 
 from .registry import register_tool
 from ._edit_session import EditError
-from ._layer_checks import empty_fetch_result
+from ._layer_checks import empty_fetch_result, whole_world_note
 from ...models.confidence import set_layer_confidence
 from ._urllib_retry import urlopen_with_retry
 from ...net import build_request as _net_build_request
@@ -166,8 +166,8 @@ def add_usgs_earthquakes_layer_main_thread_phase(fetch_result, layer_name="USGS 
     ],
 )
 def fetch_usgs_earthquakes(bbox=None, days=7, min_magnitude=4.5, max_events=1000, layer_name="USGS Earthquakes"):
-    return add_usgs_earthquakes_layer_main_thread_phase(
-        fetch_usgs_earthquakes_network_phase(bbox, days, min_magnitude, max_events), layer_name)
+    return whole_world_note(add_usgs_earthquakes_layer_main_thread_phase(
+        fetch_usgs_earthquakes_network_phase(bbox, days, min_magnitude, max_events), layer_name), "earthquake in the period", bool(bbox))
 
 
 # --------------------------------------------------------------------------------------------------------------------------------

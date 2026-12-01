@@ -33,7 +33,7 @@ from datetime import datetime, timezone
 from .registry import register_tool
 from ._paths import resolve_output_path
 from ._edit_session import EditError
-from ._layer_checks import empty_fetch_result
+from ._layer_checks import empty_fetch_result, whole_world_note
 from ....infrastructure.auth import CredentialManager
 from ....infrastructure.settings_keys import PROJECT_PROPERTY_FETCHED_AT
 from ...models.confidence import set_layer_confidence
@@ -729,7 +729,7 @@ def add_gdacs_disaster_alerts_layer_main_thread_phase(fetch_result, layer_name="
 )
 def fetch_gdacs_disaster_alerts(bbox=None, min_alert_level="Orange", country=None, layer_name="GDACS Disaster Alerts"):
     fetch_result = fetch_gdacs_disaster_alerts_network_phase(bbox, min_alert_level, country)
-    return add_gdacs_disaster_alerts_layer_main_thread_phase(fetch_result, layer_name)
+    return whole_world_note(add_gdacs_disaster_alerts_layer_main_thread_phase(fetch_result, layer_name), "disaster alert at this level", bool(bbox or country))
 
 
 # ---------------------------------------------------------------------------

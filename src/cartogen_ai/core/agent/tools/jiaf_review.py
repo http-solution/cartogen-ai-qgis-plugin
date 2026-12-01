@@ -29,7 +29,7 @@ import os
 from ... import _chunked as _ck
 from .registry import register_tool
 from ._edit_session import EditError, add_numeric_field, edit_command, set_value
-from .jiaf_engine import ranked_pins, rank_of_value, run_analysis
+from .jiaf_engine import preview_card_text, ranked_pins, rank_of_value, run_analysis
 from .jiaf_inputs import ADAPTERS, MAIN_SECTORS, STATEMENT, VALIDATION_BLOCKERS
 from .table_importers import key_of, plan_join
 
@@ -451,9 +451,15 @@ def finalize_jiaf_results(file_path, input_format="auto", sheet_name=None, previ
                                "bulk_rationale": bulk_rationale, "bulk_decided_by": bulk_decided_by, "layer_name": layer_name,
                                "layer_key_field": layer_key_field, "write_fields": True, "confirmed": True}, **overrides),
             "code_snippet": f"# Add/update fields {names} on '{layer_name}' for {report['matched']} matched areas",
-            "rationale": (f"Data Mutation Preview: write the JIAF final figures to {names} of layer '{layer_name}' ({report['matched']} of "
-                          f"{report['layer_features']} areas match)." + (" The PiN total is provisional." if summary["provisional"] else "")),
+            # Round-3 smoke row D3 (DEF-35): the card shows only the rationale and the code, so the standing statement and the open validation items
+            # lived in the payload alone and a person approving the write never saw them. compute_jiaf_preliminary's card got them first; this is the
+            # write the tester did not reach on Windows (2026-12-01), the one that stores the FINAL figures.
+            "rationale": preview_card_text(
+                f"Data Mutation Preview: write the JIAF final figures to {names} of layer '{layer_name}' ({report['matched']} of "
+                f"{report['layer_features']} areas match)." + (" The PiN total is provisional: flagged units without a recorded decision are included at their highest sectoral PiN." if summary["provisional"] else ""),
+                STATEMENT, VALIDATION_BLOCKERS, 0, len(rows)),
             "message": f"Confirmation required before adding fields to '{layer_name}'.", "join": report,
+            "statement": STATEMENT, "validation_blockers": VALIDATION_BLOCKERS, "provisional": bool(summary["provisional"]),
         }
     try:
         with edit_command(layer, "Cartogen AI: final JIAF figures") as owned:
