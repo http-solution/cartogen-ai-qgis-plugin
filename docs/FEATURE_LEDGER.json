@@ -3928,6 +3928,55 @@
     ],
     "hand_verified": "CI only. The import file follows the documented layout and its sample but has NOT been opened in HEC-RAS (not available); the parsers are tested on files shaped like the manual's samples, not on a real HEC-RAS run; the comparison's 'HEC-RAS' table in tests is the plugin's own numbers with a known offset. Needs an engineer's HEC-RAS import and run (PLAN-075 item C5 acceptance).",
     "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "jiaf-final-write-preview-card-text",
+    "feature": "The confirmation card for finalize_jiaf_results (the write of the FINAL JIAF figures to a layer) carries, in its own rationale text, the standing statement ('not the JIAF method, not endorsed by OCHA') and the names of the open validation items, plus whether the PiN total is provisional; the payload also carries them. Same card text helper as compute_jiaf_preliminary",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/jiaf_review.py",
+      "src/cartogen_ai/core/agent/tools/jiaf_engine.py"
+    ],
+    "guards": [
+      "tests/test_jiaf_review_live.py::TestJiafReviewLive::test_finalize_applies_the_stored_decision_and_writes_fields_after_confirmation",
+      "tests/test_jiaf_preview_card_text.py"
+    ],
+    "hand_verified": "CI only (real QGIS 4.2.2 in CI image). Windows row D3 did not reach this write; a person still has to see the card for finalize_jiaf_results.",
+    "hand_row": "D3"
+  },
+  {
+    "id": "event-feed-global-scope-warning",
+    "feature": "fetch_usgs_earthquakes and fetch_gdacs_disaster_alerts add a plain scope_warning to a successful reply that was not limited to a place (no bbox, and for GDACS no country), saying the layer is worldwide and to offer a place-limited rerun; a bbox or a country removes the warning; a failed reply is untouched",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/_layer_checks.py",
+      "src/cartogen_ai/core/agent/tools/event_data_tools.py",
+      "src/cartogen_ai/core/agent/tools/hazard_monitoring_tools.py"
+    ],
+    "guards": [
+      "tests/test_whole_world_note.py::TestWholeWorldNote::test_an_unscoped_success_is_told_it_is_global_and_how_to_scope_it",
+      "tests/test_whole_world_note.py::TestTheFeedToolsUseIt::test_usgs_without_a_bbox_warns_and_with_one_does_not",
+      "tests/test_whole_world_note.py::TestTheFeedToolsUseIt::test_gdacs_is_scoped_by_a_bbox_or_a_country_either_is_enough"
+    ],
+    "hand_verified": "CI only; offline. Whether the model then scopes the request was not run with a model.",
+    "hand_row": null
+  },
+  {
+    "id": "processing-scratch-layer-note",
+    "feature": "run_allowlisted_processing_algorithm tells the model, in the reply, when a result it did not name is a hidden intermediate (scratch_note) and that it should be removed with remove_layer unless it is the answer; a named result carries no such note",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/processing_allowlist_tools.py"
+    ],
+    "guards": [
+      "tests/test_processing_allowlist_tools.py::TestSuccessfulRun::test_registers_new_layer_and_reports_feature_count",
+      "tests/test_processing_allowlist_tools.py::TestSuccessfulRun::test_custom_layer_name_is_used_when_given"
+    ],
+    "hand_verified": "CI only; offline. Whether the model then removes its scratch layers was not run with a model.",
+    "hand_row": null
   }
 ]
 }

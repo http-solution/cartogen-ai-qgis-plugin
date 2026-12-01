@@ -53,6 +53,7 @@ class TestSuccessfulRun(unittest.TestCase):
         self.assertTrue(result["success"])
         self.assertEqual(result["feature_count"], 3)
         self.assertNotIn("warning", result)
+        self.assertIn("remove_layer", result["scratch_note"])       # DEF-19: an unnamed result is hidden scratch and the reply says it is the model's to tidy up
         new_layer.setName.assert_called_once_with("buffer_output")
         mock_project.instance.return_value.addMapLayer.assert_called_once_with(new_layer)
 
@@ -65,9 +66,10 @@ class TestSuccessfulRun(unittest.TestCase):
         new_layer.featureCount.return_value = 1
         mock_processing.run.return_value = {"OUTPUT": new_layer}
 
-        run_allowlisted_processing_algorithm("native:buffer", {"INPUT": "roads"}, new_layer_name="my_buffer")
+        named = run_allowlisted_processing_algorithm("native:buffer", {"INPUT": "roads"}, new_layer_name="my_buffer")
 
         new_layer.setName.assert_called_once_with("my_buffer")
+        self.assertNotIn("scratch_note", named)                     # a result the caller named is a deliverable, not scratch
 
     @patch("cartogen_ai.core.agent.tools.processing_allowlist_tools.QGIS_AVAILABLE", True)
     @patch("cartogen_ai.core.agent.tools.processing_allowlist_tools.QgsProject", create=True)

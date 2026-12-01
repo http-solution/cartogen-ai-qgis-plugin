@@ -41,3 +41,14 @@ def empty_fetch_result(layer_name, what, filters=None):
     return {"success": True, "layer_name": layer_name, "event_count": 0, "layer_added": False,
             "message": f"No {what} matched{' (' + filters + ')' if filters else ''}, so no layer '{layer_name}' was added. Say so plainly; do not create an empty layer or retry with other filters unless asked."}
 
+
+def whole_world_note(result, what, scoped):
+    """Adds a plain `scope_warning` to a successful event-feed reply that was NOT limited to a place. 1.18.4 smoke A7/A9 (DEF-19): a Yemen request ended with global GDACS and USGS
+    layers in the project, because the model left bbox out and the tool answered with every event on Earth without saying so. `scoped` is True when a bbox (or a country) was given.
+    The reply stays a success: a global view is sometimes the request, so the model is told what it returned and to say so, not refused. Returns `result` unchanged when scoped,
+    on an error or on a reply that is not a dict. Pure."""
+    if scoped or not isinstance(result, dict) or not result.get("success"):
+        return result
+    result["scope_warning"] = (f"This is every {what} in the whole world, not limited to any place. If the request was about one country or area, say that this layer is global, "
+                               "and offer to redo it with bbox (or country) so it shows only that place; do not present worldwide events as that place's.")
+    return result

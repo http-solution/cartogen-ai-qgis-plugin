@@ -813,6 +813,11 @@ def run_allowlisted_processing_algorithm(alg_id, params, new_layer_name=None):
             layer_node.setItemVisibilityChecked(False)
 
     result = {"success": True, "alg_id": alg_id, "layer_name": layer_name, "visible": caller_named_it}
+    if not caller_named_it:
+        # 1.18.4 smoke A12 (DEF-19): hidden 'buffer_output' and 'deletecolumn_output' layers were left in the project after the answer was built. They are
+        # hidden on purpose (an unnamed output is scratch), but nothing told the model they were its to tidy up, so they stayed.
+        result["scratch_note"] = (f"'{layer_name}' is a hidden intermediate (no new_layer_name was given). If a later step does not use it and it is not part of the answer, "
+                                  "remove it with remove_layer before you finish; if it IS the answer, give it a name and make it visible.")
     if parameter_note:
         result["parameter_note"] = parameter_note
     # a result with the default look beats a failed tool call
