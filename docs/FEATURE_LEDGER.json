@@ -3943,7 +3943,7 @@
       "tests/test_jiaf_preview_card_text.py"
     ],
     "hand_verified": "CI only (real QGIS 4.2.2 in CI image). Windows row D3 did not reach this write; a person still has to see the card for finalize_jiaf_results.",
-    "hand_row": "D3"
+    "hand_row": "D3-coverage-sitrep-jiaf"
   },
   {
     "id": "event-feed-global-scope-warning",
@@ -3961,7 +3961,7 @@
       "tests/test_whole_world_note.py::TestTheFeedToolsUseIt::test_gdacs_is_scoped_by_a_bbox_or_a_country_either_is_enough"
     ],
     "hand_verified": "CI only; offline. Whether the model then scopes the request was not run with a model.",
-    "hand_row": null
+    "hand_row": "D1-fetch-live"
   },
   {
     "id": "processing-scratch-layer-note",
