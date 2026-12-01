@@ -455,6 +455,8 @@ def _add_report_fields(res_msg, style_report, warnings):
 def _export_layout(layout, output_path, dpi):
     """Exports by file extension; returns an error dict, or None on success."""
     ext = os.path.splitext(output_path)[1].lower()
+    from .layout_wait import wait_for_items
+    wait_for_items(layout)          # items drawn by a background job (an elevation profile) must be finished, or the file holds an empty frame (DEF-38)
     exporter = QgsLayoutExporter(layout)
     if ext == ".pdf":
         pdf_settings = QgsLayoutExporter.PdfExportSettings()
@@ -750,6 +752,7 @@ def _remember_profile(layout, profile, name=None):
             "template": {"type": "string", "description": "'standard' (default), 'access_map', 'sitrep', 'field_report', 'change_report' or 'epi_bulletin'. 'access_map': for the result of a service-area / facility-access analysis. Fits the map to the reach layer when zoom_to_layer is omitted, lists the reach polygon, access points and cost-graded roads first in the legend, and (when body_text is empty) adds a short 'how to read this map' guide for the layers present. 'sitrep': a one-page situation report; body_text is the situation summary, key_figures and sources fill the KEY FIGURES and SOURCES sections, and a standing handling note (estimates, no exact locations of people or sensitive sites) and the preparation date are always added. 'field_report' (one field: body_text is the field summary, key_figures the index readings with their dates and units) and 'change_report' (two dates: key_figures the change figures such as hectares lost, gained and stable) use the same panel with a reading guide and a standing note of their own: index values are not a yield or rate recommendation; change classes are a screening, not a survey. They keep the map where it is unless zoom_to_layer is given. 'epi_bulletin' (an epidemic bulletin: body_text is the summary, key_figures the case and rate figures with the date they were reported to, sources the data sources) uses the same panel with a METHOD AND LIMITS note of its own: rates are crude and for areas not individuals, areas under 5 cases are not shown, a cluster is not a cause. It keeps the map where it is unless zoom_to_layer is given."},
             "key_figures": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "value": {"type": "string"}, "source": {"type": "string"}}, "required": ["label", "value"]}, "description": "For template='sitrep': up to 8 headline figures, each copied from a tool result (never estimated or remembered), e.g. {label: 'People within 1 hour of a clinic', value: '412,000 (estimate)', source: 'population_access_gap'}."},
             "key_figures_from": {"type": "object", "properties": {"layer_name": {"type": "string"}, "label_field": {"type": "string"}, "value_field": {"type": "string"}, "top_n": {"type": "integer"}, "order": {"type": "string", "description": "'highest' (default) or 'lowest'"}}, "required": ["layer_name", "label_field", "value_field"], "description": "For template='sitrep': take the headline figures straight from a layer, e.g. {layer_name: 'admin_units', label_field: 'ADM2_EN', value_field: 'people_in_need', top_n: 3}. The numbers are read from the layer, so they cannot be mistyped; prefer this over typing figures. Any typed key_figures whose number is not found in a project layer (a value, or a total, minimum, maximum, mean or count of a numeric field) is marked 'not found in the project data' on the layout and listed in the reply."},
+            "title_block": {"type": "object", "description": "For template 'engineering_sheet': {project, datum, units, revision, drawn_by, sheet}; each a short text. Missing fields print as 'not stated'.", "additionalProperties": {"type": "string"}},
             "sources": {"type": "array", "items": {"type": "string"}, "description": "For template 'sitrep', 'field_report', 'change_report' or 'epi_bulletin': the data sources behind the figures, e.g. ['OCHA COD-AB 2024', 'WorldPop 2020']."},
             "include_inset_map": {"type": "boolean", "description": "Add a small locator/inset map (zoomed out ~6x from the main map, same center) showing the main map's location within its wider region. Defaults to true."},
         },
@@ -761,7 +764,7 @@ def _remember_profile(layout, profile, name=None):
         "printable map", "print the map", "printed map", "map for printing", "map with a legend",
     ],
 )
-def create_print_layout(title: str, page_orientation: str | None = None, output_path: str = "", dpi: int | None = None, body_text: str = "", zoom_to_layer: str = "", include_inset_map: bool = True, template: str = "standard", key_figures=None, sources=None, key_figures_from=None, confirmed: bool = False, preset: str | None = None, output_format: str = "pdf", page_size: str | None = None, profile: str | None = None):
+def create_print_layout(title: str, page_orientation: str | None = None, output_path: str = "", dpi: int | None = None, body_text: str = "", zoom_to_layer: str = "", include_inset_map: bool = True, template: str = "standard", key_figures=None, sources=None, key_figures_from=None, confirmed: bool = False, preset: str | None = None, output_format: str = "pdf", page_size: str | None = None, profile: str | None = None, title_block=None):
     requested_output = output_path
     output_path = resolve_output_path(output_path)   # rc22 smoke N3/N8/N9: anchor relative paths to the project (see _paths.py)
     if not QGIS_AVAILABLE:
@@ -779,12 +782,18 @@ def create_print_layout(title: str, page_orientation: str | None = None, output_
 
     try:
         requested = str(template or "").lower()
-        template = requested if requested in ("access_map", "sitrep", "field_report", "change_report", "epi_bulletin") else "standard"
+        template = requested if requested in ("access_map", "sitrep", "field_report", "change_report", "epi_bulletin", "engineering_sheet") else "standard"
         key_figures, problem = _report_inputs(template, title, body_text, key_figures, key_figures_from)
         if problem:
             return {"error": problem}
         template, body_text, zoom_to_layer, sitrep_args, sitrep_warning = _prepare_template(
             template, body_text, zoom_to_layer, key_figures, sources)
+        if template == "engineering_sheet":
+            from . import layout_style as _engineering_style
+            body_text, missing_fields = _engineering_style.engineering_block(title_block)
+            if missing_fields:
+                sitrep_warning = (f"The title block has no {', '.join(missing_fields)}: they are printed as 'not stated'. A drawing must state its datum and units; give them in title_block "
+                                  "(they are never guessed).")
         target_layer = None
         if zoom_to_layer:
             target_layer = _find_layer_by_name(zoom_to_layer)
@@ -851,7 +860,7 @@ def create_print_layout(title: str, page_orientation: str | None = None, output_
         # (Phase 3, 2026-09-19) -- carved out of map_h in both orientations rather than
         # touching any already-live-verified footer/body position (BUG-2026-09-11-1's
         # footer-overlap history is exactly the failure mode this avoids repeating).
-        g = _page_geometry(page_orientation, report=sitrep_args is not None)
+        g = _page_geometry(page_orientation, report=sitrep_args is not None or template == "engineering_sheet")
         map_x, map_y, map_w, map_h = g.map_x, g.map_y, g.map_w, g.map_h
         col_x, col_w, title_w = g.col_x, g.col_w, g.title_w
         legend_y, legend_h = g.legend_y, g.legend_h
@@ -977,7 +986,8 @@ def create_print_layout(title: str, page_orientation: str | None = None, output_
         try:
             from . import layout_style
             style_report = layout_style.apply_layout_style(layout, LAYOUT_MM, template="access_map" if template == "access_map" else "standard", sources=sources,
-                                                         branding=request["profile"], view_known=canvas is not None)
+                                                         branding=request["profile"], view_known=canvas is not None,
+                                                         drop_look_sources=(template == "epi_bulletin"))
         except Exception as style_error:
             style_report = {"warnings": [f"layout styling failed: {style_error}"]}
 
@@ -1183,6 +1193,8 @@ def export_layout_atlas(layout_name: str, coverage_layer_name: str, output_direc
                 out_path = os.path.join(output_directory, f"{safe_name}.{output_format}")
                 if os.path.exists(out_path):
                     overwritten.append(out_path)
+                from .layout_wait import wait_for_items
+                wait_for_items(layout)
                 exporter = QgsLayoutExporter(layout)
                 if output_format == "pdf":
                     result = exporter.exportToPdf(out_path, settings)

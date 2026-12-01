@@ -6,6 +6,7 @@ takes the evidence by itself (window picture, layers, project state, the plugin'
 import contextlib
 import csv
 import json
+import ntpath
 import os
 import re
 import sys
@@ -333,7 +334,17 @@ def start_error(out_dir, where, exc, clock=time.time):
         pass
 
 
-def screen_capture_command(path, platform=sys.platform):
+def powershell_program(environ=None, exists=os.path.isfile):
+    """The full path of Windows PowerShell when it is where Windows puts it, else the bare name. Why (rc9 Windows run, 2026-11-29): QGIS started the screen capture as 'powershell' and in all 66
+    rows no picture was left by it (the watcher fell back to a picture of the QGIS window every time). A program started from QGIS is looked up on QGIS's own PATH, which need not hold the
+    PowerShell folder (it is not in System32 itself), so the name alone is not enough. Pure given the arguments."""
+    environ = os.environ if environ is None else environ
+    root = environ.get("SystemRoot") or environ.get("windir") or "C:\\Windows"
+    full = ntpath.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+    return full if exists(full) else "powershell"
+
+
+def screen_capture_command(path, platform=sys.platform, program=None):
     """argv that saves the whole screen to `path` from OUTSIDE QGIS (Windows PowerShell + System.Drawing), or None off Windows. Pure."""
     if not platform.startswith("win"):
         return None
@@ -342,7 +353,7 @@ def screen_capture_command(path, platform=sys.platform):
               "$bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g=[System.Drawing.Graphics]::FromImage($bmp); "
               "$g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); "
               f"New-Item -ItemType Directory -Force -Path (Split-Path '{target}') | Out-Null; $bmp.Save('{target}'); $g.Dispose(); $bmp.Dispose()")
-    return ["powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script]
+    return [program or powershell_program(), "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script]
 
 
 def write_cards(path, cards):

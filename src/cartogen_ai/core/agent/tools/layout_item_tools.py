@@ -497,6 +497,8 @@ def load_layout_template(template_path, new_layout_name):
 def _write_layout_file(layout, kind, path, dpi, world_file, geopdf):
     """None once the file is written, or the error reply when the exporter raises or does not report Success. Split out of export_layout (LR-21,
     no behaviour change)."""
+    from .layout_wait import wait_for_items
+    wait_for_items(layout)          # items drawn by a background job (an elevation profile) must be finished, or the file holds an empty frame (DEF-38)
     exporter = QgsLayoutExporter(layout)
     try:
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)

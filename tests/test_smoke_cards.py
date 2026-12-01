@@ -51,11 +51,22 @@ class TestCards(unittest.TestCase):
 
 class TestWindowsPieces(unittest.TestCase):
     def test_the_screen_capture_runs_outside_qgis_and_only_on_windows(self):
-        argv = sc.screen_capture_command(r"C:\Pkg\results\screens\it's.png", platform="win32")
+        # program= is passed so the answer does not depend on whether this machine has the full-path powershell.exe
+        # (the Windows CI runner does, which is how this test failed there on PR 745).
+        argv = sc.screen_capture_command(r"C:\Pkg\results\screens\it's.png", platform="win32", program="powershell")
         self.assertEqual(argv[0], "powershell")
         self.assertIn("CopyFromScreen", argv[-1])
         self.assertIn("it''s.png", argv[-1])                                                # a quote in the path is escaped, not executed
         self.assertIsNone(sc.screen_capture_command("x.png", platform="linux"))
+
+    def test_powershell_is_started_by_its_full_path_when_it_is_there(self):
+        # rc9 Windows run: started as the bare name 'powershell' from QGIS, the capture left no picture in 66 of 66 rows.
+        root = r"C:\Windows"
+        full = root + r"\System32\WindowsPowerShell\v1.0\powershell.exe"
+        self.assertEqual(sc.powershell_program({"SystemRoot": root}, exists=lambda p: p.endswith("powershell.exe")), full)
+        self.assertEqual(sc.powershell_program({"SystemRoot": root}, exists=lambda p: False), "powershell")
+        self.assertEqual(sc.screen_capture_command("a.png", platform="win32", program=full)[0], full)
+
 
     def test_script_rows_are_now_the_agents_and_their_commands_run_through_py_bat(self):
         by_id = {c["id"]: c for c in _cards()}

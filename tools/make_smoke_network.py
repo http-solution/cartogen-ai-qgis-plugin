@@ -17,6 +17,9 @@ Layers (all EPSG:32636 unless stated):
   smoke_admin_dup        POLYGON     4 districts: two named Al-Dhale, one with no name
   smoke_points_4326      POINT       the five smoke_points in EPSG:4326 (lon/lat), for the mixed-CRS rows
   smoke_hubs_4326        POINT       the three smoke_hubs in EPSG:4326
+  smoke_bendy_roads      LINESTRING  4 roads with 6 to 7 vertices each (curved or zig-zag): smoke_roads has only 2 per road, so smoothing, deleting or adding a vertex and trimming
+                                     could not be seen on it (rc9 Windows run, rows C2, C4, C14). Road 1 ends 3 m short of road 2 and road 3 ends 4 m short of road 4: a 5 m trim/extend
+                                     has two ends to move
   smoke_ubend_road       LINESTRING  one U-shaped road
   smoke_ubend_facilities POINT       a facility inside the U (close in a straight line, far along the road) and one beside an arm
 """
@@ -126,6 +129,14 @@ ADMIN_DUP = [           # (name, population, need, [corners])
     ("Taiz", 5000, 9, [(777000, 3539200), (778600, 3539200), (778600, 3540600), (777000, 3540600)]),
 ]
 
+BENDY_ROADS = [         # (name, [vertices]); the two gaps (3 m and 4 m) are the ends a 5 m trim/extend moves
+    ("Bendy 1", [(776100.0, 3538200.0), (776250.0, 3538260.0), (776400.0, 3538190.0), (776550.0, 3538280.0), (776700.0, 3538210.0), (776800.0, 3538300.0), (776900.0, 3538400.0)]),
+    ("Bendy 2", [(776903.0, 3538400.0), (777000.0, 3538470.0), (777150.0, 3538420.0), (777300.0, 3538520.0), (777450.0, 3538470.0), (777600.0, 3538560.0)]),
+    ("Bendy 3", [(776100.0, 3539600.0), (776220.0, 3539660.0), (776380.0, 3539590.0), (776540.0, 3539690.0), (776700.0, 3539620.0), (776860.0, 3539700.0)]),
+    ("Bendy 4", [(776864.0, 3539700.0), (777000.0, 3539640.0), (777180.0, 3539720.0), (777340.0, 3539650.0), (777500.0, 3539740.0), (777650.0, 3539690.0)]),
+]
+
+
 def ubend_geometry():
     """A U opening northwards: down the west arm, along the bottom, up the east arm. 600 m wide, 400 m deep: a point in the middle of the
     U is 300 m from either arm in a straight line but ~1.2 km away along the road."""
@@ -191,6 +202,7 @@ CREATE TABLE gpkg_geometry_columns (table_name TEXT NOT NULL, column_name TEXT N
         layer("smoke_points_4326", "POINT", 4326, [("name", "TEXT")], [(point(4326, *xy), [xy], n) for n, xy in wgs])
         wgs = [(n, utm36_to_lonlat(x, y)) for n, x, y in hubs]
         layer("smoke_hubs_4326", "POINT", 4326, [("name", "TEXT")], [(point(4326, *xy), [xy], n) for n, xy in wgs])
+        layer("smoke_bendy_roads", "LINESTRING", 32636, [("name", "TEXT")], [(line(32636, g), g, n) for n, g in BENDY_ROADS])
         road, inside, beside = ubend_geometry()
         layer("smoke_ubend_road", "LINESTRING", 32636, [("name", "TEXT")], [(line(32636, road), road, "U road")])
         layer("smoke_ubend_facilities", "POINT", 32636, [("name", "TEXT")],

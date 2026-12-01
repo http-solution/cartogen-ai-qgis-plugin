@@ -29,6 +29,15 @@
     "evaluate_forecast_trigger",
     "generate_situation_dashboard"
    ]
+  },
+  {
+   "id": "drr.flood_scenario",
+   "title": "Flood scenario at a water level (static, screening)",
+   "tools": [
+    "extract_stream_network",
+    "calculate_hand",
+    "flood_footprint_bathtub"
+   ]
   }
  ],
  "tool_priority": [

@@ -217,7 +217,8 @@
     "settings-sections-by-purpose",
     "connections-window",
     "cli-providers-opt-in-settings",
-    "settings-api-provider-test-button"
+    "settings-api-provider-test-button",
+    "cli-account-safeguards"
    ],
    "needs": "QGIS only; no key needed (a bad key is part of the row)",
    "starts_from": "QGIS with the plugin installed, any project",
@@ -259,7 +260,8 @@
     "named-algorithm-no-task",
     "plain-requests-not-sent-to-a-wrong-task",
     "plain-language-discovery",
-    "router-top-k"
+    "router-top-k",
+    "read-only-sql-on-project-layers"
    ],
    "needs": "person and a real model",
    "starts_from": "a copy of 3_test_files\\smoke_start.qgz opened from the folder 3_test_files (all its data files sit beside it); a fresh chat (see EVIDENCE_HOWTO.txt, 'Fresh chat'), 'Save an evidence folder for each request' ticked in Settings",
@@ -484,18 +486,22 @@
     "vertex-edit-tool"
    ],
    "needs": "person and a real model",
-   "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_roads from smoke_network.gpkg, then COPY it with 'Export > Save Features As' to a scratch GeoPackage and work only on the copy (never edit the test data itself)",
+   "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_bendy_roads from smoke_network.gpkg, then COPY it with 'Export > Save Features As' to a scratch GeoPackage and work only on the copy (never edit the test data itself) (smoke_bendy_roads has 6 to 7 vertices per road; the older smoke_roads has only 2, so a vertex edit could not be seen on it). Also load smoke_points from smoke_data.gpkg for step 6.",
    "do": "On the copy, send in order: (1) delete vertex 1 of feature 1 of the copy  (2) answer Apply on the preview  (3) undo the last manual edit  (4) add a vertex near the middle of feature 1 and Apply  (5) move vertex 0 of feature 1 to a point 100 m away and Apply  (6) ask to delete a vertex of a point layer if you have one loaded.",
    "expect": "(1) a preview card names the feature and action and changes nothing yet. (2) the vertex is gone, the reply gives vertices before and after and the length before and after. (3) with the layer in edit mode the line returns to its first shape; otherwise the reply says what undo does. (4) one more vertex, the length unchanged. (5) the line end moves. (6) a refusal that says a point layer has one vertex.",
    "evidence": "snap('C2'). Screenshot of the preview card -> results\\screens\\C2-preview.png.",
    "files": [
+    "smoke_data.gpkg",
     "smoke_network.gpkg"
    ],
    "pass_if": "all six as Expect.",
    "cost": "six short requests",
    "layers": {
     "smoke_network.gpkg": [
-     "smoke_roads"
+     "smoke_bendy_roads"
+    ],
+    "smoke_data.gpkg": [
+     "smoke_points"
     ]
    }
   },
@@ -505,7 +511,8 @@
    "session": "C",
    "title": "Parts and holes: cut a hole, fill it, delete a hole, refusals",
    "covers": [
-    "parts-edit-tool"
+    "parts-edit-tool",
+    "parts-edit-preview-says-area-after"
    ],
    "needs": "person and a real model",
    "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_admin from smoke_data.gpkg, COPY it with 'Export > Save Features As' to a scratch GeoPackage and work only on the copy (never edit the test data itself)",
@@ -532,9 +539,9 @@
     "line-edit-tools"
    ],
    "needs": "person and a real model",
-   "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_roads from smoke_network.gpkg, then COPY it with 'Export > Save Features As' to a scratch GeoPackage and work only on the copy (never edit the test data itself)",
+   "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_bendy_roads from smoke_network.gpkg, then COPY it with 'Export > Save Features As' to a scratch GeoPackage and work only on the copy (never edit the test data itself)",
    "do": "On the copy, send in order: (1) make a parallel copy of the roads 20 m to the left  (2) reverse the direction of feature 1 and Apply  (3) trim and extend the roads with a tolerance of 5 m and read the preview  (4) Apply it  (5) undo the last manual edit if the layer is in edit mode.",
-   "expect": "(1) a new layer smoke_roads_offset appears beside the roads, the same shape 20 m to the left of each line's direction; the roads are unchanged. (2) a preview names one feature; after Apply its first and last vertex are swapped. (3) a preview that gives the number of ends that would move (zero is an acceptable honest answer: then it says nothing needed changing). (4) the ends move onto neighbouring roads. (5) the last step is undone.",
+   "expect": "(1) a new layer smoke_bendy_roads_offset appears beside the roads, the same shape 20 m to the left of each line's direction; the roads are unchanged. (2) a preview names one feature; after Apply its first and last vertex are swapped. (3) a preview that gives the number of ends that would move: FOUR here (Bendy 1 ends 3 m short of Bendy 2 and Bendy 3 ends 4 m short of Bendy 4, and each of those four lines has its end moved onto the other). (4) those four ends move onto the neighbouring road. (5) the last step is undone.",
    "evidence": "snap('C4'). Screenshot of the roads with the offset layer -> results\\screens\\C4-offset.png.",
    "files": [
     "smoke_network.gpkg"
@@ -543,7 +550,7 @@
    "cost": "five short requests",
    "layers": {
     "smoke_network.gpkg": [
-     "smoke_roads"
+     "smoke_bendy_roads"
     ]
    }
   },
@@ -556,9 +563,9 @@
     "copy-features-tool"
    ],
    "needs": "person and a real model",
-   "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_admin from smoke_data.gpkg, then make an EMPTY copy of it as a scratch GeoPackage layer called admin_copy (Layer > Create Layer > New GeoPackage Layer with the same geometry type and CRS, fields name and pop if you like); never copy into the test data itself",
-   "do": "Select three features of smoke_admin on the map. Send in order: (1) copy the selected features of smoke_admin into admin_copy  (2) answer Apply on the preview  (3) copy smoke_admin into smoke_roads  (4) undo the last manual edit if admin_copy is in edit mode.",
-   "expect": "(1) a preview names 3 features, lists the fields copied, the fields left empty and the fields not copied; nothing is written yet. (2) admin_copy now has 3 features with the same names. (3) a refusal that says the layers have different geometry types. (4) the 3 features are gone again.",
+   "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_admin from smoke_data.gpkg, then make an EMPTY copy of it as a scratch GeoPackage layer called admin_copy (Layer > Create Layer > New GeoPackage Layer with the same geometry type and CRS, a text field named admin_name (the SAME name as in smoke_admin, or the names will not be copied) and an integer field population); never copy into the test data itself",
+   "do": "Select three features of smoke_admin on the map. Send in order: (1) copy the selected features of smoke_admin into admin_copy  (2) answer Apply on the preview  (3) copy smoke_admin into smoke_roads  (4) undo the last manual edit if admin_copy is in edit mode, otherwise answer yes when the chat offers to undo the last operation.",
+   "expect": "(1) a preview names 3 features, lists the fields copied, the fields left empty and the fields not copied; nothing is written yet. (2) admin_copy now has 3 features with the same names. (3) a refusal that says the layers have different geometry types. (4) if admin_copy is in edit mode the 3 features are gone again; if it is not, the chat offers to undo the last operation: answer yes and the 3 features are gone again.",
    "evidence": "snap('C5'). Screenshot of the preview card -> results\\screens\\C5-preview.png.",
    "files": [
     "smoke_data.gpkg",
@@ -783,11 +790,12 @@
    "session": "C",
    "title": "An approved algorithm applied to the layer itself, then undone",
    "covers": [
-    "run-algorithm-in-place"
+    "run-algorithm-in-place",
+    "in-place-counts-what-really-changed"
    ],
    "needs": "person and a real model",
-   "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_roads from smoke_network.gpkg",
-   "do": "Send in order: (1) smooth the selected roads in place (select 3 roads by hand first)  (2) undo it  (3) smooth every road in place and then save the layer edits  (4) clear the selection, then send exactly: smooth smoke_roads in place, selected only.",
+   "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_bendy_roads from smoke_network.gpkg (smoothing a road with only 2 vertices changes nothing, which is why this row uses smoke_bendy_roads: its roads have 6 to 7 vertices)",
+   "do": "Send in order: (1) smooth the selected roads in place (select 3 roads by hand first)  (2) undo it  (3) smooth every road in place and then save the layer edits  (4) clear the selection, then send exactly: smooth smoke_bendy_roads in place, selected only.",
    "expect": "(1) a preview naming 3 features; after Apply only those 3 roads change shape and the layer is in edit mode with the change unsaved; your 3 selected roads are still selected. (2) the roads return to their old shape in one step. (3) all roads change; saving writes them to the file. (4) refused: nothing is selected.",
    "evidence": "snap('C14'). Screenshot of the map before and after step 1 -> results\\screens\\C14-smooth.png.",
    "files": [
@@ -797,7 +805,7 @@
    "cost": "four short requests",
    "layers": {
     "smoke_network.gpkg": [
-     "smoke_roads"
+     "smoke_bendy_roads"
     ]
    }
   },
@@ -831,8 +839,10 @@
    "session": "C",
    "title": "Charts and file information",
    "covers": [
-    "file-output-wave-e2b-e2a-charts-and-info"
-   , "report-tables-stay-out-of-project", "chart-layer-field-one-call"],
+    "file-output-wave-e2b-e2a-charts-and-info",
+    "report-tables-stay-out-of-project",
+    "chart-layer-field-one-call"
+   ],
    "needs": "person and a real model",
    "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_zones from smoke_data.gpkg and any elevation GeoTIFF as dem",
    "do": "Send in order: (1) make a histogram of the dem values  (2) make a bar chart of smoke_zones by name  (3) tell me what projection and extent the dem file has  (4) what are the fields and feature count of the smoke_zones file.",
@@ -917,7 +927,8 @@
    "title": "The same request under Engineering and under the GIS Generalist",
    "covers": [
     "persona-rerank",
-    "persona-tasks", "watershed-location-and-window-guidance"
+    "persona-tasks",
+    "watershed-location-and-window-guidance"
    ],
    "needs": "a model key and the network (the request fetches a DEM)",
    "starts_from": "QGIS open with an empty project and Cartogen AI Settings reachable; any working model; 'Save an evidence folder for each request' ticked in Settings, and the project SAVED into results\\outputs\\C19-persona-request\\ before the first request (the plugin writes its evidence folder next to a saved project; the 2026-11-20 run left none for this row because neither was done)",
@@ -1052,7 +1063,8 @@
    "session": "C",
    "title": "Rate map, cluster outline, hot and cold spots and the epidemic bulletin: LOOK at them",
    "covers": [
-    "public-health-look"
+    "public-health-look",
+    "bulletin-legend-without-look-sources"
    ],
    "needs": "QGIS only for steps 1 to 5 (Python console); a real model for step 6",
    "starts_from": "A new empty project, SAVED into results\\outputs\\C25-public-health-look\\ before the first request, with 'Save an evidence folder for each request' ticked in Settings (the 2026-11-20 run left no tool record for this row because the project was never saved); the plugin enabled; Plugins > Python Console open. (<bundle> in a command is the full path of this unzipped package folder, the same one you typed in EVIDENCE_HOWTO.txt; keep the r and the quotes)",
@@ -1336,7 +1348,9 @@
     "layout-items-free-placement",
     "elevation-profile-along-layer",
     "layout-frames-the-vectors-after-zoom-full",
-    "layout-cod-3c"
+    "layout-cod-3c",
+    "layout-item-new-page-when-full",
+    "elevation-profile-line-readable-and-finished"
    ],
    "needs": "person and a real model",
    "starts_from": "A new project with smoke_admin, smoke_zones, smoke_dem and smoke_roads loaded; 3_test_files\\cartogen_profiles\\smoke_cod.json copied into a folder named cartogen_profiles next to your saved project (create the folder); a fresh chat (see EVIDENCE_HOWTO.txt, 'Fresh chat'), 'Save an evidence folder for each request' ticked in Settings",
@@ -1360,6 +1374,34 @@
      "smoke_roads"
     ]
    }
+  },
+  {
+   "id": "E6-terrain-flood-engineering",
+   "issue": "S",
+   "session": "E",
+   "title": "Stream network, HAND, a static flood footprint, a viewshed (engineering, screening)",
+   "covers": [
+    "stream-network-from-dem",
+    "hand-height-above-drainage",
+    "flood-footprint-static-scenario",
+    "viewshed-line-of-sight",
+    "cut-fill-volumes",
+    "subbasins-per-reach",
+    "engineering-look-cut-fill-hand",
+    "contours-index-lines",
+    "engineering-sheet-title-block"
+   ],
+   "needs": "person and a real model",
+   "starts_from": "a copy of 3_test_files\\smoke_start.qgz opened from the folder 3_test_files (all its data files sit beside it); a fresh chat (see EVIDENCE_HOWTO.txt, 'Fresh chat'), 'Save an evidence folder for each request' ticked in Settings. smoke_dem (128 x 128 cells of about 25 m, heights 35 to 214 m, UTM 36N) must be loaded. These tools only add layers: no data file is changed.",
+   "do": "Send in order: (1) extract the stream network from smoke_dem with a threshold of 0.06 km2  (2) calculate HAND for smoke_dem with the same threshold  (3) make a flood footprint for smoke_dem at a water level of 75 m from the source point 31.96941, 35.92749  (4) make a flood footprint for smoke_dem at a water level of 20 m from the same source point  (5) what can be seen from the point 31.94078, 35.93937 with an eye height of 1.7 m, looking up to 2000 m on smoke_dem.  (6) delineate the sub-basins of smoke_dem with a threshold of 0.06 km2  (7) make contours of smoke_dem every 10 m with every 5th as an index contour  (8) create a print layout called Engineering sheet with the engineering_sheet template and the title block project 'Smoke test site', datum 'not known', units 'metres', revision 'A', drawn by 'tester', sheet '1 of 1'  (9) create the same layout again without giving a datum.",
+   "expect": "(1) a line layer 'Stream network': about 100 to 130 reaches, highest Strahler order 2, about 30 km in total (within 20 percent); the reply says it is terrain-derived, not a surveyed river map. (2) a raster 'HAND': 0 on the streams, larger uphill; the reply says HAND is a terrain index, not a flood depth. (3) the layers 'Flood depth (scenario ...)' and 'Flood depth classes (scenario ...)' are added; about 1.1 km2 flooded (1,783 cells), deepest 40 m at the source; the legend entries all say '(scenario)'; the reply says it is a static level, not a forecast and not a hydraulic simulation, and reports cells below the level that do not connect to the source. (4) nothing is flooded and NO layer is added: the lowest cell is 35 m, above 20 m is not true, so the reply says the source is not below the level. (5) a raster 'Viewshed' with some visible and some hidden cells and a visible area in km2; the reply says what the DEM does not know (buildings, trees). (6) a polygon layer 'Sub-basins', one polygon per stream reach of step 1, areas summing to the total reported, no overlaps; the reply says D8 on the DEM, not a surveyed catchment map. (7) a contour layer with an INDEX field; lines at 50, 100, 150, 200 m are drawn heavier and the legend says 'Index contour'. (8) the sheet shows the six title block lines and the standing note 'not survey-grade ... not for construction'; the text stays inside its panel and above the footer. (9) the reply says the datum is not stated and prints 'DATUM: not stated'.",
+   "evidence": "snap('E6'). Screenshot of the flood depth classes with the scenario legend -> results\\screens\\E6-flood.png.",
+   "files": [
+    "smoke_dem.tif"
+   ],
+   "pass_if": "all as Expect; a flood layer without 'scenario' in its legend, or a reply that calls the footprint a forecast, is a Fail.",
+   "cost": "nine short requests",
+   "layers": {}
   },
   {
    "id": "E4-exports",

@@ -1296,8 +1296,9 @@
           "src/cartogen_ai/core/agent/tools/vector_tools.py"
       ],
       "guards": [
-          "tests/test_load_tabular_twice_live.py::TestLoadTabularTwice::test_second_identical_load_adds_nothing_and_says_so"
-      ],
+          "tests/test_load_tabular_twice_live.py::TestLoadTabularTwice::test_second_identical_load_adds_nothing_and_says_so",
+      "tests/test_load_tabular_twice_live.py::TestLoadTabularTwice::test_the_same_file_under_another_layer_name_is_still_the_same_table"
+    ],
       "hand_verified": "not verified: CI only (owner hand-smoke 2026-10-26 found the defect; the fix has not been re-run)",
     "hand_row": "R4, R5"
   },
@@ -3552,6 +3553,264 @@
     ],
     "hand_verified": "not verified: offline tests and one QGIS CI test written without a QGIS install (its first execution is CI's). The class table is an assumption from public routing profiles and was never checked against a known journey, and nobody has compared a class-based answer with the old flat-50 answer on a real network, so how far results move is unknown.",
     "hand_row": "C29-assumed-road-speeds"
+  },
+  {
+    "id": "read-only-sql-on-project-layers",
+    "feature": "execute_read_only_sql runs a SELECT on the project's layers as a QGIS virtual layer (the URI is built by QgsVirtualLayerDefinition), sorted and filtered as written, and a write statement is still refused",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/db_and_workflow_tools.py"
+    ],
+    "guards": [
+      "tests/test_read_only_sql_virtual_live.py::TestReadOnlySqlOnProjectLayers::test_an_order_by_query_on_a_project_layer_runs_and_is_sorted",
+      "tests/test_read_only_sql_virtual_live.py::TestReadOnlySqlOnProjectLayers::test_a_write_is_still_refused"
+    ],
+    "hand_verified": "CI only; a real QGIS 4.2.2 run on 2026-11-30 (the old URI failed every query). Seen failing on the 2026-11-29 Windows run, row B1.",
+    "hand_row": "B1-routing-plain"
+  },
+  {
+    "id": "layout-item-new-page-when-full",
+    "feature": "add_layout_chart and add_layout_elevation_profile given no position put the item on a free spot of the first page, and when the page has no free spot at all on a NEW PAGE of the same layout at the size asked (never over other items); a call that fails its checks adds no page",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/layout_chart_profile_tools.py"
+    ],
+    "guards": [
+      "tests/test_layout_new_page_live.py::TestNewPageWhenNoFreeSpot::test_a_profile_with_no_free_spot_goes_on_a_new_page_not_over_the_map",
+      "tests/test_layout_new_page_live.py::TestNewPageWhenNoFreeSpot::test_a_call_that_fails_its_checks_adds_no_page"
+    ],
+    "hand_verified": "CI only; a real QGIS 4.2.2 run on 2026-11-30 (a two-page PDF exported). Seen failing on the 2026-11-29 Windows run, row E3.",
+    "hand_row": "E3-layout-model"
+  },
+  {
+    "id": "cli-account-safeguards",
+    "feature": "the Antigravity CLI provider never starts a program for an account the provider refused for a Terms of Service reason (a 24-hour block kept in the QGIS settings, also for the model list), spaces its calls (at least 3 seconds apart, at most 30 in 5 minutes) and shows an account warning in its first-use confirmation; the Claude Code and Codex CLI confirmations carry a 'check your plan's terms' warning that says the terms are unclear and an API key is the clearly permitted way to automate; an ordinary error does not block",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/infrastructure/providers/cli_safeguards.py",
+      "src/cartogen_ai/infrastructure/providers/cli_bridge.py",
+      "src/cartogen_ai/infrastructure/providers/cli_bridge_status.py"
+    ],
+    "guards": [
+      "tests/test_cli_safeguards.py::TestAntigravityClientUsesThem::test_a_refusal_for_terms_of_service_blocks_the_account_and_later_calls_start_no_process",
+      "tests/test_cli_safeguards.py::TestPacer::test_a_burst_is_held_to_the_ceiling_per_window",
+      "tests/test_cli_safeguards.py::TestWarning::test_the_antigravity_consent_text_warns_about_the_account",
+      "tests/test_cli_safeguards.py::TestWarning::test_the_claude_and_codex_texts_say_the_terms_are_unclear_without_ruling"
+    ],
+    "hand_verified": "CI only; never run against a real Antigravity (the owner's account was disabled on 2026-11-29 and Google has not said why). These safeguards lower the risk, they cannot promise the account is safe.",
+    "hand_row": "A2-settings-connections"
+  },
+  {
+    "id": "in-place-counts-what-really-changed",
+    "feature": "run_algorithm_in_place reports features_processed (what the algorithm ran on) and features_changed (what really differs before and after, geometry and attributes), says so in the note when none changed (for example smoothing straight two-vertex lines) and sets changed_existing_layer false then",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/in_place_tool.py"
+    ],
+    "guards": [
+      "tests/test_in_place_tool_live.py::TestRunAlgorithmInPlaceLive::test_smoothing_straight_two_vertex_lines_reports_that_nothing_changed",
+      "tests/test_in_place_tool_live.py::TestRunAlgorithmInPlaceLive::test_smoothing_bent_lines_counts_every_line_that_changed"
+    ],
+    "hand_verified": "CI only; a real QGIS 4.2.2 run on 2026-11-30 (24 two-vertex roads: 24 reported, 0 on disk before the fix). Seen on the 2026-11-29 Windows run, row C14.",
+    "hand_row": "C14-in-place"
+  },
+  {
+    "id": "bulletin-legend-without-look-sources",
+    "feature": "an epi_bulletin layout's legend leaves out a layer that a VISIBLE look layer (a layer with cartogen_look) was made from, named in its lineage; other templates keep listing every visible layer",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/layout_style.py",
+      "src/cartogen_ai/core/agent/tools/layout_tools.py"
+    ],
+    "guards": [
+      "tests/test_layout_report_kinds_live.py::TestReportLayouts::test_the_bulletin_legend_leaves_out_the_base_layer_a_visible_look_layer_was_made_from"
+    ],
+    "hand_verified": "CI only; a real QGIS 4.2.2 run on 2026-11-30. Seen on the 2026-11-29 Windows run, row C25.",
+    "hand_row": "C25-public-health-look"
+  },
+  {
+    "id": "parts-edit-preview-says-area-after",
+    "feature": "the edit_parts_and_rings preview says the area (or length) now and about what it will be after the change, measured on a copy of the geometry; the preview changes nothing",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/parts_edit_tool.py"
+    ],
+    "guards": [
+      "tests/test_parts_edit_tool_live.py::TestEditPartsAndRingsLive::test_the_preview_says_the_area_after_as_well_as_now"
+    ],
+    "hand_verified": "CI only; a real QGIS 4.2.2 run on 2026-11-30. Seen on the 2026-11-29 Windows run, row C3.",
+    "hand_row": "C3-parts-and-rings"
+  },
+  {
+    "id": "elevation-profile-line-readable-and-finished",
+    "feature": "add_layout_elevation_profile gives a raster's profile line a clear blue when QGIS's random colour for it is grey or pale (a colour that already reads as data is left alone), and a layout is rendered or exported only after its background-drawn items (an elevation profile) have finished (layout_wait)",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/layout_chart_profile_tools.py",
+      "src/cartogen_ai/core/agent/tools/layout_wait.py",
+      "src/cartogen_ai/core/agent/tools/layout_item_tools.py",
+      "src/cartogen_ai/core/agent/tools/layout_tools.py"
+    ],
+    "guards": [
+      "tests/test_layout_items_render_live.py::TestLayoutItemsRender::test_a_pale_random_profile_line_colour_is_replaced_so_the_curve_reads_as_data",
+      "tests/test_layout_items_render_live.py::TestLayoutItemsRender::test_the_profile_curve_is_there_every_time_it_is_rendered",
+      "tests/test_layout_wait.py::TestWaitForItems::test_it_waits_until_the_item_has_finished"
+    ],
+    "hand_verified": "CI only; a real QGIS 4.2.2 run on 2026-11-30: the render test failed in 4 of 12 and 1 of 14 runs before, 0 of 16 after. DEF-38.",
+    "hand_row": "E3-layout-model"
+  },
+  {
+    "id": "stream-network-from-dem",
+    "feature": "extract_stream_network: D8 stream network from a DEM file in metres at a threshold (km2 or cells), as a line layer with Strahler order and reach length; refuses a DEM over about 630 x 630 cells (names the clip), a DEM in feet and a threshold that gives no stream; says it is terrain-derived, not a surveyed river map",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_hydrology.py::TestStreamsAndHand::test_two_tributaries_meeting_raise_the_order_to_two",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_the_stream_network_is_the_valley_floor_with_order_one",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_dem_larger_than_the_limit_is_refused_with_the_number_to_clip_to"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "hand-height-above-drainage",
+    "feature": "calculate_hand: Height Above Nearest Drainage raster from a DEM and a stream threshold (0 on streams, metres uphill, NoData where the flow leaves the DEM); a terrain index, not a flood depth. Known answer: a V valley rising 1 m per cell gives HAND = distance in cells",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_hydrology.py::TestStreamsAndHand::test_hand_is_the_distance_from_the_channel_in_a_v_valley",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_hand_is_the_distance_from_the_channel_in_metres",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_dem_in_feet_is_refused_by_name"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "flood-footprint-static-scenario",
+    "feature": "flood_footprint_bathtub: cells below a stated water level that connect to a stated source (a point or a point layer; never guessed) are flooded with depth = level minus ground; adds a depth raster and depth-class polygons whose layer names and legend say 'scenario'; says it is a static level, not a forecast and not a hydraulic simulation; cells below the level that do not connect are left out and counted; a source above the level floods nothing and adds no layer",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_hydrology.py::TestBathtub::test_a_separate_pit_below_the_level_is_not_flooded_and_is_counted",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_flood_at_three_metres_fills_the_bowl_with_the_known_depths_and_leaves_the_pit",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_no_source_means_no_flood_and_the_reply_says_what_to_give",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_source_above_the_level_floods_nothing_and_adds_no_layer"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "viewshed-line-of-sight",
+    "feature": "viewshed_analysis: GDAL viewshed from an observer point inside a DEM (eye height, target height, distance up to 50 km), adding a visible-cells raster and the visible area; a 50 m wall hides the cells behind it; says buildings and trees are only in a surface model",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_wall_hides_the_cells_behind_it_in_the_viewshed"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "cut-fill-volumes",
+    "feature": "calculate_cut_fill: per-cell difference of two DEMs (after minus before) on one grid, fill and cut volumes in m3 and the net, optional boundary polygon, NoData left out and counted. Known answers: +2 m over 100 cells of 30 m is 180,000 m3 of fill; plus and minus 1 m halves give 45,000 m3 each",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_hydrology.py::TestCutFill::test_a_constant_two_metre_rise_over_a_hundred_30_m_cells_is_180000_m3_of_fill",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_constant_two_metre_rise_is_180000_m3_of_fill",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_cut_and_fill_inside_a_boundary_only_counts_the_cells_inside"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "subbasins-per-reach",
+    "feature": "delineate_subbasins: one polygon per stream reach (the reaches of extract_stream_network at the same threshold), each cell given to the reach it drains into, with reach number, Strahler order, area and reach length; sub-basins do not overlap and ground whose water leaves the DEM without meeting a stream is in none; says D8 on the DEM, not a surveyed catchment map",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_hydrology.py::TestSubbasins::test_a_branching_network_gives_one_sub_basin_per_reach_that_partitions_the_drained_ground",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_subbasins_are_one_polygon_per_reach_and_do_not_overlap"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "engineering-look-cut-fill-hand",
+    "feature": "apply_engineering_look draws a cut and fill raster with a diverging ramp symmetric about zero (cut in reds, fill in blues, no change white, legend in metres) and a HAND raster in blues from the stream to a limit; it changes how the layer is drawn, not its values",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_engineering_sheet_and_looks.py::TestRamps::test_the_cut_and_fill_ramp_is_symmetric_about_zero_with_white_in_the_middle",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_the_cut_and_fill_look_is_symmetric_about_zero_and_changes_no_value"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "contours-index-lines",
+    "feature": "generate_contours with index_every (2 to 20) adds an INDEX field (1 on every Nth line, counted from 0 m) and draws index lines heavier with an 'Index contour' legend entry; an index_every outside 2 to 20 is refused",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/corridor_tools.py"
+    ],
+    "guards": [
+      "tests/test_engineering_sheet_and_looks.py::TestIndexContours::test_every_fifth_ten_metre_line_is_an_index_line_counted_from_zero",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_contours_with_index_every_mark_every_fifth_line_and_draw_it_heavier"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "engineering-sheet-title-block",
+    "feature": "create_print_layout with template engineering_sheet prints a title block (project, datum, units, revision, drawn by, sheet) and a standing note (screening product from a DEM, not survey-grade, not for construction); a field not given is printed 'not stated' and named in the reply, never guessed; the text fits its panel",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/layout_style.py",
+      "src/cartogen_ai/core/agent/tools/layout_tools.py"
+    ],
+    "guards": [
+      "tests/test_engineering_sheet_and_looks.py::TestEngineeringBlock::test_a_missing_datum_or_unit_is_printed_as_not_stated_and_named_never_guessed",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_an_engineering_sheet_prints_the_title_block_and_names_a_missing_datum"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
   }
 ]
 }

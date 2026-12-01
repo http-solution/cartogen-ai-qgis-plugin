@@ -39,6 +39,12 @@ SECTIONS = [
         ("Draw a terrain cross-section along a line", "analysis", [], ["fetch_dem", "elevation_profile"]),
         ("Rank candidate corridors by slope and constraints", "layer", ["aoi"], ["fetch_dem", "slope_analysis", "weighted_overlay_analysis"]),
         ("Georeference a scanned site plan", "layer", [], ["georeference_image", "parse_dms_location"]),
+        ("Extract the stream network and the sub-basins of an area from a DEM", "layer", ["aoi"], ["fetch_dem", "extract_stream_network", "delineate_subbasins"]),
+        ("Find low ground next to the streams (height above nearest drainage)", "layer", ["aoi"], ["fetch_dem", "calculate_hand", "apply_engineering_look"]),
+        ("Show what would be under water if the water stood at a stated level (a static scenario, not a forecast)", "layer", ["aoi"], ["fetch_dem", "flood_footprint_bathtub"]),
+        ("Work out cut and fill volumes between an existing and a design surface", "analysis", [], ["calculate_cut_fill", "apply_engineering_look"]),
+        ("Show what can be seen from a point over the terrain", "layer", ["aoi"], ["fetch_dem", "viewshed_analysis"]),
+        ("Rank slopes by landslide susceptibility from layers and weights the user supplies (screening only)", "layer", ["aoi"], ["fetch_dem", "slope_analysis", "weighted_overlay_analysis"]),
     ]),
     ("40", "urban_planning", "Urban planning: zoning, catchments and parcels", [
         ("Check proposed parcels against zoning overlays", "analysis", [], ["intersect_layers", "spatial_join", "generate_report"]),

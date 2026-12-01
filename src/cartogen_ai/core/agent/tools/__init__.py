@@ -19,6 +19,7 @@ from . import layout_extra_tools
 from . import symbology_extra_tools
 from . import web_research_tools
 from . import watershed_tools
+from . import terrain_flood_tools
 from . import raster_calculator_tool
 from . import spectral_index_tool
 from . import stac_load_tool
@@ -196,6 +197,7 @@ __all__ = [
     "table_importers",
     "task_grid_tools",
     "task_tools",
+    "terrain_flood_tools",
     "tool_discovery",
     "tool_operations_tools",
     "transaction_tools",

@@ -28,9 +28,14 @@ def _capture(path):
     if argv is None:
         return False
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    # The error text goes to results/capture_errors.txt (the 2026-11-29 run lost every out-of-process picture and nothing said why).
+    errors = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))), "capture_errors.txt")
     try:
-        subprocess.Popen(argv, creationflags=flags, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)  # noqa: S603
-    except OSError:
+        with open(errors, "ab") as err_file:
+            subprocess.Popen(argv, creationflags=flags, stdout=subprocess.DEVNULL, stderr=err_file, stdin=subprocess.DEVNULL)  # noqa: S603
+    except OSError as e:
+        with contextlib.suppress(OSError), open(errors, "ab") as err_file:
+            err_file.write(f"could not start {argv[0]}: {type(e).__name__}: {e}\n".encode("utf-8", "replace"))
         return False
     return True
 

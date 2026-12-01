@@ -74,6 +74,35 @@ class TestRunAlgorithmInPlaceLive(unittest.TestCase):
         self.assertEqual(self._xs(layer), {0: 5.0, 1: 105.0, 2: 205.0})
         self.assertEqual(layer.selectedFeatureCount(), 0)
 
+    def _lines(self, name, wkts):
+        layer = QgsVectorLayer("LineString?crs=EPSG:32636&field=id:integer", name, "memory")
+        feats = []
+        for i, wkt in enumerate(wkts):
+            f = QgsFeature(layer.fields())
+            f.setGeometry(QgsGeometry.fromWkt(wkt))
+            f.setAttributes([i])
+            feats.append(f)
+        layer.dataProvider().addFeatures(feats)
+        QgsProject.instance().addMapLayer(layer)
+        return layer
+
+    def test_smoothing_straight_two_vertex_lines_reports_that_nothing_changed(self):
+        # rc9 Windows run, row C14: 'features changed 24' was the number the algorithm ran on; the saved file had 0 of 24 different (every road had two vertices).
+        self._lines("straight", [f"LINESTRING({i * 100} 0, {i * 100 + 50} 40)" for i in range(4)])
+        out = self._run(algorithm_id="native:smoothgeometry", layer_name="straight", selected_only=False, parameters={}, confirmed=True)
+        self.assertTrue(out.get("success"), out)
+        self.assertEqual(out["features_processed"], 4)
+        self.assertEqual(out["features_changed"], 0)
+        self.assertFalse(out["changed_existing_layer"])
+        self.assertIn("NONE of them changed", out["note"])
+
+    def test_smoothing_bent_lines_counts_every_line_that_changed(self):
+        self._lines("bent", ["LINESTRING(0 0, 50 40, 100 0, 150 40, 200 0)", "LINESTRING(0 100, 100 100)", "LINESTRING(0 200, 50 240, 100 200, 150 240)"])
+        out = self._run(algorithm_id="native:smoothgeometry", layer_name="bent", selected_only=False, parameters={}, confirmed=True)
+        self.assertTrue(out.get("success"), out)
+        self.assertEqual((out["features_processed"], out["features_changed"]), (3, 2))          # the straight middle line is unchanged
+        self.assertTrue(out["changed_existing_layer"])
+
     def test_requests_that_cannot_run_are_refused_and_change_nothing(self):
         layer = self._points("pts")
         cases = [({"algorithm_id": "native:translategeometry", "layer_name": "pts", "selected_only": True, "parameters": {"DELTA_X": 1}}, "nothing is selected"),

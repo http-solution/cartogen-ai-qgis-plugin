@@ -8,7 +8,7 @@ A persona is a lens, not a gate: it changes which tools are suggested first and 
 |---|---|---|---|---|---|---|---|
 | 1 | GIS Generalist | 0 | 5 | 3 | 0 | 0 | 0 |
 | 2 | Humanitarian Aid / Crisis Response | 0 | 6 | 3 | 0 | 0 | 6 |
-| 3 | Engineering / Infrastructure | 0 | 5 | 2 | 1 | 0 | 5 |
+| 3 | Engineering / Infrastructure | 0 | 11 | 0 | 1 | 0 | 11 |
 | 4 | Urban Planning / Local Government | 0 | 5 | 5 | 0 | 0 | 5 |
 | 5 | Logistics / Supply Chain | 0 | 4 | 4 | 1 | 0 | 4 |
 | 6 | Agriculture / Food Security | 0 | 6 | 2 | 0 | 1 | 5 |
@@ -123,7 +123,8 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 **Workflows:**
 
 - Terrain products for a site: `fetch_dem` -> `hillshade` -> `slope_analysis` -> `generate_contours` -> `elevation_profile`
-- Basin and peak flow screening: `delineate_watershed` -> `assess_watershed_hydrology_request` -> `calculate_rational_watershed_peak_flow`
+- Basin and peak flow screening: `delineate_watershed` -> `extract_stream_network` -> `calculate_hand` -> `assess_watershed_hydrology_request` -> `calculate_rational_watershed_peak_flow`
+- Flood scenario and earthworks (screening): `flood_footprint_bathtub` -> `calculate_cut_fill` -> `viewshed_analysis`
 
 **Tasks in the register:**
 
@@ -132,6 +133,12 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - 39.02 Draw a terrain cross-section along a line
 - 39.03 Rank candidate corridors by slope and constraints
 - 39.04 Georeference a scanned site plan
+- 39.05 Extract the stream network and the sub-basins of an area from a DEM
+- 39.06 Find low ground next to the streams (height above nearest drainage)
+- 39.07 Show what would be under water if the water stood at a stated level (a static scenario, not a forecast)
+- 39.08 Work out cut and fill volumes between an existing and a design surface
+- 39.09 Show what can be seen from a point over the terrain
+- 39.10 Rank slopes by landslide susceptibility from layers and weights the user supplies (screening only)
 
 **Available (checked by automatic tests):**
 
@@ -140,11 +147,12 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - basin delineation [delineate_watershed]
 - rational-method peak flow [calculate_rational_watershed_peak_flow]
 - georeferencing a scanned plan [georeference_image]
-
-**Not built yet:**
-
-- cut and fill volume from a DEM difference - due in R4 (1.22.0)
-- engineering sheet layout (title block, datum, units) - due in R4 (1.22.0)
+- cut and fill volume from a DEM difference [calculate_cut_fill]
+- engineering sheet layout (title block, datum, units) [create_print_layout]
+- stream network and sub-basins from a DEM [extract_stream_network]
+- height above nearest drainage (HAND) [calculate_hand]
+- static flood footprint at a stated water level (a scenario, not a forecast) [flood_footprint_bathtub]
+- viewshed from a point [viewshed_analysis]
 
 **Out of scope:**
 
@@ -158,6 +166,8 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 
 - Peak flow is a screening estimate: it needs a cited rainfall intensity and runoff coefficient, never an assumed one.
 - State the datum and the DEM resolution behind every terrain figure.
+- A flood footprint is a static water level on a DEM: say it is a scenario, not a forecast and not a hydraulic simulation, and give the datum of the level.
+- Landslide susceptibility is a screening with layers and weights the user supplies: no calibration, no validation against past slides; never call it a hazard map.
 
 
 ## 4. Urban Planning / Local Government
@@ -428,6 +438,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 
 - Current hazards: `fetch_gdacs_disaster_alerts` -> `fetch_nasa_eonet_events` -> `fetch_nasa_active_fires` -> `fetch_usgs_earthquakes`
 - Who and what is exposed: `estimate_population_exposure` -> `calculate_damage_exposure_severity` -> `evaluate_forecast_trigger` -> `generate_situation_dashboard`
+- Flood scenario at a water level (static, screening): `extract_stream_network` -> `calculate_hand` -> `flood_footprint_bathtub`
 
 **Tasks in the register:**
 

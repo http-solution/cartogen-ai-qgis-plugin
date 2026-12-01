@@ -46,6 +46,11 @@ def colour_stats(image, rect_mm):
     return (coloured / total if total else 0.0), (not_white / total if total else 0.0), total
 
 
+def wait_for_items(layout):
+    from cartogen_ai.core.agent.tools.layout_wait import wait_for_items as _wait
+    return _wait(layout)
+
+
 @unittest.skipUnless(LIVE, "requires real QGIS")
 class TestLayoutItemsRender(unittest.TestCase):
     def setUp(self):
@@ -127,6 +132,7 @@ class TestLayoutItemsRender(unittest.TestCase):
         ids = self._build()
         page = self.layout.pageCollection().page(0).pageSize()
         size = QSize(int(page.width() * PX_PER_MM), int(page.height() * PX_PER_MM))
+        wait_for_items(self.layout)           # DEF-38: a profile is drawn by a background job; render only when it has finished
         image = QgsLayoutExporter(self.layout).renderPageToImage(0, size)
         self.assertFalse(image.isNull())
         stats = {k: colour_stats(image, self.layout.itemById(v).sceneBoundingRect()) for k, v in ids.items()}
@@ -156,10 +162,28 @@ class TestLayoutItemsRender(unittest.TestCase):
         res = add_layout_elevation_profile("render", ["dem"], 0.2, 0.2, 3.8, 3.8, item_id="profile_dem", width_mm=120, height_mm=60)
         self.assertTrue(res["render_check"]["drew"], res)
 
+    def test_a_pale_random_profile_line_colour_is_replaced_so_the_curve_reads_as_data(self):
+        """DEF-38, found 2026-11-30: QGIS gives a raster's profile line a random colour per process; (125, 139, 143) is grey to the eye and counted as no data in one process in four."""
+        from qgis.PyQt.QtGui import QColor
+        from cartogen_ai.core.agent.tools.layout_chart_profile_tools import add_layout_elevation_profile
+        from cartogen_ai.core.agent.tools.elevation_tools import set_layer_elevation
+        dem = QgsProject.instance().mapLayersByName("dem")[0]
+        self.assertTrue(set_layer_elevation("dem", enabled=True, mode="surface", band=1).get("success"))
+        for pale, expect_changed in (((125, 139, 143), True), ((225, 89, 137), False)):
+            props = dem.elevationProperties()
+            symbol = props.profileLineSymbol().clone()
+            symbol.setColor(QColor(*pale))
+            props.setProfileLineSymbol(symbol)
+            res = add_layout_elevation_profile("render", ["dem"], 0.2, 0.2, 3.8, 3.8, item_id=f"profile_{pale[0]}", width_mm=120, height_mm=60)
+            self.assertTrue(res["render_check"]["drew"], (pale, res))
+            now = dem.elevationProperties().profileLineSymbol().color()
+            self.assertEqual((now.red(), now.green(), now.blue()) != pale, expect_changed, (pale, now.name()))
+
     def test_the_profile_curve_is_there_every_time_it_is_rendered(self):
         """#379 said the elevation-profile render was intermittently empty in CI. Rendering the same layout five times must give a curve each
         time, with ink counts that agree to within a third of each other; a flaky render fails here with the five numbers."""
         ids = self._build()
+        wait_for_items(self.layout)           # DEF-38: see test_the_rendered_items_are_not_empty
         rect = self.layout.itemById(ids["profile"]).sceneBoundingRect()
         counts = []
         for n in range(5):

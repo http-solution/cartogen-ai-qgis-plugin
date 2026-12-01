@@ -175,6 +175,42 @@ def split_lines_by_zones(line_layer, zone_layer, output_name=None):
             "measured_in": f"ellipsoidal metres, computed in {metric.authid()} and reported in km"}
 
 
+def index_flag(elevation, interval, every):
+    """1 when a contour at `elevation` is an INDEX line (every `every`-th step of `interval`, counted from elevation 0), else 0. Pure. The contour tool numbers lines from 0 m, so the
+    index lines fall on multiples of interval x every (for 10 m and 5: 0, 50, 100, ...); a contour a hair off a multiple because of floating point still counts."""
+    step = float(interval) * int(every)
+    k = round(float(elevation) / step)
+    return 1 if abs(float(elevation) - k * step) < float(interval) * 1e-6 else 0
+
+
+def _mark_index_contours(layer, interval, every):
+    """Adds an INDEX field (1 on every `every`-th line) to the contour layer and draws index lines heavier. Returns a note, or None when it could not (the contours still exist). Needs QGIS."""
+    try:
+        from qgis.core import QgsField, QgsLineSymbol, QgsRuleBasedRenderer
+        from qgis.PyQt.QtCore import QMetaType
+        provider = layer.dataProvider()
+        if layer.fields().indexOf("INDEX") < 0 and not provider.addAttributes([QgsField("INDEX", QMetaType.Type.Int)]):
+            return None
+        layer.updateFields()
+        column = layer.fields().indexOf("INDEX")
+        elev = layer.fields().indexOf("ELEV")
+        changes = {f.id(): {column: index_flag(f.attributes()[elev], interval, every)} for f in layer.getFeatures()}
+        provider.changeAttributeValues(changes)
+        layer.updateFields()
+        root = QgsRuleBasedRenderer.Rule(None)
+        for label, expr, width, colour in (("Index contour", '"INDEX" = 1', "0.55", "120,70,20"), ("Contour", '"INDEX" = 0', "0.18", "150,110,70")):
+            rule = QgsRuleBasedRenderer.Rule(QgsLineSymbol.createSimple({"color": colour, "width": width}), 0, 0, expr, label)
+            root.appendChild(rule)
+        layer.setRenderer(QgsRuleBasedRenderer(root))
+        layer.triggerRepaint()
+        count = sum(1 for v in changes.values() if next(iter(v.values())) == 1)
+        return {"every": every, "index_lines": count, "field": "INDEX", "labels": "Index lines fall on multiples of interval x every, counted from 0 m."}
+    except Exception as e:
+        from ...logger import log_event
+        log_event("contour_index_failed", tag="Agent", error_class=type(e).__name__)
+        return None
+
+
 @register_tool(
     "generate_contours",
     "Make contour lines from a DEM raster layer at a fixed elevation interval (in the DEM's own elevation units, normally "
@@ -187,10 +223,12 @@ def split_lines_by_zones(line_layer, zone_layer, output_name=None):
         "raster_layer": {"type": "string", "description": "Name of the DEM raster layer."},
         "interval": {"type": "number", "description": "Elevation step between contour lines, default 10."},
         "band": {"type": "integer", "description": "Band number, default 1."},
-        "output_name": {"type": "string"}},
+        "output_name": {"type": "string"},
+        "index_every": {"type": "integer", "description": "Engineering look: make every Nth line an INDEX contour (a whole number from 2 to 20; 5 is the usual choice). An INDEX field (1 or 0) "
+                                                           "is added and the index lines are drawn heavier than the rest."}},
      "required": ["raster_layer"]},
 )
-def generate_contours(raster_layer, interval=10.0, band=1, output_name=None):
+def generate_contours(raster_layer, interval=10.0, band=1, output_name=None, index_every=None):
     if not QGIS_AVAILABLE or processing is None:
         return {"error": "QGIS not available"}
     dem = _find_layer_by_name(raster_layer)
@@ -204,6 +242,13 @@ def generate_contours(raster_layer, interval=10.0, band=1, output_name=None):
         return {"error": "interval must be a number."}
     if not interval > 0:
         return {"error": "interval must be greater than zero."}
+    if index_every is not None:
+        try:
+            index_every = int(float(index_every))
+        except (TypeError, ValueError):
+            return {"error": "index_every must be a whole number from 2 to 20."}
+        if not 2 <= index_every <= 20:
+            return {"error": "index_every must be a whole number from 2 to 20 (5 is the usual choice)."}
     cells = dem.width() * dem.height()
     if cells > MAX_DEM_CELLS:
         return {"error": f"The raster has {cells:,} cells, above the {MAX_DEM_CELLS:,} limit for contouring; clip it first."}
@@ -219,6 +264,7 @@ def generate_contours(raster_layer, interval=10.0, band=1, output_name=None):
     if not layer.isValid():
         return {"error": "The contour result could not be loaded."}
     QgsProject.instance().addMapLayer(layer)
+    index_note = _mark_index_contours(layer, interval, index_every) if index_every else None
     pixel = (dem.rasterUnitsPerPixelX(), dem.rasterUnitsPerPixelY())
     result = {"success": True, "layer_name": name, "contour_count": layer.featureCount(), "interval": interval,
               "dem": {"layer": raster_layer, "source": dem.source().split("|", 1)[0], "crs": dem.crs().authid(),
@@ -227,6 +273,8 @@ def generate_contours(raster_layer, interval=10.0, band=1, output_name=None):
               "note": ("The interval is the vertical spacing of the lines. Their horizontal detail is limited by the DEM's pixel size "
                        "and source; do not describe the contours as accurate to the interval.")}
     result["path"] = path
+    if index_note:
+        result["index_contours"] = index_note
     where = temp_location_note(path)
     if where:
         result["storage_note"] = where

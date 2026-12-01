@@ -12,7 +12,7 @@ from .processing_allowlist_tools import _not_approved_error
 from .registry import register_tool
 
 try:
-    from qgis.core import QgsApplication, QgsProcessingContext, QgsProcessingFeedback
+    from qgis.core import QgsApplication, QgsFeatureRequest, QgsProcessingContext, QgsProcessingFeedback
     QGIS_AVAILABLE = True
 except ImportError:
     QGIS_AVAILABLE = False
@@ -27,6 +27,15 @@ def _algorithm(algorithm_id, layer):
         return None, (f"'{algorithm_id}' cannot edit '{layer.name()}' in place (QGIS allows it only for some algorithms and some geometry types). "
                       "run_allowlisted_processing_algorithm makes a new layer instead.")
     return alg, None
+
+
+def _snapshot(layer, ids=None):
+    """{feature id: (geometry as WKB bytes, attributes)} for the given feature ids (all features when None), read from the layer as it stands now (edit buffer included). Needs QGIS."""
+    request = QgsFeatureRequest().setFilterFids(ids) if ids is not None else QgsFeatureRequest()
+    return {f.id(): (bytes(f.geometry().asWkb()) if not f.geometry().isNull() else b"", tuple(f.attributes())) for f in layer.getFeatures(request)}
+
+
+MAX_COMPARED_FEATURES = 100_000          # beyond this the before/after comparison is skipped and the reply says it was not counted
 
 
 @register_tool(
@@ -78,6 +87,7 @@ def run_algorithm_in_place(algorithm_id, layer_name, selected_only, parameters=N
         return {"error": "QGIS's Processing plugin is not loaded in this session, so the in-place executor is not available. Nothing was changed."}
     previous = chosen_ids
     was_editable = layer.isEditable()
+    before = _snapshot(layer, None if not selected_only else chosen_ids) if count <= MAX_COMPARED_FEATURES else None
     feedback = QgsProcessingFeedback()
     context = QgsProcessingContext()
     if not selected_only:
@@ -90,9 +100,21 @@ def run_algorithm_in_place(algorithm_id, layer_name, selected_only, parameters=N
         layer.selectByIds(previous)
     if not ok:
         return {"error": f"'{algorithm_id}' did not change the layer" + (f": {results}" if isinstance(results, str) and results else ".")}
-    out = {"success": True, "algorithm": algorithm_id, "layer_name": layer_name, "features_changed": count, "changed_existing_layer": True,
+    # rc9 Windows run, row C14: the reply said 24 features were changed, and the saved file showed 0 of 24 different. The 24 was the number the algorithm RAN on; smoothing a road with only two
+    # vertices (a straight line) changes nothing. The count is now what really differs before and after, and the reply says so when nothing did.
+    changed = None
+    if before is not None:
+        after = _snapshot(layer, None if not selected_only else chosen_ids)
+        changed = sum(1 for fid, was in before.items() if after.get(fid) != was)
+    out = {"success": True, "algorithm": algorithm_id, "layer_name": layer_name, "features_processed": count,
+           "features_changed": count if changed is None else changed, "changed_existing_layer": changed != 0,
            "undo": "undo_manual_edit steps it back while the layer is in edit mode.",
            "note": "The change is in the layer's edit session and is NOT saved: set_layer_editing saves or discards it."}
+    if changed is None:
+        out["count_note"] = f"More than {MAX_COMPARED_FEATURES:,} features: how many really changed was not counted; features_changed is the number the algorithm ran on."
+    elif changed == 0:
+        out["note"] = (f"The algorithm ran on {count} feature(s) but NONE of them changed (for example smoothing a straight line, which has no bends to smooth, or a simplify tolerance smaller than every "
+                       "gap). Tell the user nothing changed; there is nothing to save.")
     if not was_editable:
         out["note"] = "The layer was switched to edit mode for this; " + out["note"]
     return out

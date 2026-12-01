@@ -143,6 +143,8 @@ def list_models(provider, path, timeout=30):
     (`agy models`, documented by Google: no model call, no tokens). Never raises."""
     if provider != "agy_cli" or not path:
         return []
+    if cb._AGY_BLOCK.active():          # a refused account is not contacted again, not even to list models (cli_safeguards.py)
+        return []
     try:
         code, out, _err = cb.run_cli([path, "models"], "", timeout=timeout, max_output_bytes=64 * 1024, cwd=os.path.dirname(path) or None)
     except cb.CliBridgeError:
@@ -230,13 +232,29 @@ def setup_step(entry, verified=False, active=False, platform=None):
                       "taken to the sign-in."}
 
 
+# 2026-11-30: a Google account was disabled for a Terms of Service violation after the Antigravity CLI was run through this plugin during testing. Google has not said why, and users in its forum
+# report the same after using the program through other software. The warning is shown every time, before the connection is used.
+_TERMS_WARNING = {
+    "agy_cli": ("\n\nWARNING: Google has disabled accounts for Terms of Service violations after Antigravity was driven by other software, and an account that is disabled "
+                "may not come back. Running `agy` from Cartogen AI is automated use of your Google account. Check Google's current terms first, and do not use an account "
+                "you cannot afford to lose. Cartogen AI spaces its calls out and stops calling if Google says the account was refused, but that cannot guarantee the account is safe."),
+    # Read 2026-11-30 from secondary sources only (Anthropic's and OpenAI's own terms were not available to the search): they disagree, so the warning says what is unclear instead of ruling.
+    "claude_cli": ("\n\nCHECK YOUR PLAN'S TERMS: Anthropic's consumer terms are reported to restrict automated use of a Free, Pro or Max account unless Anthropic explicitly permits it, and its "
+                   "terms for Claude subscriptions are reported to allow them only in its own tools. Running `claude` from Cartogen AI is automated use of your account, and it is not "
+                   "certain that this is allowed. An API key is the clearly permitted way to automate. Do not use an account you cannot afford to lose."),
+    "codex_cli": ("\n\nCHECK YOUR PLAN'S TERMS: OpenAI documents `codex exec` for scripts, but your ChatGPT account stays under the ChatGPT Terms of Use, and OpenAI is reported to "
+                  "recommend an API key for programmatic use. Running `codex` from Cartogen AI is automated use of your account, and it is not certain that this is allowed for every "
+                  "plan. Do not use an account you cannot afford to lose."),
+}
+
+
 def consent_text(provider):
     """What the user agrees to before the plugin runs their CLI as the model (shown in a confirmation, once per window)."""
     label, vendor = LABELS[provider], VENDORS[provider]
     return (f"Use {label} as the model?\n\nCartogen AI will run the {DEFAULT_PROGRAM[provider]} program on this computer with your own "
             f"login. The conversation, including any layer or attribute data a tool surfaces, is sent to {vendor}'s service, so treat it "
             "as a cloud provider and check that your plan's terms allow this use. Cartogen AI never sees or stores your login. "
-            "This is experimental.")
+            "This is experimental." + _TERMS_WARNING.get(provider, ""))
 
 
 def usable(entry):
