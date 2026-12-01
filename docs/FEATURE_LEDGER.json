@@ -3867,6 +3867,23 @@
     ],
     "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 on a synthetic V valley with a known Manning depth. Never compared with HEC-RAS or with a measured flood: PLAN-075 item C acceptance needs an engineer's HEC-RAS run on identical cross-sections. Not validated; a screening model.",
     "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "flood-study-data-plan",
+    "feature": "plan_flood_study_data answers from coordinates alone, anywhere in the world, which open global sources (terrain, land cover, soil, rainfall, river discharge, buildings, population, past flood extents) cover the study area, with provider, link, licence and caveat, which of them the plugin can fetch now and with which tool, and which are planned or not built; it lists the local inputs no global dataset holds (rain and river gauges, flood records and high-water marks, structures, surveyed sections) with the kind of body that holds each and never fills them in. A source counts as built only if its tool is registered; no place is named in the code",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/flood_study_data.py"
+    ],
+    "guards": [
+      "tests/test_flood_study_data.py::TestRegistryCannotDrift::test_a_built_source_names_a_registered_tool",
+      "tests/test_flood_study_data.py::TestCoverage::test_the_same_question_works_on_every_continent",
+      "tests/test_flood_study_data.py::TestNothingLocalIsInvented::test_local_inputs_are_never_filled_in_and_name_who_holds_them",
+      "tests/test_flood_study_data.py::TestNoSiteIsWiredIn::test_no_place_name_appears_in_the_module"
+    ],
+    "hand_verified": "CI only; offline. The licence and access wording of each source is quoted as the provider states it and not independently verified; coverage rules exist only where the provider publishes a latitude limit. Not checked by an engineer or a data librarian.",
+    "hand_row": "E6-terrain-flood-engineering"
   }
 ]
 }

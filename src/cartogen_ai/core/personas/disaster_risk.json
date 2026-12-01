@@ -11,6 +11,14 @@
  "guidance": "Prioritize hazard, exposure, vulnerability, scenario assumptions, evacuation/access constraints, time sensitivity, and uncertainty-aware decision products.",
  "workflows": [
   {
+   "id": "drr.data_plan",
+   "title": "Plan the data for a flood or watershed study (open global sources, and what only a local authority holds)",
+   "tools": [
+    "plan_flood_study_data",
+    "fetch_dem"
+   ]
+  },
+  {
    "id": "drr.feeds",
    "title": "Current hazards",
    "tools": [

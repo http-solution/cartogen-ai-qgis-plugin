@@ -20,6 +20,7 @@ from . import symbology_extra_tools
 from . import web_research_tools
 from . import watershed_tools
 from . import terrain_flood_tools
+from . import flood_study_data
 from . import hydraulic_profile_tool
 from . import raster_calculator_tool
 from . import spectral_index_tool
@@ -133,6 +134,7 @@ __all__ = [
     "export_tools",
     "fact_check_tools",
     "field_rules_tools",
+    "flood_study_data",
     "get_tool_registry",
     "get_tools_schema",
     "hazard_monitoring_tools",

@@ -2725,6 +2725,17 @@
    "location"
   ]
  },
+ "plan_flood_study_data": {
+  "properties": [
+   "lat",
+   "lon",
+   "radius_km"
+  ],
+  "required": [
+   "lat",
+   "lon"
+  ]
+ },
  "population_access_gap": {
   "properties": [
    "area_layer",

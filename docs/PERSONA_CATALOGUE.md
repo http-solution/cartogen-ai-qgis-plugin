@@ -8,7 +8,7 @@ A persona is a lens, not a gate: it changes which tools are suggested first and 
 |---|---|---|---|---|---|---|---|
 | 1 | GIS Generalist | 0 | 5 | 3 | 0 | 0 | 0 |
 | 2 | Humanitarian Aid / Crisis Response | 0 | 6 | 3 | 0 | 0 | 6 |
-| 3 | Engineering / Infrastructure | 0 | 12 | 0 | 1 | 0 | 12 |
+| 3 | Engineering / Infrastructure | 0 | 12 | 0 | 1 | 0 | 13 |
 | 4 | Urban Planning / Local Government | 0 | 5 | 5 | 0 | 0 | 5 |
 | 5 | Logistics / Supply Chain | 0 | 4 | 4 | 1 | 0 | 4 |
 | 6 | Agriculture / Food Security | 0 | 6 | 2 | 0 | 1 | 5 |
@@ -122,6 +122,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 
 **Workflows:**
 
+- Plan the data for a flood or watershed study (open global sources, and what only a local authority holds): `plan_flood_study_data` -> `fetch_dem`
 - Terrain products for a site: `fetch_dem` -> `hillshade` -> `slope_analysis` -> `generate_contours` -> `elevation_profile`
 - Basin and peak flow screening: `delineate_watershed` -> `extract_stream_network` -> `calculate_hand` -> `assess_watershed_hydrology_request` -> `calculate_rational_watershed_peak_flow`
 - Flood scenario and earthworks (screening): `flood_footprint_bathtub` -> `calculate_cut_fill` -> `viewshed_analysis`
@@ -141,6 +142,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - 39.09 Show what can be seen from a point over the terrain
 - 39.10 Rank slopes by landslide susceptibility from layers and weights the user supplies (screening only)
 - 39.11 Model the water depth and velocity along the main channel for a discharge the user states and sources (a one-dimensional steady screening model, never a forecast)
+- 39.12 Plan the open data for a flood or watershed study anywhere and name what only a local authority can supply
 
 **Available (checked by automatic tests):**
 
@@ -439,6 +441,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 
 **Workflows:**
 
+- Plan the data for a flood or watershed study (open global sources, and what only a local authority holds): `plan_flood_study_data` -> `fetch_dem`
 - Current hazards: `fetch_gdacs_disaster_alerts` -> `fetch_nasa_eonet_events` -> `fetch_nasa_active_fires` -> `fetch_usgs_earthquakes`
 - Who and what is exposed: `estimate_population_exposure` -> `calculate_damage_exposure_severity` -> `evaluate_forecast_trigger` -> `generate_situation_dashboard`
 - Flood scenario at a water level (static, screening): `extract_stream_network` -> `calculate_hand` -> `flood_footprint_bathtub`

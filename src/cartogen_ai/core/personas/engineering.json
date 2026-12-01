@@ -10,6 +10,14 @@
  "guidance": "Prioritize survey accuracy, coordinate reference systems, construction phases, asset condition, constraints, measurements, QA checks, and deliverables suitable for engineering review.",
  "workflows": [
   {
+   "id": "eng.data_plan",
+   "title": "Plan the data for a flood or watershed study (open global sources, and what only a local authority holds)",
+   "tools": [
+    "plan_flood_study_data",
+    "fetch_dem"
+   ]
+  },
+  {
    "id": "eng.terrain",
    "title": "Terrain products for a site",
    "tools": [
@@ -109,7 +117,8 @@
   "39.08",
   "39.09",
   "39.10",
-  "39.11"
+  "39.11",
+  "39.12"
  ],
  "data_sources": [
   "geocoding"

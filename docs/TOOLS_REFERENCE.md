@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (344 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (345 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2315,6 +2315,18 @@ Set or remove the rules QGIS enforces on a field: not_null, unique and/or an exp
 | `expression` | string | no | A QGIS expression that must be true, for example "population" >= 0; empty text removes it. |
 | `description` | string | no | The message shown when the expression fails. |
 | `strength` | string | no | hard (default) blocks the value, soft only warns. |
+
+## flood_study_data
+
+### `plan_flood_study_data`
+
+Plan the data for a flood or watershed study around a point, anywhere in the world: from latitude and longitude it lists the open global sources (terrain, land cover, soil, rainfall, river discharge, buildings, population, past flood extents) with their provider, link, licence, whether the point is inside each source's coverage, which the plugin can fetch now and with which tool, and which are only a manual download or not built. It also lists the local inputs no global dataset holds (rain gauges and rainfall curves, river gauges, flood records and high-water marks, structures, surveyed sections) and the kind of body that holds each, and it never fills them in. Use it FIRST in a flood or hydrology request, quote the sources it names, and say what is missing instead of inventing it. It changes nothing in the project.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes | Latitude of the study point (WGS84 decimal degrees). |
+| `lon` | number | yes | Longitude of the study point (WGS84 decimal degrees). |
+| `radius_km` | number | no | Half-width of the study area in km (default 10). |
 
 ## hazard_monitoring_tools
 
