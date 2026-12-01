@@ -3695,7 +3695,8 @@
     "guards": [
       "tests/test_terrain_hydrology.py::TestStreamsAndHand::test_hand_is_the_distance_from_the_channel_in_a_v_valley",
       "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_hand_is_the_distance_from_the_channel_in_metres",
-      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_dem_in_feet_is_refused_by_name"
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_a_dem_in_feet_is_refused_by_name",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_hand_and_cut_fill_arrive_styled_and_under_the_vector_layers"
     ],
     "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
     "hand_row": "E6-terrain-flood-engineering"
@@ -3768,7 +3769,7 @@
   },
   {
     "id": "engineering-look-cut-fill-hand",
-    "feature": "apply_engineering_look draws a cut and fill raster with a diverging ramp symmetric about zero (cut in reds, fill in blues, no change white, legend in metres) and a HAND raster in blues from the stream to a limit; it changes how the layer is drawn, not its values",
+    "feature": "apply_engineering_look draws a cut and fill raster with a diverging ramp symmetric about zero (cut in orange, fill in purple, no change white, legend in metres; the style registry's PuOr, the engineering profile's choice) and a HAND raster in the registry's Blues from the stream to a limit; calculate_hand and calculate_cut_fill now apply these looks on arrival and place the raster under the vector layers; it changes how the layer is drawn, not its values",
     "issues": [],
     "since": "1.20.0-rc11",
     "sources": [
@@ -3776,7 +3777,9 @@
     ],
     "guards": [
       "tests/test_engineering_sheet_and_looks.py::TestRamps::test_the_cut_and_fill_ramp_is_symmetric_about_zero_with_white_in_the_middle",
-      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_the_cut_and_fill_look_is_symmetric_about_zero_and_changes_no_value"
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_the_cut_and_fill_look_is_symmetric_about_zero_and_changes_no_value",
+      "tests/test_engineering_sheet_and_looks.py::TestRamps::test_the_ramps_and_depth_colours_are_the_style_registrys_not_their_own",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_hand_and_cut_fill_arrive_styled_and_under_the_vector_layers"
     ],
     "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
     "hand_row": "E6-terrain-flood-engineering"
@@ -3810,6 +3813,120 @@
       "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_an_engineering_sheet_prints_the_title_block_and_names_a_missing_datum"
     ],
     "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "watershed-outlet-confluence-check",
+    "feature": "delineate_watershed says when its outlet sits on, just above or just below a confluence, with the basin areas on each side, instead of quoting one number: on the real Wadi Musa - Petra catchment the snapped outlet drains 101.88 km2 while the main stem 30 m above it drains 78.68 km2 (a tributary of 23.2 km2 joins between), and the reply now says so. Only branches carrying a real share of the basin count; single hillside cells are not tributaries",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/watershed_delineation.py",
+      "src/cartogen_ai/core/agent/tools/watershed_tools.py"
+    ],
+    "guards": [
+      "tests/test_watershed_outlet_check.py::TestOutletCheck::test_an_outlet_on_the_junction_reports_the_branches",
+      "tests/test_watershed_outlet_check.py::TestOutletCheck::test_an_outlet_two_cells_below_the_junction_says_a_confluence_lies_just_above",
+      "tests/test_watershed_outlet_check.py::TestOutletCheck::test_an_outlet_well_below_the_junction_is_quiet",
+      "tests/test_watershed_outlet_check.py::TestWarningsSayIt::test_a_confluence_just_above_the_outlet_becomes_a_plain_warning"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 on a Copernicus 30 m DEM of the Wadi Musa - Petra catchment run through the plugin's own tool (docs/case_studies/wadi_musa_petra/INTEGRATION_AUDIT_2026-12-01.md). Not run on Windows; not compared with an engineer's report."
+  },
+  {
+    "id": "slope-result-styled-under-vectors",
+    "feature": "slope_analysis adds its raster in an ordered opaque ramp (output_style 'surface') under the vector layers instead of QGIS's raw grey stretch on top of them; the numbers are unchanged",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/raster_tools.py"
+    ],
+    "guards": [
+      "tests/test_output_style_live.py::TestRasterStyles::test_the_slope_tool_result_arrives_styled_and_under_the_vector_layers"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 (found by running a real DEM through the plugin's own tools, where the grey slope raster hid the vector layers in a layout)."
+  },
+  {
+    "id": "hydraulic-water-surface-profile",
+    "feature": "calculate_water_surface_profile: the plugin's own one-dimensional steady open-channel model (owner decision 2026-12-01). Cross-sections are cut from a DEM along the main channel to an outlet, the water surface is solved for a stated discharge by the standard-step method (subcritical, supercritical or a flagged mixed reach), and the level is carried over the ground that drains to the channel as a modelled depth raster, depth-class polygons and a cross-section layer. It also maps hazard to people from depth and velocity by the published rule HR = d x (v + 0.5) + DF (Defra and Environment Agency FD2321/TR2, formula, debris-factor table and class edges read in the report; a United Kingdom screening convention, thresholds differ by country), and, given a second DEM on the same grid, maps where the two models disagree as unreliable. It refuses without a discharge and a stated source, labels default roughness as assumed, and says in every reply that it is a screening model (one dimension, steady, one channel, no jumps, no structures) until an engineer has validated it. Known answers: Manning normal depth, critical depth, uniform flow stays uniform, an M1 backwater against an independent numerical integration",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/open_channel_hydraulics.py",
+      "src/cartogen_ai/core/agent/tools/reach_hydraulics.py",
+      "src/cartogen_ai/core/agent/tools/hydraulic_profile_tool.py",
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py"
+    ],
+    "guards": [
+      "tests/test_open_channel_hydraulics.py::TestProfiles::test_an_m1_backwater_curve_agrees_with_an_independent_numerical_integration",
+      "tests/test_open_channel_hydraulics.py::TestNormalAndCriticalDepth::test_normal_depth_of_a_rectangle_matches_an_independent_manning_solution",
+      "tests/test_reach_hydraulics.py::TestSolve::test_uniform_subcritical_flow_gives_manning_normal_depth_all_along_the_reach",
+      "tests/test_reach_hydraulics.py::TestSolve::test_a_reach_that_changes_regime_is_flagged_and_says_jumps_are_not_modelled",
+      "tests/test_hydraulic_profile_tool.py::TestRefusals::test_no_discharge_is_refused_and_says_what_to_give_and_points_to_the_stage_tool",
+      "tests/test_hydraulic_profile_tool_live.py::TestWaterSurfaceProfileLive::test_uniform_flow_in_a_v_valley_gives_manning_depth_and_a_depth_map_across_the_valley",
+      "tests/test_hydraulic_profile_tool_live.py::TestWaterSurfaceProfileLive::test_no_discharge_or_no_source_is_refused_and_adds_no_layer",
+      "tests/test_hydraulic_profile_tool_live.py::TestWaterSurfaceProfileLive::test_hazard_to_people_classes_follow_the_published_rule_at_the_centre_and_the_edge_of_the_water",
+      "tests/test_hydraulic_profile_tool_live.py::TestWaterSurfaceProfileLive::test_two_dems_on_one_grid_give_an_agreement_map_and_a_different_grid_is_refused",
+      "tests/test_flood_hazard_people.py::TestFormula::test_class_edges_are_the_sources_and_an_edge_belongs_to_the_higher_class"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 on a synthetic V valley with a known Manning depth. Never compared with HEC-RAS or with a measured flood: PLAN-075 item C acceptance needs an engineer's HEC-RAS run on identical cross-sections. Not validated; a screening model.",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "flood-study-data-plan",
+    "feature": "plan_flood_study_data answers from coordinates alone, anywhere in the world, which open global sources (terrain, land cover, soil, rainfall, river discharge, buildings, population, past flood extents) cover the study area, with provider, link, licence and caveat, which of them the plugin can fetch now and with which tool, and which are planned or not built; it lists the local inputs no global dataset holds (rain and river gauges, flood records and high-water marks, structures, surveyed sections) with the kind of body that holds each and never fills them in. A source counts as built only if its tool is registered; no place is named in the code",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/flood_study_data.py"
+    ],
+    "guards": [
+      "tests/test_flood_study_data.py::TestRegistryCannotDrift::test_a_built_source_names_a_registered_tool",
+      "tests/test_flood_study_data.py::TestCoverage::test_the_same_question_works_on_every_continent",
+      "tests/test_flood_study_data.py::TestNothingLocalIsInvented::test_local_inputs_are_never_filled_in_and_name_who_holds_them",
+      "tests/test_flood_study_data.py::TestNoSiteIsWiredIn::test_no_place_name_appears_in_the_module"
+    ],
+    "hand_verified": "CI only; offline. The licence and access wording of each source is quoted as the provider states it and not independently verified; coverage rules exist only where the provider publishes a latitude limit. Not checked by an engineer or a data librarian.",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "design-flood-nrcs-method",
+    "feature": "calculate_design_flood computes a design flood hydrograph (peak, time to peak, runoff volume) from a stated rainfall depth over a stated duration, a curve number and a time of concentration, with the NRCS curve-number runoff equation and dimensionless unit hydrograph (National Engineering Handbook Part 630 chapters 2 and 16, formulas read in the primary documents); a Gumbel depth can be fitted from at least 15 annual maxima. It refuses without a stated source for the rainfall and for the curve number, never picks a storm pattern silently, warns that the method comes from small US agricultural watersheds (no dryland transmission loss, no snowmelt), and returns a ready source sentence for calculate_water_surface_profile. Known answers: the handbook's own worked example (Tp 1.53 h, qp 1455 cfs), the printed table's area against 645.33 / 484, hand runoff, volume conservation",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/hydrology_design.py",
+      "src/cartogen_ai/core/agent/tools/design_flood_tool.py"
+    ],
+    "guards": [
+      "tests/test_hydrology_design.py::TestUnitHydrographTable::test_time_to_peak_and_peak_follow_the_handbook_example",
+      "tests/test_hydrology_design.py::TestUnitHydrographTable::test_its_area_reproduces_the_handbooks_484_against_645_33",
+      "tests/test_hydrology_design.py::TestRunoff::test_cn_80_and_100_mm_by_hand",
+      "tests/test_hydrology_design.py::TestDesignFlood::test_the_hydrograph_volume_equals_the_runoff_volume",
+      "tests/test_design_flood_tool.py::TestRefusals::test_no_rainfall_source_or_curve_number_source_is_refused_naming_the_field",
+      "tests/test_design_flood_tool.py::TestResult::test_a_fitted_depth_reports_the_fit_and_its_sample_size"
+    ],
+    "hand_verified": "CI only; offline. Not compared with HEC-HMS or with a gauged flood (PLAN-075 item B acceptance needs an engineer's HEC-HMS run on identical inputs). The method's applicability outside small US agricultural watersheds is the caller's assumption and is stated in every reply.",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "hecras-exchange-geometry-and-comparison",
+    "feature": "export_hecras_geometry writes the plugin's own cross-sections (left to right looking downstream, stations in km counting up stream, Manning's n by fraction, bank positions, reach lengths, centreline) as a HEC-RAS GIS import file in the layout documented in the HEC-RAS 5.0 User's Manual Appendix B, plus a results file of the plugin's own water level, velocity and Froude number per station; a DEM in degrees is carried to the UTM zone of the outlet; an existing file is not replaced without confirmation; no discharge means no file. compare_with_hecras_results reads a HEC-RAS profile output table (CSV) or RASExport.sdf and reports per-station differences, bias, RMSE and a verdict against a pass band fixed beforehand (max 0.15 m, mean 0.05 m, Froude 0.15), and refuses a different discharge, an unnamed profile among several, or stations that do not line up. Every reply says the import file has not been confirmed to open in HEC-RAS and that passing the band is not validation",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/hecras_exchange.py",
+      "src/cartogen_ai/core/agent/tools/hecras_exchange_tool.py"
+    ],
+    "guards": [
+      "tests/test_hecras_exchange.py::TestWriter::test_the_file_has_the_documented_blocks_in_order",
+      "tests/test_hecras_exchange.py::TestWriter::test_orientation_is_reversed_to_left_to_right",
+      "tests/test_hecras_exchange.py::TestParsers::test_profile_table_skips_title_and_units_and_flags_interpolated",
+      "tests/test_hecras_exchange.py::TestCompare::test_known_differences_come_out_with_the_right_sign_and_size",
+      "tests/test_hecras_exchange.py::TestCompare::test_different_discharge_is_not_the_same_case",
+      "tests/test_hecras_exchange_tool_live.py::TestHecRasExchangeLive::test_the_import_file_holds_the_plugins_sections_on_the_ground_left_to_right_with_stations_rising_upstream",
+      "tests/test_hecras_exchange_tool_live.py::TestHecRasExchangeLive::test_the_comparison_reports_the_offset_and_judges_it_against_the_band"
+    ],
+    "hand_verified": "CI only. The import file follows the documented layout and its sample but has NOT been opened in HEC-RAS (not available); the parsers are tested on files shaped like the manual's samples, not on a real HEC-RAS run; the comparison's 'HEC-RAS' table in tests is the plugin's own numbers with a known offset. Needs an engineer's HEC-RAS import and run (PLAN-075 item C5 acceptance).",
     "hand_row": "E6-terrain-flood-engineering"
   }
 ]

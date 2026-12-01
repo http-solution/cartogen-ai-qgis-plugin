@@ -54,6 +54,15 @@ class TestRamps(unittest.TestCase):
         with self.assertRaises(ValueError):
             tf.cut_fill_ramp_items(0)
 
+    def test_the_ramps_and_depth_colours_are_the_style_registrys_not_their_own(self):
+        """One colour registry (core/representation/style_profiles.py); its palettes are the ones tests/test_style_profiles.py checks for colour-vision safety."""
+        from cartogen_ai.core.agent.tools import terrain_flood_tools as tf
+        from cartogen_ai.core.representation import style_profiles
+        self.assertEqual([c for _v, c, _l in tf.cut_fill_ramp_items(4.0)], [c.lower() for c in style_profiles.colours("PuOr")])
+        self.assertEqual([c for _v, c, _l in tf.hand_ramp_items(15)], [c.lower() for c in reversed(style_profiles.colours("Blues"))])
+        self.assertEqual(list(tf.DEPTH_COLOURS), [c.lower() for c in style_profiles.colours("Blues")[1:]])
+        self.assertEqual(style_profiles.spec("engineering", "difference")["palette"], "PuOr")        # the registry names this palette for cut and fill
+
     def test_the_hand_ramp_runs_from_the_stream_to_the_limit(self):
         from cartogen_ai.core.agent.tools import terrain_flood_tools as tf
         items = tf.hand_ramp_items(15)

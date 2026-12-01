@@ -45,6 +45,10 @@ SECTIONS = [
         ("Work out cut and fill volumes between an existing and a design surface", "analysis", [], ["calculate_cut_fill", "apply_engineering_look"]),
         ("Show what can be seen from a point over the terrain", "layer", ["aoi"], ["fetch_dem", "viewshed_analysis"]),
         ("Rank slopes by landslide susceptibility from layers and weights the user supplies (screening only)", "layer", ["aoi"], ["fetch_dem", "slope_analysis", "weighted_overlay_analysis"]),
+        ("Model the water depth and velocity along the main channel for a discharge the user states and sources (a one-dimensional steady screening model, never a forecast)", "layer", ["aoi"], ["fetch_dem", "delineate_watershed", "calculate_water_surface_profile"]),
+        ("Plan the open data for a flood or watershed study anywhere and name what only a local authority can supply", "analysis", ["aoi"], ["plan_flood_study_data", "fetch_dem"]),
+        ("Compute a design flood for a basin from a stated rainfall depth, curve number and time of concentration, then the water depth it gives (a screening chain, never a forecast)", "analysis", ["aoi"], ["delineate_watershed", "calculate_design_flood", "calculate_water_surface_profile"]),
+        ("Export the modelled cross-sections to HEC-RAS for an engineer to run, then compare HEC-RAS's water levels with the plugin's against a pass band (a check, not a validation)", "analysis", ["aoi"], ["fetch_dem", "export_hecras_geometry", "compare_with_hecras_results"]),
     ]),
     ("40", "urban_planning", "Urban planning: zoning, catchments and parcels", [
         ("Check proposed parcels against zoning overlays", "analysis", [], ["intersect_layers", "spatial_join", "generate_report"]),

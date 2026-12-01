@@ -51,9 +51,9 @@ def channel_mask(acc, threshold_cells):
     return np.asarray(acc) >= float(threshold_cells)
 
 
-def hand(dem, prep, channel):
-    """Height Above Nearest Drainage: for each cell, its DEM height minus the DEM height of the channel cell it drains to (never below 0). NaN where the cell has no data or its
-    flow leaves the window without meeting a channel. Pure."""
+def nearest_drainage(prep, channel):
+    """Flat index of the channel cell each cell drains to along its D8 chain (itself for a channel cell), -1 where the flow leaves the window without meeting one. Pure; the mapping behind HAND,
+    reused to carry a solved water level from a channel across the ground that drains to it."""
     np = _np()
     h, w = prep["filled"].shape
     down = prep["down"]
@@ -66,6 +66,15 @@ def hand(dem, prep, channel):
             drain[i] = i
         elif d[i] >= 0:
             drain[i] = drain[d[i]]
+    return np.asarray(drain, dtype=np.int64)
+
+
+def hand(dem, prep, channel):
+    """Height Above Nearest Drainage: for each cell, its DEM height minus the DEM height of the channel cell it drains to (never below 0). NaN where the cell has no data or its
+    flow leaves the window without meeting a channel. Pure."""
+    np = _np()
+    h, w = prep["filled"].shape
+    drain = nearest_drainage(prep, channel).tolist()
     z = np.asarray(dem, dtype=np.float64).ravel()
     out = np.full(h * w, np.nan)
     for i in range(h * w):

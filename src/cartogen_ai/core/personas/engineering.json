@@ -10,6 +10,14 @@
  "guidance": "Prioritize survey accuracy, coordinate reference systems, construction phases, asset condition, constraints, measurements, QA checks, and deliverables suitable for engineering review.",
  "workflows": [
   {
+   "id": "eng.data_plan",
+   "title": "Plan the data for a flood or watershed study (open global sources, and what only a local authority holds)",
+   "tools": [
+    "plan_flood_study_data",
+    "fetch_dem"
+   ]
+  },
+  {
    "id": "eng.terrain",
    "title": "Terrain products for a site",
    "tools": [
@@ -38,6 +46,33 @@
     "flood_footprint_bathtub",
     "calculate_cut_fill",
     "viewshed_analysis"
+   ]
+  },
+  {
+   "id": "eng.hydraulic_model",
+   "title": "Water surface along the main channel for a stated discharge (screening model)",
+   "tools": [
+    "fetch_dem",
+    "delineate_watershed",
+    "calculate_water_surface_profile"
+   ]
+  },
+  {
+   "id": "eng.hecras_check",
+   "title": "Export the modelled sections to HEC-RAS and compare an engineer's run with the screening model",
+   "tools": [
+    "calculate_water_surface_profile",
+    "export_hecras_geometry",
+    "compare_with_hecras_results"
+   ]
+  },
+  {
+   "id": "eng.design_flood",
+   "title": "Design flood from a stated storm, then the water depth it gives (screening chain)",
+   "tools": [
+    "delineate_watershed",
+    "calculate_design_flood",
+    "calculate_water_surface_profile"
    ]
   }
  ],
@@ -99,7 +134,11 @@
   "39.07",
   "39.08",
   "39.09",
-  "39.10"
+  "39.10",
+  "39.11",
+  "39.12",
+  "39.13",
+  "39.14"
  ],
  "data_sources": [
   "geocoding"
@@ -163,15 +202,31 @@
    "tool": "viewshed_analysis"
   },
   {
+   "capability": "water surface, depth and velocity along the main channel for a stated discharge (one-dimensional, steady, a screening model)",
+   "state": "CI-checked",
+   "tool": "calculate_water_surface_profile"
+  },
+  {
+   "capability": "HEC-RAS exchange: the plugin's sections as a HEC-RAS import file, and a per-station comparison with an engineer's HEC-RAS results against a stated pass band (the file has not been confirmed to open in HEC-RAS)",
+   "state": "CI-checked",
+   "tool": "export_hecras_geometry"
+  },
+  {
    "capability": "IFC/Revit to CityGML and 3D rendering",
    "state": "out of scope",
    "reason": "needs FME or ifcopenshell, which this plugin does not depend on"
+  },
+  {
+   "capability": "design flood from a stated rainfall, curve number and time of concentration (NRCS method, screening)",
+   "state": "CI-checked",
+   "tool": "calculate_design_flood"
   }
  ],
  "guardrails": [
   "Peak flow is a screening estimate: it needs a cited rainfall intensity and runoff coefficient, never an assumed one.",
   "State the datum and the DEM resolution behind every terrain figure.",
   "A flood footprint is a static water level on a DEM: say it is a scenario, not a forecast and not a hydraulic simulation, and give the datum of the level.",
-  "Landslide susceptibility is a screening with layers and weights the user supplies: no calibration, no validation against past slides; never call it a hazard map."
+  "Landslide susceptibility is a screening with layers and weights the user supplies: no calibration, no validation against past slides; never call it a hazard map.",
+  "A HEC-RAS comparison is evidence about the screening model only after an engineer has run HEC-RAS on the plugin's own export with the same discharge, boundary and roughness; the export file has not been confirmed to open in HEC-RAS, and passing the band is not a validation."
  ]
 }

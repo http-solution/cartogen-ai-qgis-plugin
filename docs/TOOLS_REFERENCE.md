@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (343 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (348 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2079,6 +2079,27 @@ Download elevation (a DEM raster) for an area from the Copernicus DEM GLO-30 ope
 | `output_path` | string | no | Optional GeoTIFF path; relative paths are anchored to the project folder. |
 | `output_name` | string | no | Optional layer name. |
 
+## design_flood_tool
+
+### `calculate_design_flood`
+
+Compute a design flood hydrograph (peak discharge in m3/s, time to peak, runoff volume) for a basin from a rainfall depth over a stated duration, a runoff curve number and a time of concentration, with the NRCS curve-number runoff equation and dimensionless unit hydrograph (National Engineering Handbook Part 630, chapters 2 and 16). Give area_km2, curve_number and curve_number_source, time_of_concentration_h (delineate_watershed or assess_watershed_hydrology_request give measured inputs for it), duration_h, rainfall_source, and EITHER rainfall_depth_mm OR annual_maxima_mm (at least 15 yearly maximum depths of that duration) with return_period_years for a fitted Gumbel depth. Optional: pattern ('uniform' or 'alternating_block' with exponent) and ia_ratio (default 0.2). It never invents rainfall or a curve number and refuses without their sources. The peak is a screening value from a method developed on small US agricultural watersheds (no dryland transmission loss, no snowmelt); its discharge can be passed to calculate_water_surface_profile.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `area_km2` | number | yes | Basin area in km2 (delineate_watershed gives it). |
+| `curve_number` | number | yes | Runoff curve number, above 0 and at most 100. |
+| `curve_number_source` | string | yes | Where the curve number came from (a handbook table for the land cover and soil, a calibration, or an explicit assumption). Required. |
+| `time_of_concentration_h` | number | yes | Time of concentration in hours (for example from the Kirpich figure of the watershed tools). |
+| `duration_h` | number | yes | Duration of the design storm in hours. |
+| `rainfall_source` | string | yes | Where the rainfall depth or the annual maxima came from. Required. |
+| `rainfall_depth_mm` | number | no | Design rainfall depth over duration_h, mm (give this or annual_maxima_mm). |
+| `annual_maxima_mm` | array[number] | no | At least 15 annual maximum rainfall depths (mm) of duration_h; a Gumbel depth is fitted. |
+| `return_period_years` | number | no | Return period for the fitted depth (needed with annual_maxima_mm). |
+| `pattern` | string | no | 'uniform' (default) or 'alternating_block'. |
+| `exponent` | number | no | Depth-duration exponent between 0 and 1 for the alternating-block pattern; the caller states it, it is not guessed. |
+| `ia_ratio` | number | no | Initial abstraction as a share of S (default 0.2, the handbook's value). |
+
 ## edit_ops_tools
 
 ### `change_field_type`
@@ -2316,6 +2337,18 @@ Set or remove the rules QGIS enforces on a field: not_null, unique and/or an exp
 | `description` | string | no | The message shown when the expression fails. |
 | `strength` | string | no | hard (default) blocks the value, soft only warns. |
 
+## flood_study_data
+
+### `plan_flood_study_data`
+
+Plan the data for a flood or watershed study around a point, anywhere in the world: from latitude and longitude it lists the open global sources (terrain, land cover, soil, rainfall, river discharge, buildings, population, past flood extents) with their provider, link, licence, whether the point is inside each source's coverage, which the plugin can fetch now and with which tool, and which are only a manual download or not built. It also lists the local inputs no global dataset holds (rain gauges and rainfall curves, river gauges, flood records and high-water marks, structures, surveyed sections) and the kind of body that holds each, and it never fills them in. Use it FIRST in a flood or hydrology request, quote the sources it names, and say what is missing instead of inventing it. It changes nothing in the project.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes | Latitude of the study point (WGS84 decimal degrees). |
+| `lon` | number | yes | Longitude of the study point (WGS84 decimal degrees). |
+| `radius_km` | number | no | Half-width of the study area in km (default 10). |
+
 ## hazard_monitoring_tools
 
 ### `fetch_gdacs_disaster_alerts` _(two-phase)_
@@ -2383,6 +2416,45 @@ Compute disease or incident RATES for areas from a case count and a population: 
 | `min_cases` | integer | no | Flag areas with fewer cases than this (default 5). |
 | `output_layer_name` | string | no | Name of the new layer (default '<layer>_rates'). |
 
+## hecras_exchange_tool
+
+### `compare_with_hecras_results`
+
+Compare what HEC-RAS computed with the plugin's own water surface at the same stations. Give results_path (a HEC-RAS profile output table saved as CSV, or its RASExport.sdf) and plugin_results_path (the _cartogen_results.json written by export_hecras_geometry). Reports per-station differences in water level, velocity and Froude number, their maximum, mean, bias and RMSE, and whether they are within a pass band fixed beforehand (max 0.15 m, mean 0.05 m, Froude 0.15; the caller may change it, and the reply says it did). Refuses when the discharges differ, when several profiles are present and none is named (profile_name), or when the stations do not line up. Reads files only; changes nothing.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `results_path` | string | yes | Path of the HEC-RAS profile output CSV or RASExport.sdf. |
+| `plugin_results_path` | string | yes | Path of the _cartogen_results.json written by export_hecras_geometry. |
+| `profile_name` | string | no | Which HEC-RAS profile to use when the file holds several. |
+| `max_abs_wse_m` | number | no | Pass band: largest allowed water-level difference, metres (default 0.15). |
+| `mean_abs_wse_m` | number | no | Pass band: largest allowed mean absolute water-level difference, metres (default 0.05). |
+| `max_abs_froude` | number | no | Pass band: largest allowed Froude-number difference (default 0.15). |
+
+### `export_hecras_geometry`
+
+Write the plugin's own cross-sections as a HEC-RAS GIS import file (RASImport.sdf, the documented layout of the HEC-RAS 5.0 manual, Appendix B) so an engineer can import them into HEC-RAS and run the same case, and save the plugin's own water level, velocity and Froude number per station beside it for compare_with_hecras_results. Takes the same inputs as calculate_water_surface_profile (DEM layer, outlet, discharge_m3s with discharge_source, optional roughness, reach length, half-width, spacing, downstream_water_level_m) plus output_folder. Never invents a flow. A DEM in degrees is carried to the UTM zone of the outlet. The file has NOT been confirmed to open in HEC-RAS; the reply says so.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dem_layer` | string | yes | Name of the DEM raster layer (metres). |
+| `discharge_m3s` | number | yes | Discharge in cubic metres per second. Required; never guessed. |
+| `discharge_source` | string | yes | Where the discharge came from. Required; written into the results file. |
+| `outlet_lat` | number | yes | Latitude of the outlet (WGS84 decimal degrees). |
+| `outlet_lon` | number | yes | Longitude of the outlet (WGS84 decimal degrees). |
+| `output_folder` | string | no | Folder to write into (a relative path is anchored to the project folder). Default: the profile export folder. |
+| `file_stem` | string | no | Start of the two file names (default 'cartogen_reach'). |
+| `river_name` | string | no | River name written to the file (default 'River'). |
+| `reach_name` | string | no | Reach name written to the file (default 'Reach 1'). |
+| `reach_length_km` | number | no | How far upstream of the outlet to model, km (default: the whole main channel in the DEM). |
+| `n_channel` | number | no | Manning's n of the channel (default 0.035, assumed). |
+| `n_overbank` | number | no | Manning's n of the banks and floodplain (default 0.06, assumed). |
+| `half_width_m` | number | no | How far each side of the channel the sections reach, metres (default 150). |
+| `section_spacing_m` | number | no | Distance between cross-sections, metres (default 50, at least two cells). |
+| `downstream_water_level_m` | number | no | A known water level at the outlet (the DEM's own datum); needed where the bed is flat. |
+| `channel_threshold_km2` | number | no | Upstream area in km2 that makes a cell channel (default 1). |
+| `confirmed` | boolean | no | Set by the confirmation step when an existing file would be replaced. |
+
 ## hotspot_tool
 
 ### `analyze_hotspots_gi_star`
@@ -2412,6 +2484,30 @@ Style a layer's analysis-result field the way humanitarian maps expect, after ca
 | `look` | string | yes | severity: a 0-1 composite severity score (calculate_severity_index, calculate_damage_exposure_severity): five equal-interval classes, yellow to dark red, the same classes the tools report; people_in_need: a people / population count (calculate_population_in_need): quantile classes in purple; exposure: an exposed-population count: quantile classes in orange-brown; allocation: an allocation amount (calculate_allocation_envelope): quantile classes in green; presence_gap: the gap / covered / unmatched status from calculate_presence_gap; jiaf_severity: a JIAF 2 severity PHASE 1-5 (jf_pre_sev, jf_fin_sev): phase colours 1 none/minimal to 5 catastrophic; a unit with no phase is drawn grey as not assessed; jiaf_review_pin: JIAF 2 PiN review status (jf_pin_st): which units have no flag, were closed in bulk, were decided, or still wait for the group; jiaf_review_severity: JIAF 2 severity review status (jf_sev_st): preliminary accepted, decided, pending the group, or incomplete sector coverage; jiaf_count: a small JIAF 2 count per unit (jf_npinfl, jf_nsevfl, jf_nsec40, jf_nsev45): how many flags or sectors; zero its own class; ipc_phase: an IPC acute food insecurity phase 1-5 (ipc_phase from import_humanitarian_table): the IPC phase colours; an area with no phase is grey, not phase 1; inform_risk: an INFORM score on its 0-10 scale (inf_risk, inf_haz, inf_vuln, inf_coping): the five published classes very low to very high; damage_class: UNOSAT damage classes on a point layer (destroyed, severe, moderate, possible, none), matched on the file's own wording such as 'Severe Damage'; measure: any measured number (zonal mean, road speed, impedance cost): five quantile classes light to dark blue, low to high; rank: a rank field (calculate_mcda_ranking, <prefix>_rank): the top_k units dark, the next top_k mid, the rest pale |
 | `field` | string | yes | The result field to style. |
 | `top_k` | integer | no | For look='rank': how many top-ranked units to emphasise. Defaults to 10. |
+
+## hydraulic_profile_tool
+
+### `calculate_water_surface_profile`
+
+Model the water surface along the main channel that drains to an outlet, for a discharge you give, with the plugin's own one-dimensional steady open-channel model (standard-step method on cross-sections cut from the DEM). Needs the DEM layer, the outlet (outlet_lat, outlet_lon), the discharge in m3/s (discharge_m3s) and where it came from (discharge_source: a gauge record, a design-storm calculation, a study, or an explicit assumption): it never invents a flow and refuses without them. Optional: reach_length_km (how far upstream of the outlet), n_channel and n_overbank (Manning's n; mid-range textbook values are used and labelled assumed if you give none), half_width_m (how far each side the sections reach, default 150), section_spacing_m, and downstream_water_level_m (a known level at the outlet, needed where the bed is flat), channel_threshold_km2 (the upstream area that makes a cell channel, default 1), debris_land_use ('pasture_arable', 'woodland' or 'urban': the debris factor of the hazard-to-people rating, default pasture_arable and labelled assumed) and compare_dem_layer (a second DEM on the SAME grid: the model is run on both and the ground wet in only one is shown as unreliable). Also adds hazard-to-people classes from depth and velocity (a published UK hazard rating, cited in the reply). Adds a modelled depth raster, depth-class polygons and a cross-section layer with water level, depth, velocity and Froude number, and reports the flow regime. It is a one-dimensional, steady SCREENING model (one channel, no jumps, no structures) until an engineer has validated it. The DEM must be a file in metres, at most about 630 x 630 cells.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dem_layer` | string | yes | Name of the DEM raster layer (metres). |
+| `discharge_m3s` | number | yes | Discharge the model carries, in cubic metres per second. Required; never guessed. |
+| `discharge_source` | string | yes | Where the discharge came from (a gauge record, a design-storm calculation, a published study, or an explicit assumption). Required; printed on the result. |
+| `outlet_lat` | number | yes | Latitude of the outlet (WGS84 decimal degrees). |
+| `outlet_lon` | number | yes | Longitude of the outlet (WGS84 decimal degrees). |
+| `reach_length_km` | number | no | How far upstream of the outlet to model, km (default: the whole main channel in the DEM). |
+| `n_channel` | number | no | Manning's n of the channel (default 0.035, assumed). |
+| `n_overbank` | number | no | Manning's n of the banks and floodplain (default 0.06, assumed). |
+| `half_width_m` | number | no | How far each side of the channel the cross-sections reach, metres (default 150). |
+| `section_spacing_m` | number | no | Distance between cross-sections along the channel, metres (default 50, at least two cells). |
+| `downstream_water_level_m` | number | no | A known water level at the outlet (in the DEM's own datum); needed where the bed is flat, otherwise normal depth is used. |
+| `channel_threshold_km2` | number | no | Upstream area in km2 that makes a cell channel; the modelled channel starts where the flow first collects this much (default 1). |
+| `debris_land_use` | string | no | Dominant land use for the debris factor of the hazard rating: pasture_arable (default, assumed), woodland or urban. |
+| `compare_dem_layer` | string | no | Name of a second DEM on the same grid as dem_layer; the model is run on both and the disagreement is mapped. |
+| `scenario_name` | string | no | A label for the result (default: the discharge). |
 
 ## identify_tool
 

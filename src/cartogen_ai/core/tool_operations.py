@@ -116,6 +116,7 @@ TOOL_OPERATION_TYPES = {
     # -- export_tools.py --
     "export_layer": PUBLISH,
     "export_to_csv": PUBLISH,
+    "export_hecras_geometry": PUBLISH,      # PLAN-075 C5: writes the HEC-RAS import file and the results file to disk (overwrite-confirmed)
     "export_layers_to_dxf": PUBLISH,
     "export_layers_to_spreadsheet": PUBLISH,
     "print_map": PUBLISH,
@@ -128,6 +129,9 @@ TOOL_OPERATION_TYPES = {
 
     # -- humanitarian_tools.py --
     "search_hdx_datasets": READ,
+    "compare_with_hecras_results": READ,    # PLAN-075 C5: reads two result files and reports differences; adds no layer and changes nothing
+    "calculate_design_flood": READ,      # PLAN-075 B: pure computation from the caller's stated inputs; adds no layer and changes nothing
+    "plan_flood_study_data": READ,       # PLAN-075: answers from coordinates which open sources cover a study area and what only a local authority holds; changes nothing
     "fetch_fts_funding_data": READ,
     # Returns a JSON feature summary only; does not add a layer.
     "fetch_osm_features": READ,
@@ -178,6 +182,7 @@ TOOL_OPERATION_TYPES = {
     "edit_parts_and_rings": MODIFY,     # R9-2: changes one feature's geometry (add or delete a part, cut, fill or delete a hole) behind a preview, one undoable edit command
     "edit_vertices": MODIFY,            # R9-1: changes one feature's geometry (add, move or delete a vertex) behind a preview, one undoable edit command
     "extract_stream_network": CREATE,   # R4: adds a stream line layer from a DEM; changes no existing layer
+    "calculate_water_surface_profile": CREATE,   # PLAN-075 C: adds a modelled depth raster, depth-class polygons and a cross-section layer; changes no existing layer
     "calculate_hand": CREATE,           # R4: adds a HAND raster; changes no existing layer
     "flood_footprint_bathtub": CREATE,  # R4: adds a depth raster and a depth-class polygon layer (a static scenario); changes no existing layer
     "delineate_subbasins": CREATE,      # R4: adds a sub-basin polygon layer from a DEM; changes no existing layer

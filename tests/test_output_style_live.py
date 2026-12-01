@@ -152,6 +152,20 @@ class TestRasterStyles(unittest.TestCase):
         self.assertTrue(layers[0].isValid())
         self.assertEqual(res.get("styled_as"), "raster:surface")
 
+    def test_the_slope_tool_result_arrives_styled_and_under_the_vector_layers(self):
+        """Found by running the Wadi Musa case study through the plugin's own tools (2026-12-01): slope_analysis added a raw grey raster above every vector layer."""
+        from qgis.core import QgsSingleBandPseudoColorRenderer
+        from cartogen_ai.core.agent.tools.raster_tools import slope_analysis
+        QgsProject.instance().addMapLayer(_layer("Point", "a_vector", ["POINT(0 0)"]))
+        arr = (np.arange(400, dtype="float32").reshape(20, 20)) * 3.0
+        self._raster("dem2", arr)
+        res = slope_analysis("dem2")
+        self.assertTrue(res.get("success"), res)
+        layer = QgsProject.instance().mapLayersByName("dem2_slope")[0]
+        self.assertIsInstance(layer.renderer(), QgsSingleBandPseudoColorRenderer)
+        order = [n.name() for n in QgsProject.instance().layerTreeRoot().layerOrder()]
+        self.assertGreater(order.index("dem2_slope"), order.index("a_vector"), order)
+
 
 @unittest.skipUnless(QGIS_LIVE_AVAILABLE, "requires real QGIS")
 class TestVectorOutputStyles(unittest.TestCase):

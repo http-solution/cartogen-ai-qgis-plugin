@@ -11,6 +11,7 @@ import os
 from itertools import pairwise
 
 from ...models.confidence import set_layer_confidence
+from ...representation import style_profiles
 from . import terrain_hydrology as th
 from . import watershed_delineation as wd
 from .raster_tools import _ALIGN_PARAMS, _find_layer_by_name, _grid_or_error, _with_alignment_note
@@ -28,7 +29,10 @@ NODATA = -9999.0
 _FEET = ("ft", "feet", "foot", "us survey foot", "ftus")
 SCENARIO_NOTE = ("A static water level, not a forecast and not a hydraulic simulation: every cell below the level that connects to the source is flooded; there is no flow, no time, "
                  "no rainfall, no pumps or defences. Use it to ask 'what would be under water if the water stood at this level'.")
-DEPTH_COLOURS = ("#c6dbef", "#6baed6", "#2171b5", "#08306b")      # one blue hue, light to dark, readable in grey print
+# Colours come from the one style registry (core/representation/style_profiles.py, PLAN-023 R1-7), never from this file: depth uses its Blues ramp without the palest step (so the shallowest
+# class stays visible on a light base), cut and fill the PuOr ramp the registry names for the engineering profile (orange and purple, so neither is red or green), HAND Blues darkest on the stream.
+# tests/test_engineering_sheet_and_looks.py keeps these tied to the registry, whose palettes tests/test_style_profiles.py checks for colour-vision safety.
+DEPTH_COLOURS = tuple(c.lower() for c in style_profiles.colours("Blues")[1:])
 
 
 def _read_dem(layer_name, role="dem_layer"):
@@ -96,7 +100,10 @@ def _threshold_cells(threshold_cells, threshold_km2, info):
     return max(1, round(km2 * 1e6 / info["cell_area_m2"])), None
 
 
-def _add_raster(values, ok, info, name):
+def _add_raster(values, ok, info, name, look=None, hidden=False):
+    """Adds the raster, styled on arrival and placed under the vector layers. Why (integration run of the Wadi Musa case study through the plugin's own tools, 2026-12-01): HAND arrived as QGIS's
+    raw grey stretch ABOVE every vector layer, so a layout of the project showed a grey picture and hid the basin, streams, roads and buildings: the very gap output_style.py was written to close
+    (a result must not arrive unstyled on top of the analysis). `look` is 'hand' or 'cut_fill'; `hidden` leaves a raster whose classes are drawn by another layer switched off."""
     path = write_float_raster(values, ok, info | {"geotransform": info["gt"]}, NODATA)
     layer = QgsRasterLayer(path, name)
     if not layer.isValid():
@@ -104,6 +111,15 @@ def _add_raster(values, ok, info, name):
             os.remove(path)
         return None
     QgsProject.instance().addMapLayer(layer)
+    if look:
+        with contextlib.suppress(TypeError, ValueError):     # e.g. no change at all to draw: the layer stays and the result still reports the numbers
+            _apply_look(layer, look)
+    from .output_style import send_under_vectors
+    send_under_vectors(layer)
+    if hidden:
+        node = QgsProject.instance().layerTreeRoot().findLayer(layer.id())
+        if node is not None:
+            node.setItemVisibilityChecked(False)
     return layer
 
 
@@ -208,7 +224,7 @@ def calculate_hand(dem_layer, threshold_km2=None, threshold_cells=None, output_n
     import numpy as np
     ok = np.isfinite(values)
     name = (output_name or "").strip() or "HAND"
-    layer = _add_raster(values, ok, info, name)
+    layer = _add_raster(values, ok, info, name, look="hand")
     if layer is None:
         return {"error": "The HAND raster was written but could not be loaded."}
     set_layer_confidence(layer, "MODELED", reason="HAND from a D8 stream network on a DEM; a terrain index, not a flood depth")
@@ -270,6 +286,31 @@ def _class_polygons(classes, info):
     return out
 
 
+def _add_depth_class_layer(classes, info, names, layer_name, suffix, reason, colours=None):
+    """The class polygon layer (one category per class, `colours` or DEPTH_COLOURS, 80 % opaque, confidence MODELED). Returns (layer, {class: geometry}); shared by the bathtub footprint and the hydraulic profile (depth, hazard and agreement classes)."""
+    palette = tuple(colours) if colours else DEPTH_COLOURS
+    poly = QgsVectorLayer(f"Polygon?crs={info['crs'].authid()}&field=depth_class:integer&field=label:string&field=area_km2:double", layer_name, "memory")
+    feats = []
+    geoms = _class_polygons(classes, info)
+    for k, geom in geoms.items():
+        f = QgsFeature(poly.fields())
+        f.setGeometry(geom)
+        f.setAttributes([k, names[k - 1] if k - 1 < len(names) else str(k), round(float((classes == k).sum()) * info["cell_area_m2"] / 1e6, 5)])
+        feats.append(f)
+    poly.dataProvider().addFeatures(feats)
+    poly.updateExtents()
+    QgsProject.instance().addMapLayer(poly)
+    cats = []
+    for k in sorted(geoms):
+        symbol = QgsFillSymbol.createSimple({"color": palette[min(k - 1, len(palette) - 1)], "outline_style": "no"})
+        cats.append(QgsRendererCategory(k, symbol, f"{names[k - 1] if k - 1 < len(names) else k}  ({suffix})"))
+    poly.setRenderer(QgsCategorizedSymbolRenderer("depth_class", cats))
+    poly.setOpacity(0.8)
+    poly.triggerRepaint()
+    set_layer_confidence(poly, "MODELED", reason=reason)
+    return poly, geoms
+
+
 @register_tool(
     "flood_footprint_bathtub",
     "Make a STATIC flood footprint ('bathtub'): every DEM cell below water_level_m (metres, in the DEM's own height datum) that is connected to a flood source is flooded, with its "
@@ -316,32 +357,14 @@ def flood_footprint_bathtub(dem_layer, water_level_m, source_lat=None, source_lo
                 "scenario": SCENARIO_NOTE}
     ok = np.ones(flooded.shape, dtype=bool)
     depth_values = np.where(flooded, result["depth"], NODATA).astype(np.float32)
-    depth_layer = _add_raster(depth_values, flooded | ~ok, info, f"Flood depth (scenario {scenario})")
+    depth_layer = _add_raster(depth_values, flooded | ~ok, info, f"Flood depth (scenario {scenario})", hidden=True)   # the classes polygons below carry the look
     if depth_layer is None:
         return {"error": "The depth raster was written but could not be loaded."}
     set_layer_confidence(depth_layer, "MODELED", reason="Static bathtub scenario on a DEM; not a forecast and not a hydraulic simulation")
     names = list(th.DEPTH_CLASS_NAMES) if tuple(float(e) for e in edges) == th.DEPTH_EDGES_M else \
         [f"Under {float(edges[0]):g} m"] + [f"{float(a):g} to {float(b):g} m" for a, b in pairwise(edges)] + [f"{float(edges[-1]):g} m and more"]
     poly_name = f"Flood depth classes (scenario {scenario})"
-    poly = QgsVectorLayer(f"Polygon?crs={info['crs'].authid()}&field=depth_class:integer&field=label:string&field=area_km2:double", poly_name, "memory")
-    feats = []
-    geoms = _class_polygons(classes, info)
-    for k, geom in geoms.items():
-        f = QgsFeature(poly.fields())
-        f.setGeometry(geom)
-        f.setAttributes([k, names[k - 1] if k - 1 < len(names) else str(k), round(float((classes == k).sum()) * info["cell_area_m2"] / 1e6, 5)])
-        feats.append(f)
-    poly.dataProvider().addFeatures(feats)
-    poly.updateExtents()
-    QgsProject.instance().addMapLayer(poly)
-    cats = []
-    for k in sorted(geoms):
-        symbol = QgsFillSymbol.createSimple({"color": DEPTH_COLOURS[min(k - 1, 3)], "outline_style": "no"})
-        cats.append(QgsRendererCategory(k, symbol, f"{names[k - 1] if k - 1 < len(names) else k}  (scenario)"))
-    poly.setRenderer(QgsCategorizedSymbolRenderer("depth_class", cats))
-    poly.setOpacity(0.8)
-    poly.triggerRepaint()
-    set_layer_confidence(poly, "MODELED", reason="Static bathtub scenario on a DEM; not a forecast and not a hydraulic simulation")
+    _poly, geoms = _add_depth_class_layer(classes, info, names, poly_name, "scenario", "Static bathtub scenario on a DEM; not a forecast and not a hydraulic simulation")
     area_km2 = float(flooded.sum()) * info["cell_area_m2"] / 1e6
     out = {"success": True, "layers_added": [depth_layer.name(), poly_name], "scenario": SCENARIO_NOTE, "water_level_m": level, "flooded_cells": int(flooded.sum()),
            "flooded_area_km2": round(area_km2, 4), "max_depth_m": round(float(result["depth"][flooded].max()), 2), "mean_depth_m": round(float(result["depth"][flooded].mean()), 2),
@@ -405,7 +428,7 @@ def calculate_cut_fill(dem_before, dem_after, boundary_layer=None, output_name=N
     diff = result["diff"]
     ok = np.isfinite(diff)
     name = (output_name or "").strip() or "Cut and fill"
-    layer = _add_raster(np.where(ok, diff, 0.0), ok, info_a, name)
+    layer = _add_raster(np.where(ok, diff, 0.0), ok, info_a, name, look="cut_fill")
     if layer is None:
         return {"error": "The difference raster was written but could not be loaded."}
     out = {"success": True, "layer_name": name, "fill_m3": round(result["fill_m3"], 1), "cut_m3": round(result["cut_m3"], 1), "net_m3": round(result["net_m3"], 1),
@@ -586,20 +609,44 @@ def delineate_subbasins(dem_layer, threshold_km2=None, threshold_cells=None, out
 
 
 def cut_fill_ramp_items(limit):
-    """[(value, hex colour, label)] for the cut-and-fill ramp, symmetric about 0: cut in warm reds, fill in blues, 0 near white. `limit` is the larger of |min| and |max|. Pure."""
+    """[(value, hex colour, label)] for the cut-and-fill ramp, symmetric about 0: cut in orange, fill in purple, 0 near white (the registry's PuOr, the engineering profile's choice). `limit` is the larger of |min| and |max|. Pure."""
     m = float(limit)
     if not m > 0:
         raise ValueError("there is no change to draw: the largest cut or fill is 0.")
-    return [(-m, "#b2182b", f"cut {m:g} m"), (-m / 2, "#ef8a62", f"cut {m / 2:g} m"), (0.0, "#f7f7f7", "no change"), (m / 2, "#67a9cf", f"fill {m / 2:g} m"), (m, "#2166ac", f"fill {m:g} m")]
+    c = [x.lower() for x in style_profiles.colours("PuOr")]
+    return [(-m, c[0], f"cut {m:g} m"), (-m / 2, c[1], f"cut {m / 2:g} m"), (0.0, c[2], "no change"), (m / 2, c[3], f"fill {m / 2:g} m"), (m, c[4], f"fill {m:g} m")]
 
 
 def hand_ramp_items(limit):
-    """[(value, hex colour, label)] for HAND: dark blue on the stream, fading to a pale yellow-white at `limit` metres above the drainage. Pure."""
+    """[(value, hex colour, label)] for HAND: the registry's Blues, darkest on the stream, fading to the palest step at `limit` metres above the drainage. Pure."""
     m = float(limit)
     if not m > 0:
         raise ValueError("the HAND ramp needs a limit above 0 m.")
-    return [(0.0, "#08306b", "on the stream"), (m * 0.1, "#2171b5", f"{m * 0.1:g} m above"), (m * 0.3, "#6baed6", f"{m * 0.3:g} m above"), (m * 0.6, "#c6dbef", f"{m * 0.6:g} m above"),
-            (m, "#ffffd9", f"{m:g} m and more above")]
+    c = [x.lower() for x in reversed(style_profiles.colours("Blues"))]
+    return [(0.0, c[0], "on the stream"), (m * 0.1, c[1], f"{m * 0.1:g} m above"), (m * 0.3, c[2], f"{m * 0.3:g} m above"), (m * 0.6, c[3], f"{m * 0.6:g} m above"),
+            (m, c[4], f"{m:g} m and more above")]
+
+
+def _apply_look(layer, look, limit_m=None):
+    """Draws the engineering look on a raster layer: (limit, items) or raises ValueError/TypeError. Needs QGIS."""
+    from qgis.core import Qgis, QgsColorRampShader, QgsRasterShader, QgsSingleBandPseudoColorRenderer
+    from qgis.PyQt.QtGui import QColor
+    if limit_m is not None:
+        limit = float(limit_m)
+    elif look == "hand":
+        limit = 15.0
+    else:
+        stats = layer.dataProvider().bandStatistics(1, Qgis.RasterBandStatistic.All)
+        limit = max(abs(stats.minimumValue), abs(stats.maximumValue))
+    items = cut_fill_ramp_items(limit) if look == "cut_fill" else hand_ramp_items(limit)
+    ramp = QgsColorRampShader(items[0][0], items[-1][0])
+    ramp.setColorRampType(QgsColorRampShader.Type.Interpolated)
+    ramp.setColorRampItemList([QgsColorRampShader.ColorRampItem(v, QColor(c), label) for v, c, label in items])
+    shader = QgsRasterShader()
+    shader.setRasterShaderFunction(ramp)
+    layer.setRenderer(QgsSingleBandPseudoColorRenderer(layer.dataProvider(), 1, shader))
+    layer.triggerRepaint()
+    return limit, items
 
 
 @register_tool(
@@ -624,25 +671,9 @@ def apply_engineering_look(layer_name, look, limit_m=None):
         return {"error": f"'{layer_name}' is not a raster layer; the {look} look is for the raster that calculate_{'cut_fill' if look == 'cut_fill' else 'hand'} makes."}
     if look not in ("cut_fill", "hand"):
         return {"error": "look must be 'cut_fill' or 'hand'."}
-    from qgis.core import Qgis, QgsColorRampShader, QgsRasterShader, QgsSingleBandPseudoColorRenderer
-    from qgis.PyQt.QtGui import QColor
     try:
-        if limit_m is not None:
-            limit = float(limit_m)
-        elif look == "hand":
-            limit = 15.0
-        else:
-            stats = layer.dataProvider().bandStatistics(1, Qgis.RasterBandStatistic.All)
-            limit = max(abs(stats.minimumValue), abs(stats.maximumValue))
-        items = cut_fill_ramp_items(limit) if look == "cut_fill" else hand_ramp_items(limit)
+        limit, items = _apply_look(layer, look, limit_m)
     except (TypeError, ValueError) as e:
         return {"error": f"{look} look: {e}"}
-    ramp = QgsColorRampShader(items[0][0], items[-1][0])
-    ramp.setColorRampType(QgsColorRampShader.Type.Interpolated)
-    ramp.setColorRampItemList([QgsColorRampShader.ColorRampItem(v, QColor(c), label) for v, c, label in items])
-    shader = QgsRasterShader()
-    shader.setRasterShaderFunction(ramp)
-    layer.setRenderer(QgsSingleBandPseudoColorRenderer(layer.dataProvider(), 1, shader))
-    layer.triggerRepaint()
     return {"success": True, "layer_name": layer_name, "look": look, "ramp_limit_m": limit, "legend": [label for _v, _c, label in items],
-            "note": ("Cut in reds, fill in blues, no change white, symmetric about zero." if look == "cut_fill" else "Blue is on the stream; the palest colour is at the limit or higher.")}
+            "note": ("Cut in orange, fill in purple, no change white, symmetric about zero (the style registry's PuOr)." if look == "cut_fill" else "Blue is on the stream; the palest colour is at the limit or higher.")}
