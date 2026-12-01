@@ -1,0 +1,94 @@
+{
+ "version": 1,
+ "note": "Colour registry for Cartogen AI map styles. Sequential and diverging ramps are ColorBrewer 2.0 (Brewer, Harrower, Penn State) schemes chosen for print and colour-vision safety; hypsometric tint is custom. Each ramp is checked by tests/test_cartographic_palettes.py (lightness order, adjacent-class distance under normal vision and three colour-vision deficiencies).",
+ "palettes": {
+  "susceptibility_5": {
+   "use": "relative susceptibility or hazard class, 5 ordered classes, low to high",
+   "type": "sequential",
+   "colours": [
+    "#ffffb2",
+    "#fecc5c",
+    "#fd8d3c",
+    "#f03b20",
+    "#bd0026"
+   ],
+   "names": [
+    "Very low",
+    "Low",
+    "Moderate",
+    "High",
+    "Very high"
+   ],
+   "source": "ColorBrewer YlOrRd 5"
+  },
+  "depth_4": {
+   "use": "flood depth classes, shallow to deep",
+   "type": "sequential",
+   "colours": [
+    "#bdd7e7",
+    "#6baed6",
+    "#3182bd",
+    "#08519c"
+   ],
+   "source": "ColorBrewer Blues 5, lightest step dropped so the shallowest class stays visible on a grey base"
+  },
+  "elevation_hypsometric_7": {
+   "use": "elevation tint under hillshade, low to high",
+   "type": "tint",
+   "colours": [
+    "#eaf1dc",
+    "#d2e2b4",
+    "#dcd48e",
+    "#d9bd83",
+    "#c09a6c",
+    "#a37b5a",
+    "#85604d"
+   ],
+   "source": "custom hypsometric tint, lowland green through yellow to brown, lightness decreasing with height so it survives greyscale printing"
+  },
+  "cut_fill_diverging_7": {
+   "use": "difference surfaces (cut/fill), centred on zero",
+   "type": "diverging",
+   "colours": [
+    "#2166ac",
+    "#67a9cf",
+    "#d1e5f0",
+    "#f7f7f7",
+    "#fddbc7",
+    "#ef8a62",
+    "#b2182b"
+   ],
+   "source": "ColorBrewer RdBu 7"
+  }
+ },
+ "fixed_colours": {
+  "stream": "#1f5fa8",
+  "watershed_outline": "#262626",
+  "watershed_halo": "#ffffff",
+  "building_fill": "#7a7a7a",
+  "building_outline": "#444444",
+  "road": "#ffffff",
+  "road_casing": "#9a9a9a",
+  "label": "#1a1a1a",
+  "uncertainty_hatch": "#1a1a1a",
+  "neatline": "#1a1a1a"
+ },
+ "checks": {
+  "_why": "Distances are CIELAB dE76 between adjacent classes after simulating colour-vision deficiency (Machado, Oliveira and Fernandes 2009, severity 1.0). Classed palettes are read class by class, so they must stay apart under every deficiency; a continuous tint is read by lightness under hillshade, so its limit is lower; a diverging ramp has its lightness peak at the centre.",
+  "sequential": {
+   "lightness": "monotonic",
+   "min_dE_normal": 12,
+   "min_dE_cvd": 12
+  },
+  "tint": {
+   "lightness": "monotonic",
+   "min_dE_normal": 10,
+   "min_dE_cvd": 6
+  },
+  "diverging": {
+   "lightness": "peak_at_centre",
+   "min_dE_normal": 10,
+   "min_dE_cvd": 9
+  }
+ }
+}

@@ -12,6 +12,8 @@ Everything below was run for real in QGIS 4.2.2 on downloaded data; the numbers 
 | 2. DEM colour ramp with stream networks and a watershed boundary | One watershed over a coloured elevation surface | `map2_dem_streams_boundary.png`: very close in content and layout |
 | 3. Four-class flood hazard (low to very high) over a grey aerial image of a town, UTM grid | Classified hazard polygons, buildings visible | `map3_susceptibility_classes.png`: five relative susceptibility classes over buildings and roads, UTM axes. Plus `map4_stage_inundation_3m.png`, a depth scenario |
 
+**Maps: the four `map*.png` files are the first version and are superseded** (cartographic faults listed in `docs/cartography/CARTOGRAPHIC_STANDARD.md`). The redrawn A3 sheets are `v2_sheet1_susceptibility`, `v2_sheet2_stage_agreement` and `v2_sheet3_elevation_streams` (PNG and PDF). They show class limits and area shares, a lightness-ordered colour ramp, hatching where the two elevation models disagree, a graticule, scale ratio, key map and title block. They were drawn by a script, not by the plugin.
+
 ## 2. Study area and the published benchmark
 
 Site: the Wadi Musa - Petra catchment (Ma'an Governorate), which drains west towards Wadi Araba. Chosen because there is a peer-reviewed flood study of exactly this
