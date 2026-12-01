@@ -20,6 +20,7 @@ from . import symbology_extra_tools
 from . import web_research_tools
 from . import watershed_tools
 from . import terrain_flood_tools
+from . import hydraulic_profile_tool
 from . import raster_calculator_tool
 from . import spectral_index_tool
 from . import stac_load_tool
@@ -139,6 +140,7 @@ __all__ = [
     "hotspot_tool",
     "humanitarian_look_tools",
     "humanitarian_tools",
+    "hydraulic_profile_tool",
     "identify_tool",
     "imagery_extraction",
     "impedance_tools",

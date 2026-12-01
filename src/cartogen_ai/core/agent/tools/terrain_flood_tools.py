@@ -286,6 +286,30 @@ def _class_polygons(classes, info):
     return out
 
 
+def _add_depth_class_layer(classes, info, names, layer_name, suffix, reason):
+    """The depth-class polygon layer (one category per class, DEPTH_COLOURS, 80 % opaque, confidence MODELED). Returns (layer, {class: geometry}); shared by the bathtub footprint and the hydraulic profile."""
+    poly = QgsVectorLayer(f"Polygon?crs={info['crs'].authid()}&field=depth_class:integer&field=label:string&field=area_km2:double", layer_name, "memory")
+    feats = []
+    geoms = _class_polygons(classes, info)
+    for k, geom in geoms.items():
+        f = QgsFeature(poly.fields())
+        f.setGeometry(geom)
+        f.setAttributes([k, names[k - 1] if k - 1 < len(names) else str(k), round(float((classes == k).sum()) * info["cell_area_m2"] / 1e6, 5)])
+        feats.append(f)
+    poly.dataProvider().addFeatures(feats)
+    poly.updateExtents()
+    QgsProject.instance().addMapLayer(poly)
+    cats = []
+    for k in sorted(geoms):
+        symbol = QgsFillSymbol.createSimple({"color": DEPTH_COLOURS[min(k - 1, 3)], "outline_style": "no"})
+        cats.append(QgsRendererCategory(k, symbol, f"{names[k - 1] if k - 1 < len(names) else k}  ({suffix})"))
+    poly.setRenderer(QgsCategorizedSymbolRenderer("depth_class", cats))
+    poly.setOpacity(0.8)
+    poly.triggerRepaint()
+    set_layer_confidence(poly, "MODELED", reason=reason)
+    return poly, geoms
+
+
 @register_tool(
     "flood_footprint_bathtub",
     "Make a STATIC flood footprint ('bathtub'): every DEM cell below water_level_m (metres, in the DEM's own height datum) that is connected to a flood source is flooded, with its "
@@ -339,25 +363,7 @@ def flood_footprint_bathtub(dem_layer, water_level_m, source_lat=None, source_lo
     names = list(th.DEPTH_CLASS_NAMES) if tuple(float(e) for e in edges) == th.DEPTH_EDGES_M else \
         [f"Under {float(edges[0]):g} m"] + [f"{float(a):g} to {float(b):g} m" for a, b in pairwise(edges)] + [f"{float(edges[-1]):g} m and more"]
     poly_name = f"Flood depth classes (scenario {scenario})"
-    poly = QgsVectorLayer(f"Polygon?crs={info['crs'].authid()}&field=depth_class:integer&field=label:string&field=area_km2:double", poly_name, "memory")
-    feats = []
-    geoms = _class_polygons(classes, info)
-    for k, geom in geoms.items():
-        f = QgsFeature(poly.fields())
-        f.setGeometry(geom)
-        f.setAttributes([k, names[k - 1] if k - 1 < len(names) else str(k), round(float((classes == k).sum()) * info["cell_area_m2"] / 1e6, 5)])
-        feats.append(f)
-    poly.dataProvider().addFeatures(feats)
-    poly.updateExtents()
-    QgsProject.instance().addMapLayer(poly)
-    cats = []
-    for k in sorted(geoms):
-        symbol = QgsFillSymbol.createSimple({"color": DEPTH_COLOURS[min(k - 1, 3)], "outline_style": "no"})
-        cats.append(QgsRendererCategory(k, symbol, f"{names[k - 1] if k - 1 < len(names) else k}  (scenario)"))
-    poly.setRenderer(QgsCategorizedSymbolRenderer("depth_class", cats))
-    poly.setOpacity(0.8)
-    poly.triggerRepaint()
-    set_layer_confidence(poly, "MODELED", reason="Static bathtub scenario on a DEM; not a forecast and not a hydraulic simulation")
+    _poly, geoms = _add_depth_class_layer(classes, info, names, poly_name, "scenario", "Static bathtub scenario on a DEM; not a forecast and not a hydraulic simulation")
     area_km2 = float(flooded.sum()) * info["cell_area_m2"] / 1e6
     out = {"success": True, "layers_added": [depth_layer.name(), poly_name], "scenario": SCENARIO_NOTE, "water_level_m": level, "flooded_cells": int(flooded.sum()),
            "flooded_area_km2": round(area_km2, 4), "max_depth_m": round(float(result["depth"][flooded].max()), 2), "mean_depth_m": round(float(result["depth"][flooded].mean()), 2),

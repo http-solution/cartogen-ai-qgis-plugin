@@ -36,7 +36,7 @@ def _sample(dem, r, c):
 
 def build_sections(dem, dx_m, dy_m, path_rc, spacing_m, half_width_m, n_channel, n_overbank, channel_half_m=None, n_grid=None):
     """Sections perpendicular to the path. `path_rc` is a list of (row, col) cells ordered from upstream to downstream. Returns a dict: sections [(stations, elevations, n per segment)] ordered
-    upstream to downstream, centres [(row, col)], distance [m along the path], lengths [m between sections], thalweg [m]. Raises ValueError with a plain sentence when the path is too short,
+    upstream to downstream, centres [(row, col)], lines [((row, col), (row, col)) section end points], distance [m along the path], lengths [m between sections], thalweg [m], half_width_m (as used). Raises ValueError with a plain sentence when the path is too short,
     a section leaves the DEM, or the settings are impossible. Pure."""
     np = _np()
     dem = np.asarray(dem, dtype=np.float64)
@@ -63,7 +63,7 @@ def build_sections(dem, dx_m, dy_m, path_rc, spacing_m, half_width_m, n_channel,
     half_width_m = half_cells * step
     offsets = step * np.arange(-half_cells, half_cells + 1)
     channel_half = step if channel_half_m is None else float(channel_half_m)
-    sections, centres, thalweg = [], [], []
+    sections, centres, thalweg, lines = [], [], [], []
     for s in dist:
         centre = np.array([np.interp(s, cum, pts[:, 0]), np.interp(s, cum, pts[:, 1])])
         a, b = np.array([np.interp(max(s - spacing_m, 0.0), cum, pts[:, 0]), np.interp(max(s - spacing_m, 0.0), cum, pts[:, 1])]), np.array(
@@ -93,10 +93,12 @@ def build_sections(dem, dx_m, dy_m, path_rc, spacing_m, half_width_m, n_channel,
         stations = (offsets + half_width_m).tolist()
         sections.append((stations, z.tolist(), nn[:-1]))
         centres.append((-centre[1] / dy_m, centre[0] / dx_m))
+        left, right = centre + offsets[0] * nrm, centre + offsets[-1] * nrm
+        lines.append(((-left[1] / dy_m, left[0] / dx_m), (-right[1] / dy_m, right[0] / dx_m)))
         mid = len(offsets) // 2
         thalweg.append(float(z[mid]))
     lengths = [dist[i + 1] - dist[i] for i in range(len(dist) - 1)]
-    return {"sections": sections, "centres": centres, "distance": dist, "lengths": lengths, "thalweg": thalweg}
+    return {"sections": sections, "centres": centres, "distance": dist, "lengths": lengths, "thalweg": thalweg, "lines": lines, "half_width_m": half_width_m}
 
 
 def _slopes(thalweg, distance):
