@@ -953,6 +953,30 @@
    "index"
   ]
  },
+ "calculate_water_surface_profile": {
+  "properties": [
+   "channel_threshold_km2",
+   "dem_layer",
+   "discharge_m3s",
+   "discharge_source",
+   "downstream_water_level_m",
+   "half_width_m",
+   "n_channel",
+   "n_overbank",
+   "outlet_lat",
+   "outlet_lon",
+   "reach_length_km",
+   "scenario_name",
+   "section_spacing_m"
+  ],
+  "required": [
+   "dem_layer",
+   "discharge_m3s",
+   "discharge_source",
+   "outlet_lat",
+   "outlet_lon"
+  ]
+ },
  "centroid": {
   "properties": [
    "layer_name"

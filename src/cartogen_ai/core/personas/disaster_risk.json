@@ -38,6 +38,15 @@
     "calculate_hand",
     "flood_footprint_bathtub"
    ]
+  },
+  {
+   "id": "drr.hydraulic_model",
+   "title": "Water depth and velocity for a stated discharge (screening model)",
+   "tools": [
+    "fetch_dem",
+    "delineate_watershed",
+    "calculate_water_surface_profile"
+   ]
   }
  ],
  "tool_priority": [
@@ -120,9 +129,9 @@
    "since": "R7 (1.25.0)"
   },
   {
-   "capability": "one-dimensional steady hydraulic model (water surface, depth, velocity) for a stated discharge",
-   "state": "not built",
-   "since": "PLAN-075 item C; owner decision 2026-12-01 reversed the earlier 'out of scope': it is built inside the plugin, labelled a screening model until an engineer has validated it"
+   "capability": "one-dimensional steady hydraulic model (water surface, depth, velocity) for a stated discharge, a screening model until an engineer has validated it",
+   "state": "CI-checked",
+   "tool": "calculate_water_surface_profile"
   }
  ],
  "guardrails": [

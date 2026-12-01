@@ -3844,6 +3844,29 @@
       "tests/test_output_style_live.py::TestRasterStyles::test_the_slope_tool_result_arrives_styled_and_under_the_vector_layers"
     ],
     "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 (found by running a real DEM through the plugin's own tools, where the grey slope raster hid the vector layers in a layout)."
+  },
+  {
+    "id": "hydraulic-water-surface-profile",
+    "feature": "calculate_water_surface_profile: the plugin's own one-dimensional steady open-channel model (owner decision 2026-12-01). Cross-sections are cut from a DEM along the main channel to an outlet, the water surface is solved for a stated discharge by the standard-step method (subcritical, supercritical or a flagged mixed reach), and the level is carried over the ground that drains to the channel as a modelled depth raster, depth-class polygons and a cross-section layer. It refuses without a discharge and a stated source, labels default roughness as assumed, and says in every reply that it is a screening model (one dimension, steady, one channel, no jumps, no structures) until an engineer has validated it. Known answers: Manning normal depth, critical depth, uniform flow stays uniform, an M1 backwater against an independent numerical integration",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/open_channel_hydraulics.py",
+      "src/cartogen_ai/core/agent/tools/reach_hydraulics.py",
+      "src/cartogen_ai/core/agent/tools/hydraulic_profile_tool.py",
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py"
+    ],
+    "guards": [
+      "tests/test_open_channel_hydraulics.py::TestProfiles::test_an_m1_backwater_curve_agrees_with_an_independent_numerical_integration",
+      "tests/test_open_channel_hydraulics.py::TestNormalAndCriticalDepth::test_normal_depth_of_a_rectangle_matches_an_independent_manning_solution",
+      "tests/test_reach_hydraulics.py::TestSolve::test_uniform_subcritical_flow_gives_manning_normal_depth_all_along_the_reach",
+      "tests/test_reach_hydraulics.py::TestSolve::test_a_reach_that_changes_regime_is_flagged_and_says_jumps_are_not_modelled",
+      "tests/test_hydraulic_profile_tool.py::TestRefusals::test_no_discharge_is_refused_and_says_what_to_give_and_points_to_the_stage_tool",
+      "tests/test_hydraulic_profile_tool_live.py::TestWaterSurfaceProfileLive::test_uniform_flow_in_a_v_valley_gives_manning_depth_and_a_depth_map_across_the_valley",
+      "tests/test_hydraulic_profile_tool_live.py::TestWaterSurfaceProfileLive::test_no_discharge_or_no_source_is_refused_and_adds_no_layer"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 on a synthetic V valley with a known Manning depth. Never compared with HEC-RAS or with a measured flood: PLAN-075 item C acceptance needs an engineer's HEC-RAS run on identical cross-sections. Not validated; a screening model.",
+    "hand_row": "E6-terrain-flood-engineering"
   }
 ]
 }

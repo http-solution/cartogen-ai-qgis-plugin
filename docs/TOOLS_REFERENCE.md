@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (343 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (344 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2412,6 +2412,28 @@ Style a layer's analysis-result field the way humanitarian maps expect, after ca
 | `look` | string | yes | severity: a 0-1 composite severity score (calculate_severity_index, calculate_damage_exposure_severity): five equal-interval classes, yellow to dark red, the same classes the tools report; people_in_need: a people / population count (calculate_population_in_need): quantile classes in purple; exposure: an exposed-population count: quantile classes in orange-brown; allocation: an allocation amount (calculate_allocation_envelope): quantile classes in green; presence_gap: the gap / covered / unmatched status from calculate_presence_gap; jiaf_severity: a JIAF 2 severity PHASE 1-5 (jf_pre_sev, jf_fin_sev): phase colours 1 none/minimal to 5 catastrophic; a unit with no phase is drawn grey as not assessed; jiaf_review_pin: JIAF 2 PiN review status (jf_pin_st): which units have no flag, were closed in bulk, were decided, or still wait for the group; jiaf_review_severity: JIAF 2 severity review status (jf_sev_st): preliminary accepted, decided, pending the group, or incomplete sector coverage; jiaf_count: a small JIAF 2 count per unit (jf_npinfl, jf_nsevfl, jf_nsec40, jf_nsev45): how many flags or sectors; zero its own class; ipc_phase: an IPC acute food insecurity phase 1-5 (ipc_phase from import_humanitarian_table): the IPC phase colours; an area with no phase is grey, not phase 1; inform_risk: an INFORM score on its 0-10 scale (inf_risk, inf_haz, inf_vuln, inf_coping): the five published classes very low to very high; damage_class: UNOSAT damage classes on a point layer (destroyed, severe, moderate, possible, none), matched on the file's own wording such as 'Severe Damage'; measure: any measured number (zonal mean, road speed, impedance cost): five quantile classes light to dark blue, low to high; rank: a rank field (calculate_mcda_ranking, <prefix>_rank): the top_k units dark, the next top_k mid, the rest pale |
 | `field` | string | yes | The result field to style. |
 | `top_k` | integer | no | For look='rank': how many top-ranked units to emphasise. Defaults to 10. |
+
+## hydraulic_profile_tool
+
+### `calculate_water_surface_profile`
+
+Model the water surface along the main channel that drains to an outlet, for a discharge you give, with the plugin's own one-dimensional steady open-channel model (standard-step method on cross-sections cut from the DEM). Needs the DEM layer, the outlet (outlet_lat, outlet_lon), the discharge in m3/s (discharge_m3s) and where it came from (discharge_source: a gauge record, a design-storm calculation, a study, or an explicit assumption): it never invents a flow and refuses without them. Optional: reach_length_km (how far upstream of the outlet), n_channel and n_overbank (Manning's n; mid-range textbook values are used and labelled assumed if you give none), half_width_m (how far each side the sections reach, default 150), section_spacing_m, and downstream_water_level_m (a known level at the outlet, needed where the bed is flat), and channel_threshold_km2 (the upstream area that makes a cell channel, default 1). Adds a modelled depth raster, depth-class polygons and a cross-section layer with water level, depth, velocity and Froude number, and reports the flow regime. It is a one-dimensional, steady SCREENING model (one channel, no jumps, no structures) until an engineer has validated it. The DEM must be a file in metres, at most about 630 x 630 cells.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dem_layer` | string | yes | Name of the DEM raster layer (metres). |
+| `discharge_m3s` | number | yes | Discharge the model carries, in cubic metres per second. Required; never guessed. |
+| `discharge_source` | string | yes | Where the discharge came from (a gauge record, a design-storm calculation, a published study, or an explicit assumption). Required; printed on the result. |
+| `outlet_lat` | number | yes | Latitude of the outlet (WGS84 decimal degrees). |
+| `outlet_lon` | number | yes | Longitude of the outlet (WGS84 decimal degrees). |
+| `reach_length_km` | number | no | How far upstream of the outlet to model, km (default: the whole main channel in the DEM). |
+| `n_channel` | number | no | Manning's n of the channel (default 0.035, assumed). |
+| `n_overbank` | number | no | Manning's n of the banks and floodplain (default 0.06, assumed). |
+| `half_width_m` | number | no | How far each side of the channel the cross-sections reach, metres (default 150). |
+| `section_spacing_m` | number | no | Distance between cross-sections along the channel, metres (default 50, at least two cells). |
+| `downstream_water_level_m` | number | no | A known water level at the outlet (in the DEM's own datum); needed where the bed is flat, otherwise normal depth is used. |
+| `channel_threshold_km2` | number | no | Upstream area in km2 that makes a cell channel; the modelled channel starts where the flow first collects this much (default 1). |
+| `scenario_name` | string | no | A label for the result (default: the discharge). |
 
 ## identify_tool
 

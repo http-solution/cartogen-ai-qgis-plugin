@@ -39,6 +39,15 @@
     "calculate_cut_fill",
     "viewshed_analysis"
    ]
+  },
+  {
+   "id": "eng.hydraulic_model",
+   "title": "Water surface along the main channel for a stated discharge (screening model)",
+   "tools": [
+    "fetch_dem",
+    "delineate_watershed",
+    "calculate_water_surface_profile"
+   ]
   }
  ],
  "tool_priority": [
@@ -99,7 +108,8 @@
   "39.07",
   "39.08",
   "39.09",
-  "39.10"
+  "39.10",
+  "39.11"
  ],
  "data_sources": [
   "geocoding"
@@ -161,6 +171,11 @@
    "capability": "viewshed from a point",
    "state": "CI-checked",
    "tool": "viewshed_analysis"
+  },
+  {
+   "capability": "water surface, depth and velocity along the main channel for a stated discharge (one-dimensional, steady, a screening model)",
+   "state": "CI-checked",
+   "tool": "calculate_water_surface_profile"
   },
   {
    "capability": "IFC/Revit to CityGML and 3D rendering",

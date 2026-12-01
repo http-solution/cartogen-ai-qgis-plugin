@@ -45,6 +45,7 @@ SECTIONS = [
         ("Work out cut and fill volumes between an existing and a design surface", "analysis", [], ["calculate_cut_fill", "apply_engineering_look"]),
         ("Show what can be seen from a point over the terrain", "layer", ["aoi"], ["fetch_dem", "viewshed_analysis"]),
         ("Rank slopes by landslide susceptibility from layers and weights the user supplies (screening only)", "layer", ["aoi"], ["fetch_dem", "slope_analysis", "weighted_overlay_analysis"]),
+        ("Model the water depth and velocity along the main channel for a discharge the user states and sources (a one-dimensional steady screening model, never a forecast)", "layer", ["aoi"], ["fetch_dem", "delineate_watershed", "calculate_water_surface_profile"]),
     ]),
     ("40", "urban_planning", "Urban planning: zoning, catchments and parcels", [
         ("Check proposed parcels against zoning overlays", "analysis", [], ["intersect_layers", "spatial_join", "generate_report"]),

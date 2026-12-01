@@ -8,13 +8,13 @@ A persona is a lens, not a gate: it changes which tools are suggested first and 
 |---|---|---|---|---|---|---|---|
 | 1 | GIS Generalist | 0 | 5 | 3 | 0 | 0 | 0 |
 | 2 | Humanitarian Aid / Crisis Response | 0 | 6 | 3 | 0 | 0 | 6 |
-| 3 | Engineering / Infrastructure | 0 | 11 | 0 | 1 | 0 | 11 |
+| 3 | Engineering / Infrastructure | 0 | 12 | 0 | 1 | 0 | 12 |
 | 4 | Urban Planning / Local Government | 0 | 5 | 5 | 0 | 0 | 5 |
 | 5 | Logistics / Supply Chain | 0 | 4 | 4 | 1 | 0 | 4 |
 | 6 | Agriculture / Food Security | 0 | 6 | 2 | 0 | 1 | 5 |
 | 7 | Environment / Natural Resources | 0 | 7 | 1 | 0 | 0 | 7 |
 | 8 | Public Health / Epidemiology | 0 | 10 | 1 | 0 | 0 | 8 |
-| 9 | Disaster Risk / Climate Resilience | 0 | 5 | 4 | 0 | 0 | 4 |
+| 9 | Disaster Risk / Climate Resilience | 0 | 6 | 3 | 0 | 0 | 4 |
 | 10 | Utilities / Energy / Water | 0 | 4 | 3 | 1 | 0 | 4 |
 | 11 | Transport / Mobility | 0 | 4 | 3 | 1 | 0 | 4 |
 | 12 | Public Safety / Security | 0 | 5 | 2 | 1 | 0 | 5 |
@@ -125,6 +125,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - Terrain products for a site: `fetch_dem` -> `hillshade` -> `slope_analysis` -> `generate_contours` -> `elevation_profile`
 - Basin and peak flow screening: `delineate_watershed` -> `extract_stream_network` -> `calculate_hand` -> `assess_watershed_hydrology_request` -> `calculate_rational_watershed_peak_flow`
 - Flood scenario and earthworks (screening): `flood_footprint_bathtub` -> `calculate_cut_fill` -> `viewshed_analysis`
+- Water surface along the main channel for a stated discharge (screening model): `fetch_dem` -> `delineate_watershed` -> `calculate_water_surface_profile`
 
 **Tasks in the register:**
 
@@ -139,6 +140,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - 39.08 Work out cut and fill volumes between an existing and a design surface
 - 39.09 Show what can be seen from a point over the terrain
 - 39.10 Rank slopes by landslide susceptibility from layers and weights the user supplies (screening only)
+- 39.11 Model the water depth and velocity along the main channel for a discharge the user states and sources (a one-dimensional steady screening model, never a forecast)
 
 **Available (checked by automatic tests):**
 
@@ -153,6 +155,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - height above nearest drainage (HAND) [calculate_hand]
 - static flood footprint at a stated water level (a scenario, not a forecast) [flood_footprint_bathtub]
 - viewshed from a point [viewshed_analysis]
+- water surface, depth and velocity along the main channel for a stated discharge (one-dimensional, steady, a screening model) [calculate_water_surface_profile]
 
 **Out of scope:**
 
@@ -439,6 +442,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 - Current hazards: `fetch_gdacs_disaster_alerts` -> `fetch_nasa_eonet_events` -> `fetch_nasa_active_fires` -> `fetch_usgs_earthquakes`
 - Who and what is exposed: `estimate_population_exposure` -> `calculate_damage_exposure_severity` -> `evaluate_forecast_trigger` -> `generate_situation_dashboard`
 - Flood scenario at a water level (static, screening): `extract_stream_network` -> `calculate_hand` -> `flood_footprint_bathtub`
+- Water depth and velocity for a stated discharge (screening model): `fetch_dem` -> `delineate_watershed` -> `calculate_water_surface_profile`
 
 **Tasks in the register:**
 
@@ -454,13 +458,13 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 - population exposure and damage severity [estimate_population_exposure]
 - flood footprint from a DEM and a water level (bathtub, HAND) [flood_footprint_bathtub]
 - landslide susceptibility as a documented weighted overlay [weighted_overlay_analysis]
+- one-dimensional steady hydraulic model (water surface, depth, velocity) for a stated discharge, a screening model until an engineer has validated it [calculate_water_surface_profile]
 
 **Not built yet:**
 
 - flood extent and depth for a stated return period (rainfall, runoff, hydraulics) - due in PLAN-075 phases 2 and 3
 - hazard brief layout - due in after the profile packages
 - rainfall grids (CHIRPS, GPM) - due in R7 (1.25.0)
-- one-dimensional steady hydraulic model (water surface, depth, velocity) for a stated discharge - due in PLAN-075 item C; owner decision 2026-12-01 reversed the earlier 'out of scope': it is built inside the plugin, labelled a screening model until an engineer has validated it
 
 **Data sources:** WorldPop population rasters (open), GDACS disaster alerts (open), NASA EONET natural events (open), NASA FIRMS active fires (needs a free key), USGS earthquake catalogue (open)
 
