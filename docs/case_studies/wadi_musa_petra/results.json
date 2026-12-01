@@ -1,0 +1,49 @@
+{
+ "basin_km2": 78.68,
+ "hazard_share_percent": {
+  "Very low": 32.2,
+  "Low": 33.1,
+  "Moderate": 25.1,
+  "High": 7.0,
+  "Very high": 2.6
+ },
+ "weights": {
+  "hand": 0.396,
+  "slope": 0.25,
+  "acc": 0.271,
+  "cn": 0.083
+ },
+ "exposure": {
+  "buildings_in_dem_window": 1315,
+  "buildings_in_basin": 1162,
+  "by_hazard_class_in_basin": {
+   "Very low": 57,
+   "Low": 499,
+   "Moderate": 425,
+   "High": 166,
+   "Very high": 15
+  },
+  "within_stage_m_of_channel": {
+   "1 m": 17,
+   "2 m": 17,
+   "3 m": 18,
+   "5 m": 34
+  },
+  "roads_in_basin_km": 267.8,
+  "roads_within_2m_of_channel_km": 19.52,
+  "roads_within_5m_of_channel_km": 28.09
+ },
+ "natural_breaks": [
+  1.39,
+  1.67,
+  2.12,
+  3.15
+ ],
+ "outlet_xy": [
+  732068.8306890118,
+  3360514.848542759
+ ],
+ "outlet_elev_m": 555.3843994140625,
+ "stream_reaches": 150,
+ "max_strahler": 4
+}
