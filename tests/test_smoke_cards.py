@@ -57,6 +57,15 @@ class TestWindowsPieces(unittest.TestCase):
         self.assertIn("it''s.png", argv[-1])                                                # a quote in the path is escaped, not executed
         self.assertIsNone(sc.screen_capture_command("x.png", platform="linux"))
 
+    def test_powershell_is_started_by_its_full_path_when_it_is_there(self):
+        # rc9 Windows run: started as the bare name 'powershell' from QGIS, the capture left no picture in 66 of 66 rows.
+        root = r"C:\Windows"
+        full = root + r"\System32\WindowsPowerShell\v1.0\powershell.exe"
+        self.assertEqual(sc.powershell_program({"SystemRoot": root}, exists=lambda p: p.endswith("powershell.exe")), full)
+        self.assertEqual(sc.powershell_program({"SystemRoot": root}, exists=lambda p: False), "powershell")
+        self.assertEqual(sc.screen_capture_command("a.png", platform="win32", program=full)[0], full)
+
+
     def test_script_rows_are_now_the_agents_and_their_commands_run_through_py_bat(self):
         by_id = {c["id"]: c for c in _cards()}
         for rid in ("A1-layout-script", "W9-import-good"):
