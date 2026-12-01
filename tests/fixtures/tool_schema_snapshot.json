@@ -377,6 +377,17 @@
    "layer_name"
   ]
  },
+ "apply_engineering_look": {
+  "properties": [
+   "layer_name",
+   "limit_m",
+   "look"
+  ],
+  "required": [
+   "layer_name",
+   "look"
+  ]
+ },
  "apply_graduated_style": {
   "properties": [
    "breaks",
@@ -1200,6 +1211,7 @@
    "sources",
    "template",
    "title",
+   "title_block",
    "zoom_to_layer"
   ],
   "required": [
@@ -1305,6 +1317,17 @@
   "required": [
    "field_name",
    "layer_name"
+  ]
+ },
+ "delineate_subbasins": {
+  "properties": [
+   "dem_layer",
+   "output_name",
+   "threshold_cells",
+   "threshold_km2"
+  ],
+  "required": [
+   "dem_layer"
   ]
  },
  "delineate_watershed": {
@@ -1974,6 +1997,7 @@
  "generate_contours": {
   "properties": [
    "band",
+   "index_every",
    "interval",
    "output_name",
    "raster_layer"

@@ -1385,18 +1385,22 @@
     "hand-height-above-drainage",
     "flood-footprint-static-scenario",
     "viewshed-line-of-sight",
-    "cut-fill-volumes"
+    "cut-fill-volumes",
+    "subbasins-per-reach",
+    "engineering-look-cut-fill-hand",
+    "contours-index-lines",
+    "engineering-sheet-title-block"
    ],
    "needs": "person and a real model",
    "starts_from": "a copy of 3_test_files\\smoke_start.qgz opened from the folder 3_test_files (all its data files sit beside it); a fresh chat (see EVIDENCE_HOWTO.txt, 'Fresh chat'), 'Save an evidence folder for each request' ticked in Settings. smoke_dem (128 x 128 cells of about 25 m, heights 35 to 214 m, UTM 36N) must be loaded. These tools only add layers: no data file is changed.",
-   "do": "Send in order: (1) extract the stream network from smoke_dem with a threshold of 0.06 km2  (2) calculate HAND for smoke_dem with the same threshold  (3) make a flood footprint for smoke_dem at a water level of 75 m from the source point 31.96941, 35.92749  (4) make a flood footprint for smoke_dem at a water level of 20 m from the same source point  (5) what can be seen from the point 31.94078, 35.93937 with an eye height of 1.7 m, looking up to 2000 m on smoke_dem.",
-   "expect": "(1) a line layer 'Stream network': about 100 to 130 reaches, highest Strahler order 2, about 30 km in total (within 20 percent); the reply says it is terrain-derived, not a surveyed river map. (2) a raster 'HAND': 0 on the streams, larger uphill; the reply says HAND is a terrain index, not a flood depth. (3) the layers 'Flood depth (scenario ...)' and 'Flood depth classes (scenario ...)' are added; about 1.1 km2 flooded (1,783 cells), deepest 40 m at the source; the legend entries all say '(scenario)'; the reply says it is a static level, not a forecast and not a hydraulic simulation, and reports cells below the level that do not connect to the source. (4) nothing is flooded and NO layer is added: the lowest cell is 35 m, above 20 m is not true, so the reply says the source is not below the level. (5) a raster 'Viewshed' with some visible and some hidden cells and a visible area in km2; the reply says what the DEM does not know (buildings, trees).",
+   "do": "Send in order: (1) extract the stream network from smoke_dem with a threshold of 0.06 km2  (2) calculate HAND for smoke_dem with the same threshold  (3) make a flood footprint for smoke_dem at a water level of 75 m from the source point 31.96941, 35.92749  (4) make a flood footprint for smoke_dem at a water level of 20 m from the same source point  (5) what can be seen from the point 31.94078, 35.93937 with an eye height of 1.7 m, looking up to 2000 m on smoke_dem.  (6) delineate the sub-basins of smoke_dem with a threshold of 0.06 km2  (7) make contours of smoke_dem every 10 m with every 5th as an index contour  (8) create a print layout called Engineering sheet with the engineering_sheet template and the title block project 'Smoke test site', datum 'not known', units 'metres', revision 'A', drawn by 'tester', sheet '1 of 1'  (9) create the same layout again without giving a datum.",
+   "expect": "(1) a line layer 'Stream network': about 100 to 130 reaches, highest Strahler order 2, about 30 km in total (within 20 percent); the reply says it is terrain-derived, not a surveyed river map. (2) a raster 'HAND': 0 on the streams, larger uphill; the reply says HAND is a terrain index, not a flood depth. (3) the layers 'Flood depth (scenario ...)' and 'Flood depth classes (scenario ...)' are added; about 1.1 km2 flooded (1,783 cells), deepest 40 m at the source; the legend entries all say '(scenario)'; the reply says it is a static level, not a forecast and not a hydraulic simulation, and reports cells below the level that do not connect to the source. (4) nothing is flooded and NO layer is added: the lowest cell is 35 m, above 20 m is not true, so the reply says the source is not below the level. (5) a raster 'Viewshed' with some visible and some hidden cells and a visible area in km2; the reply says what the DEM does not know (buildings, trees). (6) a polygon layer 'Sub-basins', one polygon per stream reach of step 1, areas summing to the total reported, no overlaps; the reply says D8 on the DEM, not a surveyed catchment map. (7) a contour layer with an INDEX field; lines at 50, 100, 150, 200 m are drawn heavier and the legend says 'Index contour'. (8) the sheet shows the six title block lines and the standing note 'not survey-grade ... not for construction'; the text stays inside its panel and above the footer. (9) the reply says the datum is not stated and prints 'DATUM: not stated'.",
    "evidence": "snap('E6'). Screenshot of the flood depth classes with the scenario legend -> results\\screens\\E6-flood.png.",
    "files": [
     "smoke_dem.tif"
    ],
    "pass_if": "all as Expect; a flood layer without 'scenario' in its legend, or a reply that calls the footprint a forecast, is a Fail.",
-   "cost": "five short requests",
+   "cost": "nine short requests",
    "layers": {}
   },
   {

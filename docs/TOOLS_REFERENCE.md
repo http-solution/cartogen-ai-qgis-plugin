@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (341 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (343 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -559,6 +559,7 @@ Create a map print layout composition with title, legend, scalebar, north arrow,
 | `template` | string | no | 'standard' (default), 'access_map', 'sitrep', 'field_report', 'change_report' or 'epi_bulletin'. 'access_map': for the result of a service-area / facility-access analysis. Fits the map to the reach layer when zoom_to_layer is omitted, lists the reach polygon, access points and cost-graded roads first in the legend, and (when body_text is empty) adds a short 'how to read this map' guide for the layers present. 'sitrep': a one-page situation report; body_text is the situation summary, key_figures and sources fill the KEY FIGURES and SOURCES sections, and a standing handling note (estimates, no exact locations of people or sensitive sites) and the preparation date are always added. 'field_report' (one field: body_text is the field summary, key_figures the index readings with their dates and units) and 'change_report' (two dates: key_figures the change figures such as hectares lost, gained and stable) use the same panel with a reading guide and a standing note of their own: index values are not a yield or rate recommendation; change classes are a screening, not a survey. They keep the map where it is unless zoom_to_layer is given. 'epi_bulletin' (an epidemic bulletin: body_text is the summary, key_figures the case and rate figures with the date they were reported to, sources the data sources) uses the same panel with a METHOD AND LIMITS note of its own: rates are crude and for areas not individuals, areas under 5 cases are not shown, a cluster is not a cause. It keeps the map where it is unless zoom_to_layer is given. |
 | `key_figures` | array[object] | no | For template='sitrep': up to 8 headline figures, each copied from a tool result (never estimated or remembered), e.g. {label: 'People within 1 hour of a clinic', value: '412,000 (estimate)', source: 'population_access_gap'}. |
 | `key_figures_from` | object | no | For template='sitrep': take the headline figures straight from a layer, e.g. {layer_name: 'admin_units', label_field: 'ADM2_EN', value_field: 'people_in_need', top_n: 3}. The numbers are read from the layer, so they cannot be mistyped; prefer this over typing figures. Any typed key_figures whose number is not found in a project layer (a value, or a total, minimum, maximum, mean or count of a numeric field) is marked 'not found in the project data' on the layout and listed in the reply. |
+| `title_block` | object | no | For template 'engineering_sheet': {project, datum, units, revision, drawn_by, sheet}; each a short text. Missing fields print as 'not stated'. |
 | `sources` | array[string] | no | For template 'sitrep', 'field_report', 'change_report' or 'epi_bulletin': the data sources behind the figures, e.g. ['OCHA COD-AB 2024', 'WorldPop 2020']. |
 | `include_inset_map` | boolean | no | Add a small locator/inset map (zoomed out ~6x from the main map, same center) showing the main map's location within its wider region. Defaults to true. |
 
@@ -1859,6 +1860,7 @@ Make contour lines from a DEM raster layer at a fixed elevation interval (in the
 | `interval` | number | no | Elevation step between contour lines, default 10. |
 | `band` | integer | no | Band number, default 1. |
 | `output_name` | string | no |  |
+| `index_every` | integer | no | Engineering look: make every Nth line an INDEX contour (a whole number from 2 to 20; 5 is the usual choice). An INDEX field (1 or 0) is added and the index lines are drawn heavier than the rest. |
 
 ### `split_lines_by_zones`
 
@@ -3798,6 +3800,16 @@ Split an area of interest into a grid of square mapping tasks for remote or crow
 
 ## terrain_flood_tools
 
+### `apply_engineering_look`
+
+Give an engineering result its drawing look: look='cut_fill' draws a cut and fill raster (calculate_cut_fill) with a diverging ramp centred on zero (cut in reds, fill in blues, no change white) and a legend that says cut and fill in metres; look='hand' draws a HAND raster (calculate_hand) in blues from the stream (dark) to pale at limit_m metres above it (default 15). Contours get their engineering look from generate_contours with index_every (index lines heavier). This only changes how the layer is drawn, not its values.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `layer_name` | string | yes | The cut and fill or HAND raster layer. |
+| `look` | string | yes | Which engineering look. |
+| `limit_m` | number | no | look='hand': the height above drainage drawn palest (default 15). look='cut_fill': the symmetric limit (default: the larger of the largest cut and fill). |
+
 ### `calculate_cut_fill`
 
 Calculate cut and fill volumes between two DEMs (a before and an after surface, for example existing ground and a design grade): per-cell difference = after minus before, FILL where after is higher, CUT where lower, volumes in m3 (cell area x height difference) and the net. Adds a Float32 difference raster (positive = fill). Optional boundary_layer (a polygon layer) limits the volumes to cells inside it. Both surfaces must share one grid (or pass align_to_first) and use metres and the SAME height datum; the tool cannot check the datum, so say it in the answer. Cells with no data in either surface are left out and counted.
@@ -3821,6 +3833,17 @@ Calculate HAND (Height Above Nearest Drainage): for each cell, how many metres i
 | `threshold_km2` | number | no | Upstream area in km2 that starts a stream (default 1). |
 | `threshold_cells` | integer | no | The same threshold in cells. |
 | `output_name` | string | no | Name of the new raster (default 'HAND'). |
+
+### `delineate_subbasins`
+
+Divide the ground of a DEM into sub-basins, one for every stream reach (the reaches of extract_stream_network at the same threshold): each cell goes to the reach its water drains into. Adds a polygon layer with the reach number, its Strahler order, the sub-basin area in km2 and the reach length. Use it for 'all the watersheds of this area' (several basins at once); delineate_watershed makes the one basin above a chosen outlet and its peak-flow numbers. Give threshold_km2 (default 1) or threshold_cells; a smaller threshold gives more, smaller sub-basins. Ground whose water leaves the DEM without meeting a stream belongs to no sub-basin. D8 on the DEM's resolution, not a surveyed catchment map; the DEM must be a file in metres, at most about 630 x 630 cells.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dem_layer` | string | yes | Name of the DEM raster layer (metres). |
+| `threshold_km2` | number | no | Upstream area in km2 that starts a stream (default 1). |
+| `threshold_cells` | integer | no | The same threshold in cells. |
+| `output_name` | string | no | Name of the polygon layer (default 'Sub-basins'). |
 
 ### `extract_stream_network`
 

@@ -180,6 +180,8 @@ TOOL_OPERATION_TYPES = {
     "extract_stream_network": CREATE,   # R4: adds a stream line layer from a DEM; changes no existing layer
     "calculate_hand": CREATE,           # R4: adds a HAND raster; changes no existing layer
     "flood_footprint_bathtub": CREATE,  # R4: adds a depth raster and a depth-class polygon layer (a static scenario); changes no existing layer
+    "delineate_subbasins": CREATE,      # R4: adds a sub-basin polygon layer from a DEM; changes no existing layer
+    "apply_engineering_look": MODIFY,   # R4: changes how a cut and fill or HAND raster is drawn, not its values
     "viewshed_analysis": CREATE,        # R4: adds a visible-cells raster from a DEM; changes no existing layer
     "calculate_cut_fill": CREATE,       # R4: adds a difference raster; changes no existing layer
     "delineate_watershed": CREATE,      # S1: adds basin / flow-path / outlet layers; reads a DEM, changes no existing layer

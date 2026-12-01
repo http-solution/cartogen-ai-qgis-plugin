@@ -3749,6 +3749,68 @@
     ],
     "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
     "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "subbasins-per-reach",
+    "feature": "delineate_subbasins: one polygon per stream reach (the reaches of extract_stream_network at the same threshold), each cell given to the reach it drains into, with reach number, Strahler order, area and reach length; sub-basins do not overlap and ground whose water leaves the DEM without meeting a stream is in none; says D8 on the DEM, not a surveyed catchment map",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_hydrology.py",
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_terrain_hydrology.py::TestSubbasins::test_a_branching_network_gives_one_sub_basin_per_reach_that_partitions_the_drained_ground",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_subbasins_are_one_polygon_per_reach_and_do_not_overlap"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "engineering-look-cut-fill-hand",
+    "feature": "apply_engineering_look draws a cut and fill raster with a diverging ramp symmetric about zero (cut in reds, fill in blues, no change white, legend in metres) and a HAND raster in blues from the stream to a limit; it changes how the layer is drawn, not its values",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/terrain_flood_tools.py"
+    ],
+    "guards": [
+      "tests/test_engineering_sheet_and_looks.py::TestRamps::test_the_cut_and_fill_ramp_is_symmetric_about_zero_with_white_in_the_middle",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_the_cut_and_fill_look_is_symmetric_about_zero_and_changes_no_value"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "contours-index-lines",
+    "feature": "generate_contours with index_every (2 to 20) adds an INDEX field (1 on every Nth line, counted from 0 m) and draws index lines heavier with an 'Index contour' legend entry; an index_every outside 2 to 20 is refused",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/corridor_tools.py"
+    ],
+    "guards": [
+      "tests/test_engineering_sheet_and_looks.py::TestIndexContours::test_every_fifth_ten_metre_line_is_an_index_line_counted_from_zero",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_contours_with_index_every_mark_every_fifth_line_and_draw_it_heavier"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
+  },
+  {
+    "id": "engineering-sheet-title-block",
+    "feature": "create_print_layout with template engineering_sheet prints a title block (project, datum, units, revision, drawn by, sheet) and a standing note (screening product from a DEM, not survey-grade, not for construction); a field not given is printed 'not stated' and named in the reply, never guessed; the text fits its panel",
+    "issues": [],
+    "since": "1.20.0-rc11",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/layout_style.py",
+      "src/cartogen_ai/core/agent/tools/layout_tools.py"
+    ],
+    "guards": [
+      "tests/test_engineering_sheet_and_looks.py::TestEngineeringBlock::test_a_missing_datum_or_unit_is_printed_as_not_stated_and_named_never_guessed",
+      "tests/test_terrain_flood_tools_live.py::TestTerrainFloodToolsLive::test_an_engineering_sheet_prints_the_title_block_and_names_a_missing_datum"
+    ],
+    "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 with known-answer terrain. Never run on a real site or compared with an engineer's figures (PLAN-023 R4-H1 to R4-H4 need the owner's data).",
+    "hand_row": "E6-terrain-flood-engineering"
   }
 ]
 }

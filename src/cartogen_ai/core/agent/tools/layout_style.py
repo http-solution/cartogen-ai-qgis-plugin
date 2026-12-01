@@ -130,6 +130,28 @@ REPORT_KINDS = {
 }
 REPORT_TEMPLATES = tuple(REPORT_KINDS)
 
+# R4-5: the engineering sheet. A title block that states what a drawing must state (project, datum, units, revision, who drew it, sheet number) and a standing note that this is a screening
+# product from a DEM. A field the caller did not give is printed as 'not stated' and named in the reply: a datum or a unit is never guessed.
+ENGINEERING_FIELDS = (("project", "PROJECT"), ("datum", "DATUM"), ("units", "UNITS"), ("revision", "REVISION"), ("drawn_by", "DRAWN BY"), ("sheet", "SHEET"))
+ENGINEERING_NOTE = ("Screening product derived from a DEM: not survey-grade and not for construction. Check levels, areas and volumes against the engineer's own survey before any design use.")
+ENGINEERING_VALUE_MAX = 60
+
+
+def engineering_block(title_block):
+    """(text, missing): the engineering title block text and the names of the fields that were not given. Each value is cut to ENGINEERING_VALUE_MAX characters so the block always fits
+    its panel; a missing or empty field reads 'not stated'. The standing note is always last. Pure."""
+    title_block = title_block if isinstance(title_block, dict) else {}
+    lines, missing = [], []
+    for key, label in ENGINEERING_FIELDS:
+        value = " ".join(str(title_block.get(key) or "").split())
+        if not value:
+            missing.append(key)
+            value = "not stated"
+        lines.append(f"{label}: {value[:ENGINEERING_VALUE_MAX]}")
+    lines.append("")
+    lines.append("NOTE: " + ENGINEERING_NOTE)
+    return "\n".join(lines), missing
+
 
 
 def normalise_key_figures(key_figures):

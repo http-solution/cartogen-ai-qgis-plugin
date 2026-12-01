@@ -195,3 +195,30 @@ def cut_fill(before, after, cell_area_m2, mask=None):
     cut = float(-np.nansum(np.where(loss, diff, 0.0))) * cell_area_m2
     return {"diff": diff, "fill_m3": fill, "cut_m3": cut, "net_m3": fill - cut, "cells_used": int(ok.sum()), "cells_left_out": int(ok.size - ok.sum()),
             "fill_area_m2": float(gain.sum()) * cell_area_m2, "cut_area_m2": float(loss.sum()) * cell_area_m2}
+
+
+def subbasin_labels(prep, channel, lines):
+    """Label every cell with the stream reach it drains into: a 2-D int array, 0 where the flow leaves the DEM without meeting a channel (and on NoData cells), else the 1-based index
+    of the reach in `lines` (the order of stream_lines). A confluence cell belongs to the reach that starts there, so each reach owns itself and the ground draining straight to it
+    (a sub-basin of the 'one per reach' kind). Pure."""
+    np = _np()
+    h, w = prep["filled"].shape
+    owner = [0] * (h * w)
+    for k, line in enumerate(lines, start=1):
+        for r, c in line["cells"]:
+            owner[r * w + c] = k
+    for k, line in enumerate(lines, start=1):
+        r, c = line["cells"][0]
+        owner[r * w + c] = k                       # the cell where a reach starts is its own, even when it is also the end of the reaches above it
+    order = np.argsort(prep["filled"].ravel(), kind="stable").tolist()       # downstream cells come first
+    down = prep["down"].tolist()
+    chan = channel.ravel().tolist()
+    label = [0] * (h * w)
+    for i in order:
+        if chan[i]:
+            label[i] = owner[i]
+        elif down[i] >= 0:
+            label[i] = label[down[i]]
+    out = np.array(label, dtype=np.int32).reshape(h, w)
+    out[prep["nodata"]] = 0
+    return out

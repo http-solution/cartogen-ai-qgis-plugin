@@ -93,7 +93,13 @@
   "39.01",
   "39.02",
   "39.03",
-  "39.04"
+  "39.04",
+  "39.05",
+  "39.06",
+  "39.07",
+  "39.08",
+  "39.09",
+  "39.10"
  ],
  "data_sources": [
   "geocoding"
@@ -128,13 +134,33 @@
   },
   {
    "capability": "cut and fill volume from a DEM difference",
-   "state": "not built",
-   "since": "R4 (1.22.0)"
+   "state": "CI-checked",
+   "tool": "calculate_cut_fill"
   },
   {
    "capability": "engineering sheet layout (title block, datum, units)",
-   "state": "not built",
-   "since": "R4 (1.22.0)"
+   "state": "CI-checked",
+   "tool": "create_print_layout"
+  },
+  {
+   "capability": "stream network and sub-basins from a DEM",
+   "state": "CI-checked",
+   "tool": "extract_stream_network"
+  },
+  {
+   "capability": "height above nearest drainage (HAND)",
+   "state": "CI-checked",
+   "tool": "calculate_hand"
+  },
+  {
+   "capability": "static flood footprint at a stated water level (a scenario, not a forecast)",
+   "state": "CI-checked",
+   "tool": "flood_footprint_bathtub"
+  },
+  {
+   "capability": "viewshed from a point",
+   "state": "CI-checked",
+   "tool": "viewshed_analysis"
   },
   {
    "capability": "IFC/Revit to CityGML and 3D rendering",
@@ -144,6 +170,8 @@
  ],
  "guardrails": [
   "Peak flow is a screening estimate: it needs a cited rainfall intensity and runoff coefficient, never an assumed one.",
-  "State the datum and the DEM resolution behind every terrain figure."
+  "State the datum and the DEM resolution behind every terrain figure.",
+  "A flood footprint is a static water level on a DEM: say it is a scenario, not a forecast and not a hydraulic simulation, and give the datum of the level.",
+  "Landslide susceptibility is a screening with layers and weights the user supplies: no calibration, no validation against past slides; never call it a hazard map."
  ]
 }

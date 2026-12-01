@@ -513,3 +513,136 @@ def viewshed_analysis(dem_layer, observer_lat, observer_lon, observer_height_m=1
             "observer": {"lat": float(observer_lat), "lon": float(observer_lon), "height_m": eye}, "target_height_m": target, "max_distance_m": reach,
             "dem": {"layer": info["layer"].name(), "cell_size_m": [round(info["dx_m"], 1), round(info["dy_m"], 1)], "vertical_unit_assumed_metres": info["unit_assumed"]},
             "limits": "Line of sight over the DEM as supplied: a bare-earth model ignores buildings and trees, a surface model includes them. Curvature and refraction are GDAL's defaults."}
+
+
+def _style_subbasins(layer):
+    layer.renderer().setSymbol(QgsFillSymbol.createSimple({"color": "120,180,220,70", "outline_color": "0,0,0", "outline_width": "0.5"}))
+    layer.triggerRepaint()
+
+
+@register_tool(
+    "delineate_subbasins",
+    "Divide the ground of a DEM into sub-basins, one for every stream reach (the reaches of extract_stream_network at the same threshold): each cell goes to the reach its water "
+    "drains into. Adds a polygon layer with the reach number, its Strahler order, the sub-basin area in km2 and the reach length. Use it for 'all the watersheds of this area' "
+    "(several basins at once); delineate_watershed makes the one basin above a chosen outlet and its peak-flow numbers. Give threshold_km2 (default 1) or threshold_cells; a smaller "
+    "threshold gives more, smaller sub-basins. Ground whose water leaves the DEM without meeting a stream belongs to no sub-basin. D8 on the DEM's resolution, not a surveyed "
+    "catchment map; the DEM must be a file in metres, at most about 630 x 630 cells.",
+    {"type": "object", "properties": {
+        "dem_layer": {"type": "string", "description": "Name of the DEM raster layer (metres)."},
+        "threshold_km2": {"type": "number", "description": "Upstream area in km2 that starts a stream (default 1)."},
+        "threshold_cells": {"type": "integer", "description": "The same threshold in cells."},
+        "output_name": {"type": "string", "description": "Name of the polygon layer (default 'Sub-basins')."}},
+     "required": ["dem_layer"]},
+    keywords=["sub-basins", "subbasins", "sub catchments", "all the watersheds", "several watersheds", "basins of the area", "catchments of the streams", "watersheds of the area",
+              "drainage basins map", "delineate watersheds"],
+)
+def delineate_subbasins(dem_layer, threshold_km2=None, threshold_cells=None, output_name=None):
+    info, err = _read_dem(dem_layer)
+    if err:
+        return err
+    cells, problem = _threshold_cells(threshold_cells, threshold_km2, info)
+    if problem:
+        return {"error": problem}
+    try:
+        prep = th.prepare(info["array"], info["dx_m"], info["dy_m"])
+        channel = th.channel_mask(prep["acc"], cells)
+        lines = th.stream_lines(prep, channel, info["dx_m"], info["dy_m"])
+        if not lines:
+            return {"error": f"No cell collects {cells:,} cells, so there are no streams and so no sub-basins at this threshold. Use a smaller threshold_km2."}
+        labels = th.subbasin_labels(prep, channel, lines)
+    except ValueError as e:
+        return {"error": f"Sub-basins: {e}"}
+    import numpy as np
+    gt = info["gt"]
+    name = (output_name or "").strip() or "Sub-basins"
+    layer = QgsVectorLayer(f"Polygon?crs={info['crs'].authid()}&field=reach:integer&field=strahler:integer&field=area_km2:double&field=reach_length_m:double", name, "memory")
+    feats, areas = [], []
+    for k, line in enumerate(lines, start=1):
+        mask = labels == k
+        if not mask.any():
+            continue
+        rects = []
+        for r, c0, c1 in wd.mask_to_row_runs(mask):
+            left, top = gt[0] + c0 * gt[1], gt[3] + r * gt[5]
+            rects.append(QgsGeometry.fromRect(QgsRectangle(left, top + gt[5], left + (c1 - c0 + 1) * gt[1], top)))
+        area = float(mask.sum()) * info["cell_area_m2"] / 1e6
+        areas.append(area)
+        f = QgsFeature(layer.fields())
+        f.setGeometry(QgsGeometry.unaryUnion(rects))
+        f.setAttributes([k, line["strahler"], round(area, 5), round(line["length_m"], 1)])
+        feats.append(f)
+    layer.dataProvider().addFeatures(feats)
+    layer.updateExtents()
+    QgsProject.instance().addMapLayer(layer)
+    _style_subbasins(layer)
+    set_layer_confidence(layer, "MODELED", reason="D8 sub-basins, one per stream reach, from a DEM; not a surveyed catchment map")
+    unassigned = int(((labels == 0) & ~prep["nodata"]).sum())
+    return {"success": True, "layer_name": name, "sub_basins": len(feats), "total_area_km2": round(float(np.sum(areas)), 4),
+            "largest_km2": round(max(areas), 4), "smallest_km2": round(min(areas), 5), "threshold_cells": cells, "threshold_km2": round(cells * info["cell_area_m2"] / 1e6, 4),
+            "ground_in_no_sub_basin_km2": round(unassigned * info["cell_area_m2"] / 1e6, 4),
+            "dem": {"layer": info["layer"].name(), "cell_size_m": [round(info["dx_m"], 1), round(info["dy_m"], 1)], "vertical_unit_assumed_metres": info["unit_assumed"]},
+            "limits": "D8 on the DEM's resolution: one sub-basin per stream reach, so the number and size depend on the threshold. Ground whose water leaves the DEM without meeting a "
+                      "stream is in no sub-basin. Not a surveyed catchment map. For the basin above one chosen outlet with peak-flow numbers use delineate_watershed."}
+
+
+def cut_fill_ramp_items(limit):
+    """[(value, hex colour, label)] for the cut-and-fill ramp, symmetric about 0: cut in warm reds, fill in blues, 0 near white. `limit` is the larger of |min| and |max|. Pure."""
+    m = float(limit)
+    if not m > 0:
+        raise ValueError("there is no change to draw: the largest cut or fill is 0.")
+    return [(-m, "#b2182b", f"cut {m:g} m"), (-m / 2, "#ef8a62", f"cut {m / 2:g} m"), (0.0, "#f7f7f7", "no change"), (m / 2, "#67a9cf", f"fill {m / 2:g} m"), (m, "#2166ac", f"fill {m:g} m")]
+
+
+def hand_ramp_items(limit):
+    """[(value, hex colour, label)] for HAND: dark blue on the stream, fading to a pale yellow-white at `limit` metres above the drainage. Pure."""
+    m = float(limit)
+    if not m > 0:
+        raise ValueError("the HAND ramp needs a limit above 0 m.")
+    return [(0.0, "#08306b", "on the stream"), (m * 0.1, "#2171b5", f"{m * 0.1:g} m above"), (m * 0.3, "#6baed6", f"{m * 0.3:g} m above"), (m * 0.6, "#c6dbef", f"{m * 0.6:g} m above"),
+            (m, "#ffffd9", f"{m:g} m and more above")]
+
+
+@register_tool(
+    "apply_engineering_look",
+    "Give an engineering result its drawing look: look='cut_fill' draws a cut and fill raster (calculate_cut_fill) with a diverging ramp centred on zero (cut in reds, fill in blues, no "
+    "change white) and a legend that says cut and fill in metres; look='hand' draws a HAND raster (calculate_hand) in blues from the stream (dark) to pale at limit_m metres above it "
+    "(default 15). Contours get their engineering look from generate_contours with index_every (index lines heavier). This only changes how the layer is drawn, not its values.",
+    {"type": "object", "properties": {
+        "layer_name": {"type": "string", "description": "The cut and fill or HAND raster layer."},
+        "look": {"type": "string", "enum": ["cut_fill", "hand"], "description": "Which engineering look."},
+        "limit_m": {"type": "number", "description": "look='hand': the height above drainage drawn palest (default 15). look='cut_fill': the symmetric limit (default: the larger of the largest cut and fill)."}},
+     "required": ["layer_name", "look"]},
+    keywords=["engineering look", "cut fill colours", "diverging ramp", "style cut and fill", "style hand", "colour the cut and fill", "earthworks colours"],
+)
+def apply_engineering_look(layer_name, look, limit_m=None):
+    if not QGIS_AVAILABLE:
+        return {"error": "QGIS not available"}
+    layer = _find_layer_by_name(layer_name)
+    if layer is None:
+        return {"error": f"Layer '{layer_name}' not found."}
+    if not isinstance(layer, QgsRasterLayer):
+        return {"error": f"'{layer_name}' is not a raster layer; the {look} look is for the raster that calculate_{'cut_fill' if look == 'cut_fill' else 'hand'} makes."}
+    if look not in ("cut_fill", "hand"):
+        return {"error": "look must be 'cut_fill' or 'hand'."}
+    from qgis.core import Qgis, QgsColorRampShader, QgsRasterShader, QgsSingleBandPseudoColorRenderer
+    from qgis.PyQt.QtGui import QColor
+    try:
+        if limit_m is not None:
+            limit = float(limit_m)
+        elif look == "hand":
+            limit = 15.0
+        else:
+            stats = layer.dataProvider().bandStatistics(1, Qgis.RasterBandStatistic.All)
+            limit = max(abs(stats.minimumValue), abs(stats.maximumValue))
+        items = cut_fill_ramp_items(limit) if look == "cut_fill" else hand_ramp_items(limit)
+    except (TypeError, ValueError) as e:
+        return {"error": f"{look} look: {e}"}
+    ramp = QgsColorRampShader(items[0][0], items[-1][0])
+    ramp.setColorRampType(QgsColorRampShader.Type.Interpolated)
+    ramp.setColorRampItemList([QgsColorRampShader.ColorRampItem(v, QColor(c), label) for v, c, label in items])
+    shader = QgsRasterShader()
+    shader.setRasterShaderFunction(ramp)
+    layer.setRenderer(QgsSingleBandPseudoColorRenderer(layer.dataProvider(), 1, shader))
+    layer.triggerRepaint()
+    return {"success": True, "layer_name": layer_name, "look": look, "ramp_limit_m": limit, "legend": [label for _v, _c, label in items],
+            "note": ("Cut in reds, fill in blues, no change white, symmetric about zero." if look == "cut_fill" else "Blue is on the stream; the palest colour is at the limit or higher.")}

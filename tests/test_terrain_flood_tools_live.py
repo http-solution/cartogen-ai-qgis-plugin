@@ -187,6 +187,76 @@ class TestTerrainFloodToolsLive(unittest.TestCase):
         self.assertGreater(out["visible_cells"], 0)
         self.assertIn("observer lies outside", viewshed_analysis("flat", 0.0, 0.0)["error"])
 
+    def test_subbasins_are_one_polygon_per_reach_and_do_not_overlap(self):
+        from cartogen_ai.core.agent.tools.terrain_flood_tools import delineate_subbasins, extract_stream_network
+        self._dem("valley", self._valley())
+        reaches = extract_stream_network("valley", threshold_cells=15)["reaches"]
+        out = delineate_subbasins("valley", threshold_cells=15)
+        self.assertTrue(out.get("success"), out)
+        self.assertEqual(out["sub_basins"], reaches)
+        layer = QgsProject.instance().mapLayersByName("Sub-basins")[0]
+        total = sum(f.geometry().area() for f in layer.getFeatures())
+        self.assertAlmostEqual(total / 1e6, out["total_area_km2"], places=4)
+        feats = list(layer.getFeatures())
+        for i, a in enumerate(feats):
+            for b in feats[i + 1:]:
+                self.assertLess(a.geometry().intersection(b.geometry()).area(), 1.0)          # no sub-basin overlaps another
+        self.assertIn("surveyed", out["limits"])
+
+    def test_the_cut_and_fill_look_is_symmetric_about_zero_and_changes_no_value(self):
+        import numpy as np
+        from cartogen_ai.core.agent.tools.terrain_flood_tools import apply_engineering_look, calculate_cut_fill
+        before = np.zeros((10, 10))
+        after = before.copy()
+        after[:5, :] = 3.0
+        after[5:, :] = -1.0
+        self._dem("before", before)
+        self._dem("after", after)
+        calculate_cut_fill("before", "after")
+        out = apply_engineering_look("Cut and fill", "cut_fill")
+        self.assertTrue(out.get("success"), out)
+        self.assertEqual(out["ramp_limit_m"], 3.0)
+        shader = QgsProject.instance().mapLayersByName("Cut and fill")[0].renderer().shader().rasterShaderFunction()
+        values = [item.value for item in shader.colorRampItemList()]
+        self.assertEqual(values, [-3.0, -1.5, 0.0, 1.5, 3.0])
+        self.assertIn("not found", apply_engineering_look("nope", "hand")["error"])
+
+    def test_contours_with_index_every_mark_every_fifth_line_and_draw_it_heavier(self):
+        import numpy as np
+        from cartogen_ai.core.agent.tools.corridor_tools import generate_contours
+        z = np.add.outer(np.arange(40, dtype=float) * 3.0, np.zeros(40))               # a plane rising 3 m per row: lines at every 10 m
+        self._dem("ramp", z)
+        out = generate_contours("ramp", interval=10, index_every=5)
+        self.assertTrue(out.get("success"), out)
+        self.assertGreater(out["index_contours"]["index_lines"], 0)
+        layer = QgsProject.instance().mapLayersByName(out["layer_name"])[0]
+        flags = {round(f["ELEV"]): f["INDEX"] for f in layer.getFeatures()}
+        for elevation, flag in flags.items():
+            self.assertEqual(flag, 1 if elevation % 50 == 0 else 0, (elevation, flag))
+        labels = [r.label() for r in layer.renderer().rootRule().children()]
+        self.assertEqual(labels, ["Index contour", "Contour"])
+        self.assertIn("index_every", generate_contours("ramp", index_every=1)["error"])
+
+    def test_an_engineering_sheet_prints_the_title_block_and_names_a_missing_datum(self):
+        import numpy as np
+        from cartogen_ai.core.agent.tools import layout_style as ls
+        from cartogen_ai.core.agent.tools.layout_tools import create_print_layout
+        self._dem("valley", self._valley())
+        done = create_print_layout("Sheet 1", template="engineering_sheet", title_block={"project": "Site A", "units": "metres", "revision": "A", "drawn_by": "AE", "sheet": "1 of 1"})
+        self.assertTrue(done.get("success"), done)
+        self.assertEqual(done["template"], "engineering_sheet")
+        self.assertIn("datum", done["sitrep_warning"])
+        layout = QgsProject.instance().layoutManager().layoutByName(done["layout_name"])
+        body = layout.itemById("BODY_TEXT").text()
+        self.assertIn("PROJECT: Site A", body)
+        self.assertIn("DATUM: not stated", body)
+        self.assertIn(ls.ENGINEERING_NOTE, body)
+        needed = ls.body_label_needed_mm(layout.itemById("BODY_TEXT"), body)
+        self.assertLessEqual(needed, layout.itemById("BODY_TEXT").rect().height() + 0.01)
+        full = create_print_layout("Sheet 2", template="engineering_sheet", title_block={"project": "Site A", "datum": "EGM96", "units": "metres", "revision": "A", "drawn_by": "AE", "sheet": "1 of 1"})
+        self.assertNotIn("sitrep_warning", full)
+        del np
+
     def test_a_dem_larger_than_the_limit_is_refused_with_the_number_to_clip_to(self):
         import numpy as np
         from cartogen_ai.core.agent.tools.terrain_flood_tools import extract_stream_network

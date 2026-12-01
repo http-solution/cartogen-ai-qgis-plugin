@@ -72,6 +72,38 @@ class TestStreamsAndHand(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_NUMPY, "requires numpy")
+class TestSubbasins(unittest.TestCase):
+    def test_every_cell_that_drains_to_a_channel_belongs_to_exactly_one_reach_and_a_reach_owns_its_own_cells(self):
+        dem = v_valley()
+        prep = th.prepare(dem, 30.0, 30.0)
+        channel = th.channel_mask(prep["acc"], 6)
+        lines = th.stream_lines(prep, channel, 30.0, 30.0)
+        labels = th.subbasin_labels(prep, channel, lines)
+        for k, line in enumerate(lines, start=1):
+            r, c = line["cells"][0]
+            self.assertEqual(int(labels[r, c]), k)
+        draining = np.isfinite(th.hand(dem, prep, channel))             # HAND is finite exactly where the flow meets a channel
+        self.assertTrue(((labels > 0) == draining).all())
+        self.assertEqual(int(labels.max()), len(lines))
+
+    def test_a_branching_network_gives_one_sub_basin_per_reach_that_partitions_the_drained_ground(self):
+        z = np.full((9, 9), 20.0)
+        for r in range(4):
+            z[r, 2], z[r, 6] = 10 - r * 0.5, 10 - r * 0.5
+        for k in range(1, 4):
+            z[3 + k, 2 + k], z[3 + k, 6 - k] = 8.5 - k * 0.4, 8.5 - k * 0.4
+        for r in range(7, 9):
+            z[r, 4] = 6.5 - (r - 7) * 0.4
+        prep = th.prepare(z, 30.0, 30.0)
+        channel = th.channel_mask(prep["acc"], 3)
+        lines = th.stream_lines(prep, channel, 30.0, 30.0)
+        labels = th.subbasin_labels(prep, channel, lines)
+        self.assertGreaterEqual(len(lines), 3)
+        self.assertEqual(sorted(set(labels.ravel().tolist()) - {0}), list(range(1, len(lines) + 1)))
+        self.assertEqual(int((labels > 0).sum()), int(np.isfinite(th.hand(z, prep, channel)).sum()))
+
+
+@unittest.skipUnless(HAVE_NUMPY, "requires numpy")
 class TestBathtub(unittest.TestCase):
     def bowl(self):
         z = np.full((5, 5), 5.0)
