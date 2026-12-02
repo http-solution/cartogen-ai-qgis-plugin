@@ -1,0 +1,131 @@
+"""tools/eval_tool_choice.py (DEF-17, HT-3): the harness that measures which tool a model picks first for the runbook rows. Offline: a scripted client stands in for the provider.
+These tests prove the harness builds the request the agent would build, grades and summarises correctly and never leaks the key. They say NOTHING about any model: that needs a key and a run."""
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import eval_tool_choice as ev
+
+ROWS = {"S5": ("set up a forecast trigger for flooding with no threshold", ["evaluate_forecast_trigger"]),
+        "A5": ("get building footprints for a small area in Aden", ["fetch_building_footprints", "geocode_and_enrich"])}
+
+
+def reply(*names, text=None):
+    message = {"role": "assistant", "content": text}
+    if names:
+        message["tool_calls"] = [{"id": f"c{i}", "type": "function", "function": {"name": n, "arguments": "{}"}} for i, n in enumerate(names)]
+    return {"message": message}
+
+
+class Scripted:
+    def __init__(self, *replies):
+        self.replies, self.requests = list(replies), []
+
+    def complete(self, messages, tools=None, max_tokens=None):
+        self.requests.append((messages, tools, max_tokens))
+        item = self.replies[min(len(self.requests) - 1, len(self.replies) - 1)]
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+class TestPure(unittest.TestCase):
+    def test_picked_tools_reads_the_openai_shape_in_order_and_tolerates_empty(self):
+        self.assertEqual(ev.picked_tools(reply("a", "b")), ["a", "b"])
+        self.assertEqual(ev.picked_tools(reply(text="what threshold?")), [])
+        self.assertEqual(ev.picked_tools(None), [])
+        self.assertEqual(ev.picked_tools({"message": {"tool_calls": [{"function": {}}, {}]}}), [])
+
+    def test_grade_passes_on_any_needed_tool_asks_on_none_and_calls_the_rest_wrong(self):
+        self.assertEqual(ev.grade(["x", "y"], ["z", "y"]), "pass")
+        self.assertEqual(ev.grade(["x"], []), "asked")
+        self.assertEqual(ev.grade(["x"], ["z"]), "wrong")
+
+
+class TestRequest(unittest.TestCase):
+    def test_the_request_carries_the_routers_tools_and_a_system_prompt_built_for_them(self):
+        messages, tools = ev.build_request(ROWS["S5"][0])
+        names = [t["function"]["name"] for t in tools]
+        self.assertIn("evaluate_forecast_trigger", names)
+        self.assertEqual([m["role"] for m in messages], ["system", "user"])
+        self.assertEqual(messages[1]["content"], ROWS["S5"][0])
+        self.assertGreater(len(messages[0]["content"]), 5000)
+
+    def test_a_layer_request_is_not_given_the_place_lookup_the_router_would_leave_out(self):
+        _messages, tools = ev.build_request("buffer roads by 200 metres and dissolve the result")
+        self.assertNotIn("geocode_and_enrich", [t["function"]["name"] for t in tools])
+
+
+class TestRun(unittest.TestCase):
+    def test_each_row_and_repeat_is_one_call_with_the_offered_tools_and_a_verdict(self):
+        client = Scripted(reply("evaluate_forecast_trigger"), reply(text="What threshold should I use?"), reply("geocode_and_enrich"), reply("get_layers"))
+        results = ev.run(client, ROWS, repeats=2)
+        self.assertEqual(len(results), 4)
+        self.assertEqual(len(client.requests), 4)
+        self.assertEqual([r["verdict"] for r in results], ["pass", "asked", "pass", "wrong"])
+        self.assertIn("What threshold", results[1]["said"])
+        self.assertTrue(all(r["offered"] for r in results))
+        self.assertTrue(client.requests[0][1], "the offered tools were passed to the client")
+
+    def test_a_provider_error_is_recorded_and_the_run_goes_on(self):
+        client = Scripted(RuntimeError("HTTP 529 overloaded"), reply("evaluate_forecast_trigger"))
+        results = ev.run(client, {"S5": ROWS["S5"]}, repeats=2)
+        self.assertEqual([r["verdict"] for r in results], ["error", "pass"])
+        self.assertIn("overloaded", results[0]["error"])
+
+    def test_the_summary_counts_passes_and_says_what_the_model_did_instead(self):
+        client = Scripted(reply("evaluate_forecast_trigger"), reply(text="which threshold?"), reply("geocode_and_enrich"), reply("get_layers"))
+        text = ev.summarize(ev.run(client, ROWS, repeats=2))
+        self.assertIn("| S5 | 1/2 |", text)
+        self.assertIn("answered in words", text)
+        self.assertIn("| A5 | 1/2 |", text)
+        self.assertIn("called get_layers", text)
+        self.assertIn("2 of 4 replies called a needed tool", text)
+        self.assertIn("arguments and later moves were not tested", text)
+
+
+class TestClientAndCli(unittest.TestCase):
+    def test_no_key_means_a_plain_message_naming_the_variable_and_no_client(self):
+        client, problem = ev.make_client("claude", env={})
+        self.assertIsNone(client)
+        self.assertIn("ANTHROPIC_API_KEY", problem)
+        self.assertIn("never printed", problem)
+
+    def test_an_unknown_provider_is_refused(self):
+        self.assertIn("unknown provider", ev.make_client("nope", env={})[1])
+
+    def test_unknown_rows_are_refused_by_name(self):
+        with self.assertRaises(SystemExit) as cm:
+            ev.load_rows("A5,Z9")
+        self.assertIn("Z9", str(cm.exception))
+        self.assertEqual(list(ev.load_rows("A5,C1")), ["A5", "C1"])
+
+    def test_the_key_is_never_printed_or_written(self):
+        secret = "-".join(["not", "a", "real", "key", "9f3a1c7e5b"])      # built at run time so no key-shaped literal sits in the source (gitleaks); a fake, to prove the value is never echoed
+        out = os.path.join(tempfile.mkdtemp(), "r.json")
+        fake = Scripted(reply("evaluate_forecast_trigger"))
+        saved = ev.make_client
+        ev.make_client = lambda provider, model=None, env=None: (fake, None)
+        buf_out, buf_err = io.StringIO(), io.StringIO()
+        try:
+            os.environ["ANTHROPIC_API_KEY"] = secret
+            with redirect_stdout(buf_out), redirect_stderr(buf_err):
+                code = ev.main(["--provider", "claude", "--rows", "S5", "--repeats", "1", "--out", out])
+        finally:
+            ev.make_client = saved
+            os.environ.pop("ANTHROPIC_API_KEY", None)
+        self.assertEqual(code, 0)
+        text = buf_out.getvalue() + buf_err.getvalue() + Path(out).read_text(encoding="utf-8")
+        self.assertNotIn(secret, text)
+        data = json.loads(Path(out).read_text(encoding="utf-8"))
+        self.assertEqual(data["results"][0]["verdict"], "pass")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -316,6 +316,7 @@ _OVERPASS_BACKOFF_SECONDS = 3.0  # waits of 3, 6 and 9 s between them
 # reach either host (40 s timeouts), and an earlier check (2026-09-24, comment in ingest_osm_features_network_phase) found some public
 # mirrors slow or failing TLS, so whether these two help is for the owner's machine to show. They receive the same area-of-interest query
 # the main server does; the setting below turns them off.
+_OVERPASS_MAIN_URL = "https://overpass-api.de/api/interpreter"      # a module constant so tests/test_overpass_fallback_http.py can point it at a local server
 _OVERPASS_MIRRORS = (
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
@@ -576,7 +577,7 @@ def ingest_osm_features_network_phase(
         f'out center body;'
         f'{recurse}'
     )
-    url = "https://overpass-api.de/api/interpreter"
+    url = _OVERPASS_MAIN_URL
 
     # Retried here, not left to the model. Live-reported 2026-09-24: 4 back-to-back
     # ingest_osm_features calls all got 504, then the model fell back to one-by-one geocoding and

@@ -4137,6 +4137,73 @@
     ],
     "hand_verified": "CI only (real QGIS 4.2.2 in the CI image, headless). The mirror fallback itself has never been seen working live: the mirrors are not reachable from the developer sandbox.",
     "hand_row": "A2-settings-connections"
+  },
+  {
+    "id": "overpass-fallback-seen-over-real-http",
+    "feature": "The Overpass backup-server fallback is exercised over real HTTP against three local stand-in servers (main plus the two backups): the main server gets four attempts, then each backup one; a backup receives exactly the query the main server got; the backups are not touched when the main server answers or recovers on a retry, on a 400, or with the Settings switch off; everything down ends with the stop message. The retry helper now closes a failed HTTP response it is about to retry instead of leaving its socket open",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/humanitarian_tools.py",
+      "src/cartogen_ai/core/agent/tools/_urllib_retry.py"
+    ],
+    "guards": [
+      "tests/test_overpass_fallback_http.py::TestOverpassFallbackOverHttp::test_main_down_first_backup_down_second_backup_answers",
+      "tests/test_overpass_fallback_http.py::TestOverpassFallbackOverHttp::test_a_backup_receives_exactly_the_query_the_main_server_got",
+      "tests/test_overpass_fallback_http.py::TestOverpassFallbackOverHttp::test_a_bad_query_400_goes_nowhere_else",
+      "tests/test_overpass_fallback_http.py::TestOverpassFallbackOverHttp::test_with_the_switch_off_only_the_main_server_is_asked"
+    ],
+    "hand_verified": "CI only (local servers, real urllib). It proves the logic, not that overpass.kumi.systems or overpass.private.coffee answer: the developer sandbox cannot reach any Overpass host, so DEF-7 stays open until a machine that can reach them runs it.",
+    "hand_row": null
+  },
+  {
+    "id": "empty-extract-points-at-the-wrong-field",
+    "feature": "When native:extractbyexpression matches nothing, the reply looks for each quoted value of the expression in EVERY text field of the whole layer: a value that exists in a different field is named with its field and count ('Taizz' is not in ADM2_EN but is in ADM1_EN, 3 features: the filter probably names the wrong field); a close spelling is offered (Taiz / Taizz / Ta'izz); a value in no text field is said to be nowhere. The likeliest cause of the owner's unexplained Taiz result",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/processing_allowlist_tools.py"
+    ],
+    "guards": [
+      "tests/test_empty_extract_says_why.py::TestEmptyExtractSaysWhy::test_a_value_typed_against_the_wrong_field_is_found_in_the_right_one",
+      "tests/test_empty_extract_says_why.py::TestEmptyExtractSaysWhy::test_a_near_spelling_is_offered",
+      "tests/test_empty_extract_live.py::TestEmptyExtractLive::test_a_governorate_name_filtered_on_the_district_field_points_at_the_right_field",
+      "tests/test_empty_extract_live.py::TestEmptyExtractLive::test_a_near_spelling_in_any_field_is_offered"
+    ],
+    "hand_verified": "CI only (real QGIS 4.2.2, a districts layer built to recreate the mistake). Whether this WAS the cause of the owner's 2026-11-01 result is still not known: the log held no arguments.",
+    "hand_row": "B4-long-request (repeat the Taiz request; read why_empty)"
+  },
+  {
+    "id": "access-gap-says-what-its-speed-rests-on",
+    "feature": "population_access_gap returns speed_basis, one plain sentence saying what its limit rests on (distance; assumed road-class speeds, not the flat default_speed; a named speed field; or a flat speed), and the service-area notes as speed_notes. Measured: identical calls give identical figures; a speed field changed the reachable figure by a third; default_speed changed nothing on a classified road layer",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/logistics_tools.py"
+    ],
+    "guards": [
+      "tests/test_access_speed_basis.py::TestAccessSpeedBasis::test_assumed_class_speeds_say_default_speed_barely_matters_and_how_to_change_the_speeds",
+      "tests/test_population_access_gap_speed_live.py::TestAccessGapSpeeds::test_identical_calls_give_identical_figures",
+      "tests/test_population_access_gap_speed_live.py::TestAccessGapSpeeds::test_the_reply_says_what_the_figure_rests_on"
+    ],
+    "hand_verified": "CI only (real QGIS 4.2.2, a synthetic street grid). That a model now stops re-calling after reading speed_basis is not shown: no model was run.",
+    "hand_row": "D4-network-access"
+  },
+  {
+    "id": "tool-choice-eval-harness",
+    "feature": "tools/eval_tool_choice.py sends each runbook row's prompt, the tools the router would offer and the real system prompt to a provider through the plugin's own client (one turn, no QGIS) and records which tool the model called first: pass, asked (no tool call) or wrong, per row and repeat, with a markdown summary. The key comes from the environment and is never printed or saved. It measures only the first move; arguments and later steps are not tested",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "tools/eval_tool_choice.py"
+    ],
+    "guards": [
+      "tests/test_eval_tool_choice.py::TestRun::test_each_row_and_repeat_is_one_call_with_the_offered_tools_and_a_verdict",
+      "tests/test_eval_tool_choice.py::TestClientAndCli::test_the_key_is_never_printed_or_written",
+      "tests/test_eval_tool_choice.py::TestRequest::test_the_request_carries_the_routers_tools_and_a_system_prompt_built_for_them"
+    ],
+    "hand_verified": "CI only, with a scripted client. It has never been run against a real model: no key was available to the developer (the owner declined to provide one).",
+    "hand_row": null
   }
 ]
 }

@@ -18,6 +18,7 @@ preference, not a replacement.
 """
 
 import contextlib
+import difflib
 import re
 from .registry import register_tool
 from ._layer_checks import degrees_value_problem
@@ -485,6 +486,37 @@ def single_value_message(alg_id, value):
 
 
 _EMPTY_HINT_ALGORITHM_IDS = frozenset({"native:extractbyexpression", "native:extractbylocation"})
+_SCAN_FEATURE_CAP = 50_000         # features read to look for a typed value in every text field
+_NEAR_CUTOFF = 0.75                # difflib ratio for "close to" (Taiz / Taizz / Ta'izz score above it)
+
+
+def expression_literals(expression):
+    """The quoted text values in a QGIS expression ('Taiz' in "ADM2_EN" = 'Taiz'), with '' unescaped, in order, no repeats. Pure."""
+    out = []
+    for raw in re.findall(r"'((?:[^']|'')*)'", str(expression or "")):
+        value = raw.replace("''", "'")
+        if value.strip() and value not in out:
+            out.append(value)
+    return out
+
+
+def literal_matches(literal, counts_by_field):
+    """Where a typed value really lives. `counts_by_field` is {field: {value: how many features hold it}}. Returns {"exact": [(field, n), ...] (the same text, any case),
+    "near": [(field, value), ...] (close spellings, at most three per field)}. Pure.
+
+    DEF-22 (owner's Taiz run, 2026-11-01): the cause of two 0-feature results was never known. The likeliest one is a value typed against the WRONG FIELD: 'Taiz' is a governorate, so
+    "ADM2_EN" = 'Taiz' on a districts layer matches nothing while "ADM1_EN" = 'Taiz' matches the whole governorate. The first hint only listed some values of the field in the expression."""
+    want = str(literal).strip().lower()
+    exact, near = [], []
+    for field, counts in counts_by_field.items():
+        lowered = {}
+        for value, n in counts.items():
+            lowered.setdefault(str(value).strip().lower(), []).append((str(value), n))
+        if want in lowered:
+            exact.append((field, sum(n for _v, n in lowered[want])))
+            continue
+        near.extend((field, lowered[close][0][0]) for close in difflib.get_close_matches(want, list(lowered), n=3, cutoff=_NEAR_CUTOFF))
+    return {"exact": exact, "near": near}
 
 
 def empty_extract_hint(alg_id, facts):
@@ -507,6 +539,17 @@ def empty_extract_hint(alg_id, facts):
             parts.append(f"Values of field '{field}': {shown}{more}.")
         if not facts.get("values") and facts.get("fields"):
             parts.append("Fields available: " + ", ".join(facts["fields"][:30]) + ".")
+        for literal, found in (facts.get("literals") or {}).items():
+            fields_used = set(facts.get("values") or {})
+            elsewhere = [(f, n) for f, n in found.get("exact", []) if f not in fields_used]
+            if elsewhere and not [1 for f, _n in found.get("exact", []) if f in fields_used]:
+                places = "; ".join(f"field '{f}' ({n} feature{'s' if n != 1 else ''})" for f, n in elsewhere[:4])
+                parts.append(f"'{literal}' is not a value of the field(s) in the expression, but it IS a value of {places}: the filter probably names the wrong field.")
+            elif found.get("near"):
+                alike = "; ".join(f"'{v}' in field '{f}'" for f, v in found["near"][:4])
+                parts.append(f"No feature holds exactly '{literal}'. Close spellings: {alike}.")
+            elif not found.get("exact"):
+                parts.append(f"'{literal}' is not a value of any text field of {name}.")
         parts.append("Check the spelling and case of the value and that the field name is quoted with double quotes.")
     elif alg_id in ("native:extractbylocation", "native:selectbylocation"):
         other = facts.get("other_name") or "the comparison layer"
@@ -543,6 +586,20 @@ def _gather_empty_extract_facts(alg_id, params):
                             break
                     values[field] = sorted(seen, key=str)
             facts["values"] = values
+            literals = expression_literals(expression)
+            if literals:
+                counts = {}
+                text_fields = [f.name() for f in layer.fields() if f.typeName().lower() in ("string", "text", "varchar", "character varying")][:20]
+                for n_seen, feature in enumerate(layer.getFeatures()):
+                    if n_seen >= _SCAN_FEATURE_CAP:
+                        break
+                    for field in text_fields:
+                        value = feature[field]
+                        if isinstance(value, str) and value.strip():
+                            bucket = counts.setdefault(field, {})
+                            if len(bucket) < 5000 or value in bucket:
+                                bucket[value] = bucket.get(value, 0) + 1
+                facts["literals"] = {lit: literal_matches(lit, counts) for lit in literals[:4]}
         else:
             other = params.get("INTERSECT")
             facts.update(other_name=other.name(), other_count=other.featureCount(), crs_other=other.crs().authid())

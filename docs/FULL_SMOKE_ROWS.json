@@ -178,7 +178,9 @@
   "style-profiles": "an offline registry of colour choices plus colour maths, checked against published answers; nothing draws from it yet, so there is nothing to look at in QGIS until a later package uses it",
   "style-looks": "an offline registry of colour and legend choices checked against the published legend and hand-computed values; the picture check is row C20, which looks at what the tool draws from it",
   "processing-scratch-layer-note": "a note in a tool reply that the model reads; no screen shows it, and no prompt reliably makes a model leave a scratch layer behind; covered offline by tests/test_processing_allowlist_tools.py",
-  "live-tests-cannot-skip-themselves-with-an-object-repr": "a check on the test code and the CI runner itself; there is nothing to run in QGIS, and an offline test plants the faulty skip to prove it is caught"
+  "live-tests-cannot-skip-themselves-with-an-object-repr": "a check on the test code and the CI runner itself; there is nothing to run in QGIS, and an offline test plants the faulty skip to prove it is caught",
+  "overpass-fallback-seen-over-real-http": "a hermetic test of the fallback logic against local servers; whether the two public backup servers answer needs a machine that can reach them (DEF-7 stays open for that)",
+  "tool-choice-eval-harness": "a developer tool with its own offline tests; its output is the evidence a hand row would otherwise collect, and it is run with a provider key (OWN-15)"
  },
  "rows": [
   {
@@ -395,7 +397,8 @@
     "empty-extract-says-why",
     "turn-wrap-up-answer-round",
     "heldout-long-request-replay",
-    "find-tools-synonyms"
+    "find-tools-synonyms",
+    "empty-extract-points-at-the-wrong-field"
    ],
    "needs": "person, a real model and internet (Overpass)",
    "starts_from": "A new empty project; a fresh chat (see EVIDENCE_HOWTO.txt, 'Fresh chat'), 'Save an evidence folder for each request' ticked in Settings; SAVE the project into results\\outputs\\B4-long-request\\ before the first request (the plugin writes its evidence folder next to a saved project; an unsaved project leaves none)",
@@ -1247,7 +1250,8 @@
    "covers": [
     "access-gap-uses-the-named-speed-field",
     "matrix-access-legs",
-    "classify-counts-access-leg"
+    "classify-counts-access-leg",
+    "access-gap-says-what-its-speed-rests-on"
    ],
    "needs": "person and a real model",
    "starts_from": "A new project with smoke_roads, smoke_facilities, smoke_points_4326 and smoke_admin_dup loaded from 3_test_files\\smoke_network.gpkg and smoke_dem.tif as the population stand-in; a fresh chat (see EVIDENCE_HOWTO.txt, 'Fresh chat'), 'Save an evidence folder for each request' ticked in Settings; SAVE the project into results\\outputs\\D4-network-access\\ before the first request (the plugin writes its evidence folder next to a saved project; an unsaved project leaves none)",
