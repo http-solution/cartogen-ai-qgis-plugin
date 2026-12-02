@@ -155,6 +155,7 @@ SETTINGS_HOSTED_VIA_QGIS_NETWORK = "cartogen_ai/hosted_requests_via_qgis"
 # (rc7 smoke test F22: a 103 MB extract was fetched with no question). Default 50 (owner decision
 # 2026-09-30; it was a fixed 150 before). Adjustable in QGIS's advanced settings.
 SETTINGS_LOCAL_DATA_ASK_ABOVE_MB = "cartogen_ai/local_data_ask_above_mb"
+SETTINGS_OVERPASS_MIRRORS = "cartogen_ai/overpass_mirrors"      # default on: try two backup OpenStreetMap (Overpass) servers when the main one is busy; the area asked about goes to them (DEF-7)
 
 # Per-turn limits (rc7 smoke test F10: a session used ~1.86M tokens over 102 calls). The tool-call cap defaults to
 # the long-standing MAX_ITERATIONS (20); the token budget defaults to 0 = no limit, because no measured figure

@@ -224,7 +224,8 @@
     "cli-providers-opt-in-settings",
     "settings-api-provider-test-button",
     "cli-account-safeguards",
-    "typed-key-works-when-the-auth-store-cannot-read-it-back"
+    "typed-key-works-when-the-auth-store-cannot-read-it-back",
+    "overpass-backup-servers-switch-in-settings"
    ],
    "needs": "QGIS only; no key needed (a bad key is part of the row)",
    "starts_from": "QGIS with the plugin installed, any project",

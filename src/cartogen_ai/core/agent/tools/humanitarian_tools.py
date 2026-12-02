@@ -323,12 +323,14 @@ _OVERPASS_MIRRORS = (
 
 
 def _overpass_mirrors_enabled():
-    """True unless the user turned mirrors off (QgsSettings cartogen_ai/overpass_mirrors, default on). Outside QGIS: on."""
+    """True unless the user turned mirrors off (Settings > backup map-data servers; QgsSettings cartogen_ai/overpass_mirrors, default on). Outside QGIS: on."""
     if not QGIS_AVAILABLE:
         return True
     try:
         from qgis.core import QgsSettings
-        return bool(QgsSettings().value("cartogen_ai/overpass_mirrors", True, type=bool))
+
+        from ....infrastructure.settings_keys import SETTINGS_OVERPASS_MIRRORS
+        return bool(QgsSettings().value(SETTINGS_OVERPASS_MIRRORS, True, type=bool))
     except Exception:
         return True
 
