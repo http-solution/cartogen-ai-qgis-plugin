@@ -67,7 +67,11 @@ class TestProjectSettingsLive(unittest.TestCase):
         self.assertEqual(out["now"]["area_units"], "Hectares")
         self.assertEqual(QgsProject.instance().distanceUnits().name, "Kilometers")
         self.assertEqual(QgsProject.instance().areaUnits().name, "Hectares")
-        self.assertIn("WGS84", out["now"]["ellipsoid"].upper())
+        # LR-8: stored under the acronym Project Properties lists, so the dialog shows it selected (a bare 'WGS84' is not in that list and showed None / Planimetric)
+        from qgis.core import QgsEllipsoidUtils
+        self.assertEqual(out["now"]["ellipsoid"], "EPSG:7030")
+        self.assertIn(out["now"]["ellipsoid"], set(QgsEllipsoidUtils.acronyms()))
+        self.assertIn("EPSG:7030", out["ellipsoid_note"])
         self.assertIn("not an ellipsoid", set_project_measurement(ellipsoid="NOTANELLIPSOID")["error"])
         self.assertIn("error", set_project_measurement(distance_units="furlongs"))
         self.assertIn("error", set_project_measurement())
@@ -82,6 +86,21 @@ class TestProjectSettingsLive(unittest.TestCase):
             self.assertEqual(QgsProject.instance().distanceUnits().name, before)
         else:
             self.assertNotEqual(out["now"]["ellipsoid"].upper(), "NONE")                 # QGIS kept it after all: then the report must show it
+
+    def test_the_stored_ellipsoid_survives_save_and_reload_under_its_listed_name(self):
+        """LR-8: set the project CRS, set the ellipsoid, reopen. The reloaded project holds EPSG:7030, the name the dialog selects from."""
+        import os
+        import tempfile
+        from cartogen_ai.core.agent.tools.project_settings_tools import set_project_measurement
+        from qgis.core import QgsEllipsoidUtils
+        QgsProject.instance().setCrs(QgsCoordinateReferenceSystem("EPSG:4326"))
+        self.assertTrue(set_project_measurement(ellipsoid="WGS84").get("success"))
+        path = os.path.join(tempfile.mkdtemp(), "p.qgz")
+        self.assertTrue(QgsProject.instance().write(path))
+        reopened = QgsProject()
+        self.assertTrue(reopened.read(path))
+        self.assertEqual(reopened.ellipsoid(), "EPSG:7030")
+        self.assertIn(reopened.ellipsoid(), set(QgsEllipsoidUtils.acronyms()))
 
     def test_a_decoration_setting_reads_back_from_the_project(self):
         from cartogen_ai.core.agent.tools.project_settings_tools import set_canvas_decoration

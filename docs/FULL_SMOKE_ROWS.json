@@ -127,7 +127,9 @@
    "session": "F",
    "covers": [
     "workflow-file-import",
-    "workflow-file-validator"
+    "workflow-file-validator",
+    "workflow-run-reports-file-step-numbers",
+    "open-workflow-file-menu-to-runner"
    ]
   },
   "W10-import-bad": {
@@ -713,7 +715,8 @@
    "session": "C",
    "title": "Datum transformation list, custom CRS, ellipsoid and units, canvas decorations",
    "covers": [
-    "project-settings-tools"
+    "project-settings-tools",
+    "project-ellipsoid-stored-as-listed-acronym"
    ],
    "needs": "person and a real model",
    "starts_from": "A new empty project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_admin and SAVE the project into results\\outputs\\C11-project-coordinates-and-decorations\\ first (these settings live in the project)",
@@ -866,7 +869,8 @@
    "session": "C",
    "title": "Satellite bands for my area only",
    "covers": [
-    "load-stac-assets"
+    "load-stac-assets",
+    "safety-card-confirm-wording-and-typed-hint"
    ],
    "needs": "person and a real model",
    "starts_from": "A saved project; a fresh chat, 'Save an evidence folder for each request' ticked; load smoke_admin from smoke_data.gpkg",
@@ -891,7 +895,8 @@
    "title": "Pick a persona and read what the assistant can do for it",
    "covers": [
     "data-source-catalogue",
-    "persona-picker-panel"
+    "persona-picker-panel",
+    "persona-panel-not-built-wording"
    ],
    "needs": "person",
    "starts_from": "A fresh QGIS profile or after resetting the Cartogen AI settings; open Cartogen AI Settings",
@@ -1144,7 +1149,7 @@
    "needs": "person, a real model and internet",
    "starts_from": "A new empty project; a fresh chat (see EVIDENCE_HOWTO.txt, 'Fresh chat'), 'Save an evidence folder for each request' ticked in Settings; SAVE the project into results\\outputs\\D1-fetch-live\\ before the first request (the plugin writes its evidence folder next to a saved project; an unsaved project leaves none)",
    "do": "Send in order: (1) show GDACS disaster alerts for Yemen  (2) show GDACS alerts for France last week (an empty result is fine)  (3) fetch UCDP conflict events for Yemen for a date range with no events (for example 1 Jan 1900 to 31 Jan 1900)  (4) geocode Aden and give me its bounding box  (5) fetch the admin level 2 boundaries for Yemen from geoBoundaries, zoom to the layer, then zoom in to one district.",
-   "expect": "(1) only alerts for Yemen. (2)/(3) NO empty layer is added; the reply says nothing matched. If GDACS fails the reply explains it in plain words (a 400 is retried once first). (4) the box is given in both coordinate orders (lon,lat and lat,lon). (5) the boundary layer has a light translucent fill and visible grey borders on top of any basemap, and names appear when you zoom in (not all at once when zoomed out). If you work behind a proxy, a blocked download hop gives a clear reason, not a bare error.",
+   "expect": "(1) only alerts for Yemen. (2)/(3) NO empty layer is added; the reply says nothing matched. If GDACS fails the reply explains it in plain words (a 400 is retried once first). (4) the box is given in both coordinate orders (lon,lat and lat,lon). (5) the boundary layer has a light translucent grey fill with thin white borders between the areas, on top of any basemap (the owner's choice of 2026-10-26), and names appear when you zoom in (not all at once when zoomed out). If you work behind a proxy, a blocked download hop gives a clear reason, not a bare error.",
    "evidence": "snap('D1'); screenshots D1-borders.png (zoomed out) and D1-labels.png (zoomed in) -> results\\screens\\.",
    "files": [],
    "pass_if": "all five as Expect. A provider that is down is Skip for that prompt.",
@@ -1301,7 +1306,8 @@
     "layout-export-report",
     "layout-export-gate",
     "layout-atlas-gate-and-confirm-flow",
-    "model-sees-the-map"
+    "model-sees-the-map",
+    "rename-never-runs-past-the-gate"
    ],
    "needs": "person and a real model (Gemini or Claude for the last step)",
    "starts_from": "a copy of 3_test_files\\smoke_start.qgz opened from the folder 3_test_files (all its data files sit beside it); a fresh chat (see EVIDENCE_HOWTO.txt, 'Fresh chat'), 'Save an evidence folder for each request' ticked in Settings",

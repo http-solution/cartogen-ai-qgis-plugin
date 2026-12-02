@@ -40,6 +40,28 @@ def area_unit_name(word):
     return _unit(word, AREA_UNITS)
 
 
+# Well-known ellipsoid words -> the acronym QGIS's Project Properties list uses (an EPSG code). Hand-checked in the CI QGIS image on 2026-12-01: EPSG:7030 is "WGS 84 (EPSG:7030)" and
+# EPSG:7019 is "GRS 1980 (EPSG:7019)" in QgsEllipsoidUtils.definitions(); the others are the standard EPSG ellipsoid codes and are only used when the live list holds them.
+ELLIPSOID_ALIASES = {"wgs84": "EPSG:7030", "wgs1984": "EPSG:7030", "grs80": "EPSG:7019", "grs1980": "EPSG:7019", "wgs72": "EPSG:7043", "international1924": "EPSG:7022", "intl1924": "EPSG:7022",
+                     "clarke1866": "EPSG:7008", "bessel1841": "EPSG:7004", "airy1830": "EPSG:7001", "krassowsky1940": "EPSG:7024", "krasovsky1940": "EPSG:7024"}
+
+
+def resolve_ellipsoid(text, acronyms):
+    """The acronym to store for an ellipsoid word, or None when it is not (or not known to be) one the dialog lists. `acronyms` is QgsEllipsoidUtils.acronyms(). Pure.
+
+    LR-8 (row C11): set_project_measurement stored the word as typed ('WGS84') and read it back, but Project Properties lists ellipsoids by acronym ('EPSG:7030'), so the dialog
+    found no match and showed None / Planimetric. Reproduced in the CI QGIS image: 'WGS84' is not in QgsEllipsoidUtils.acronyms(), 'EPSG:7030' is, and both survive save and reload."""
+    key = str(text or "").strip()
+    listed = set(acronyms)
+    if key in listed:
+        return key
+    for a in listed:
+        if a.lower() == key.lower():
+            return a
+    alias = ELLIPSOID_ALIASES.get("".join(ch for ch in key.lower() if ch.isalnum()))
+    return alias if alias in listed else None
+
+
 def check_measurement(ellipsoid=None, distance_units=None, area_units=None):
     """Error text for a set_project_measurement request that cannot be run, else None. At least one of the three must be given. Pure."""
     if ellipsoid is None and distance_units is None and area_units is None:

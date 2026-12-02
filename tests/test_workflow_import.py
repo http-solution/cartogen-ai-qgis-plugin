@@ -116,6 +116,19 @@ class TestShownToThePerson(unittest.TestCase):
         self.assertIn("step 3 of 3", wi.result_text(doc, {**stopped, "stopped_at_step": 1}, start_at=3))
         self.assertIn("did not return", wi.result_text(doc, None))
 
+    def test_a_run_started_at_a_later_step_reports_every_step_in_the_files_own_numbers(self):
+        """Walk-through of docs/WORKFLOW_FILES.md, 2026-12-02: starting at step 2 the chat said 'stopped at step 2 of 3: Step 1 (...) is waiting' and
+        'Steps 1-2 were NOT run' -- the runner counts from where the run began. Every number in the text is now the file's."""
+        doc = document()
+        waiting = {"success": False, "completed": 0, "total": 2, "stopped_at_step": 1, "status": "PREVIEW_REQUIRED",
+                   "stopped_because": "Step 1 (get_feature_count) is waiting for the user's confirmation.", "not_run": "Steps 1-2 were NOT run."}
+        text = wi.result_text(doc, waiting, start_at=2)
+        self.assertIn("stopped at step 2 of 3: Step 2 (get_feature_count) is waiting", text)
+        self.assertIn("Steps 2-3 were NOT run.", text)
+        self.assertIn("start at step 3", text)
+        self.assertNotIn("counted from where this run began", text)
+        self.assertIn("Step 1 (get_feature_count) is waiting", wi.result_text(doc, waiting, start_at=1))
+
 
 class TestRunner(unittest.TestCase):
     def run_it(self, execute, start_at=1, mapping=None, doc=None):

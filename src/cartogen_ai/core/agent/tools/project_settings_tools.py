@@ -151,7 +151,8 @@ def set_project_measurement(ellipsoid=None, distance_units=None, area_units=None
         key = ellipsoid.strip()
         if key.upper() != "NONE" and not QgsEllipsoidUtils.ellipsoidParameters(key).valid:
             return {"error": f"'{key}' is not an ellipsoid QGIS knows. Try WGS84 or an EPSG code such as EPSG:7030, or NONE."}
-        project.setEllipsoid("NONE" if key.upper() == "NONE" else key)
+        stored = "NONE" if key.upper() == "NONE" else (ps.resolve_ellipsoid(key, QgsEllipsoidUtils.acronyms()) or key)
+        project.setEllipsoid(stored)
         if key.upper() != "NONE" and project.ellipsoid().upper() == "NONE":         # seen in CI: a project with no coordinate system read back NONE after WGS84 was set
             project.setEllipsoid(before["ellipsoid"])
             return {"error": f"QGIS did not keep the ellipsoid '{key}' (it reads back as NONE) and nothing was changed. A likely reason is that the project has no coordinate system yet: "
@@ -160,8 +161,15 @@ def set_project_measurement(ellipsoid=None, distance_units=None, area_units=None
         project.setDistanceUnits(members["distance"])
     if "area" in members:
         project.setAreaUnits(members["area"])
-    return {"success": True, "now": {"ellipsoid": project.ellipsoid(), "distance_units": project.distanceUnits().name, "area_units": project.areaUnits().name}, "before": before,
-            "note": PROJECT_NOTE}
+    result = {"success": True, "now": {"ellipsoid": project.ellipsoid(), "distance_units": project.distanceUnits().name, "area_units": project.areaUnits().name}, "before": before,
+              "note": PROJECT_NOTE}
+    if ellipsoid is not None and ellipsoid.strip().upper() != "NONE":
+        if project.ellipsoid() != ellipsoid.strip():
+            result["ellipsoid_note"] = (f"Stored as {project.ellipsoid()}, the name QGIS's Project Properties lists, so the dialog shows it selected (you asked for '{ellipsoid.strip()}').")
+        elif project.ellipsoid() not in set(QgsEllipsoidUtils.acronyms()):
+            result["ellipsoid_note"] = (f"'{project.ellipsoid()}' is not an ellipsoid name QGIS's Project Properties lists, so that dialog may show None / Planimetric although measuring uses it. "
+                                        "Use an EPSG code from its list (for example EPSG:7030 for WGS 84) if the dialog must show it.")
+    return result
 
 
 @register_tool(

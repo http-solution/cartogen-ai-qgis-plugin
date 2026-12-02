@@ -1023,6 +1023,26 @@ class TestChatWidgetLive(unittest.TestCase):
         self.assertEqual(agent.task_manager.tasks[0]["status"], "DONE")
         self.assertIn("Confirmed & executed", self._chat_text(ct))
 
+    def test_a_download_card_reads_confirm_and_a_typed_confirm_runs_it(self):
+        """LR-2 (row C17): the Sentinel-2 download card said 'Apply edit' and nothing told the tester typing 'confirm' works. A step that changes nothing
+        (is_destructive False) reads 'Confirm', the card says typing works, and typing 'confirm' runs the pending tool without the model."""
+        agent = _FakeAgent(script=[])
+        dock = self._make_dock(agent)
+        ct = dock.chat_tab_widget
+        agent.task_manager.create_plan("Satellite bands", ["Download Sentinel-2 red and NIR"])
+        task = agent.task_manager.tasks[0]
+        agent.task_manager.set_task_preview(task["id"], code_snippet="gdal.Translate(...)", rationale="Download 2 band window(s), about 38 MB.", is_destructive=False)
+        task["pending_tool"] = "load_stac_assets"
+        task["pending_args"] = {"assets": ["red", "nir"], "confirmed": True}
+        ct._show_safety_gate_in_chat(agent)
+        text = self._chat_text(ct)
+        self.assertIn("Confirm", text)
+        self.assertNotIn("Apply edit", text)
+        self.assertIn("type confirm", text)
+        self._reply(ct, "confirm")
+        self.assertEqual(agent.real_execute_tool_calls, [("load_stac_assets", {"assets": ["red", "nir"], "confirmed": True}, True)])
+        self.assertEqual(agent.client.calls, 0)
+
     def test_safety_gate_card_cancel_link_click_does_not_execute(self):
         agent = _FakeAgent(script=[])
         dock = self._make_dock(agent)

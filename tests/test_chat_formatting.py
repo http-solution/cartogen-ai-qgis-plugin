@@ -664,6 +664,17 @@ class TestSummarizeToolResult(unittest.TestCase):
         self.assertNotIn("Apply edit", card)
         self.assertIn("Apply edit", render_safety_gate_html({"id": "2", "pending_args": {}}, {}))
 
+    def test_a_step_that_changes_nothing_says_confirm_not_apply_edit_and_the_card_says_typing_works(self):
+        """LR-2 (row C17): a download card said 'Apply edit'. A non-destructive step reads 'Confirm'; the typed-confirm hint shows on every card except
+        the cloud-data override, which must be clicked (a typed 'confirm' there is refused by design)."""
+        from cartogen_ai.core.ui.chat_formatting import render_safety_gate_html
+        download = render_safety_gate_html({"id": "3", "is_destructive": False, "pending_args": {}}, {})
+        self.assertIn("&nbsp;Confirm</a>", download)
+        self.assertNotIn("Apply edit", download)
+        self.assertIn("type <b>confirm</b>", download)
+        self.assertIn("Apply edit", render_safety_gate_html({"id": "4", "is_destructive": True, "pending_args": {}}, {}))
+        self.assertNotIn("type <b>confirm</b>", render_safety_gate_html({"id": "5", "egress_override": True, "pending_args": {}}, {}))
+
 
 class TestModelTextCannotForgeInternalLinks(unittest.TestCase):
     """2026-10-11 audit. A reply is model text, and the model reads layer attributes and web results an attacker can write. Before the

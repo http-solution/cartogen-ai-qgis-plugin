@@ -9,6 +9,7 @@ each role stands for, which step to start at) and produces what the runner needs
   * the run result is turned into a plain message for the chat.
 Nothing here runs a tool."""
 import json
+import re
 
 from . import step_runner, workflow_file
 
@@ -102,6 +103,15 @@ def step_rows(document, mapping, operation_of):
     return rows
 
 
+def _in_file_numbers(text, offset):
+    """`text` from the step runner counts steps from where THIS run began; add `offset` so every "Step N" and "Steps N-M" in it uses the file's own numbers.
+    Row W-guide walk-through 2026-12-02: after starting at step 2 the chat said "stopped at step 2 of 3: Step 1 (get_feature_count) is waiting", two numberings in one sentence. Pure."""
+    if not offset:
+        return str(text)
+    text = re.sub(r"\bSteps (\d+)-(\d+)\b", lambda m: f"Steps {int(m.group(1)) + offset}-{int(m.group(2)) + offset}", str(text))
+    return re.sub(r"\bStep (\d+)\b", lambda m: f"Step {int(m.group(1)) + offset}", text)
+
+
 def result_text(document, result, start_at=1):
     """The chat message for a finished (or stopped) run. `result` is what CartogenAi.run_workflow_steps returned. Pure."""
     name = document.get("name", "workflow")
@@ -115,12 +125,12 @@ def result_text(document, result, start_at=1):
         return (f"The workflow '{name}' finished: all {total} step(s) ran" + (f" (steps {start_at} to {start_at + total - 1} of the file)" if offset else "")
                 + ". The steps came from a file; read each result before relying on it.")
     stopped = result.get("stopped_at_step", 0) + offset
-    because = result.get("stopped_because", "stopped")
+    because = _in_file_numbers(result.get("stopped_because", "stopped"), offset)
     lines = [f"The workflow '{name}' stopped at step {stopped} of {len(document.get('steps', []))}: {because}"]
     if result.get("completed"):
         lines.append(f"{result['completed']} step(s) ran before that.")
     if result.get("not_run"):
-        lines.append(result["not_run"].replace("Steps ", "Steps (counted from where this run began) "))
+        lines.append(_in_file_numbers(result["not_run"], offset))
     if result.get("status") == "PREVIEW_REQUIRED":
         lines.append(f"Confirm or cancel the card above. Confirming runs step {stopped} only; to carry on, open the file again and start at step {stopped + 1}.")
     return "\n\n".join(lines)

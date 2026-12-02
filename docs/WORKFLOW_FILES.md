@@ -2,17 +2,19 @@
 
 A **workflow file** is a small text file that records the steps of an analysis so a colleague can read it, point it at their own layers and run it. Colleagues swap them by e-mail, a shared drive or GitHub. A workflow file is **data, not a program**: it lists tool calls, nothing else, and the plugin only ever runs calls from a short reviewed list, through the same checks and confirmations as a request you type yourself.
 
-> **Status (2026-11-02).** Built and merged; the automated tests, including the ones that run in real QGIS in CI, pass. **No person has yet tried it end to end**: how the export card and the import dialog look and read, a file moving between two machines, and the "confirm, then carry on" path are all untried. The checks under each heading say what is known. Tell us what reads badly.
+> **Status (2026-12-02).** Built and merged; the automated tests, including the ones that run in real QGIS in CI, pass. On 2026-12-02 the developer followed every instruction in this guide, step by step, in real QGIS 4.2.2 (Linux, headless, no model) and fixed what did not match (the save folder, the wording about layer names, and the step numbers after "Start at step"). An AI agent ran the export and import rows on the owner's Windows 11 computer (QGIS 4.2.3) on 2026-11-04 and 2026-11-05, and they passed. **No person has yet tried it end to end**: how the export card and the import dialog look and read to a person, a file moving between two machines, and whether someone who has never seen the plugin can follow this guide alone are all untried. Tell us what reads badly.
 
 ## Make one
 
 1. Run your analysis as usual. The plugin records, for every layer it makes, which tool made it, with which settings, from which layers.
 2. Ask: *"export this workflow as a file"* (name the final layer if there are several).
-3. A card shows the **whole file** before anything is written, with where it will be saved (by default the project's `exports/workflows` folder) and which recorded steps were left out and why. Press **Confirm** to write it. Nothing is written before that.
+3. A card shows the **whole file** before anything is written, with the exact path it will be saved to and which recorded steps were left out and why. By default the file goes into the project's `data/20_processed` folder when the project is saved, and into a `cartogen_ai/exports/workflows` folder in your QGIS profile when it is not. Press **Confirm** to write it. Nothing is written before that.
+
+Only steps that **made a layer** are recorded: a count or a look-up you ran is not in the file (the file is plain text, so you can add such a step by hand).
 
 What goes in: the steps in order, the settings of each step, a **role** for every layer the analysis started from (see below), the data sources behind fetched layers (name, address, licence from the plugin's own table, which is not checked against the provider), and two limitations the plugin adds itself.
 
-What never goes in: layer contents, file paths, credentials, your e-mail address. Layer **names** are replaced by roles where they were inputs; a layer name that appears inside a longer text (for example inside a filter expression) is left as it is and the card warns you. Read the card; it is the file.
+What never goes in: layer contents, file paths, credentials, your e-mail address. A layer that was an input is written as a **role**: the steps say `@role`, and the role is labelled with that layer's original name and a description that repeats it ("stands for the layer 'NAME' in the original project"). So the name of an input layer **is** in the file; if a name is private, rename the layer before you export. A layer name that appears inside a longer text (for example inside a filter expression) is left as it is and the card warns you. Read the card; it is the file.
 
 A step is left out, with the reason, when its tool is not on the shareable list (the list is below) or one of its settings looks like a file path or web address. If a left-out step made a layer that a later step needs, that layer becomes a role too, so the colleague supplies it.
 
