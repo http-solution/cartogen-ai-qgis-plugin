@@ -3237,6 +3237,24 @@ def _style_reach_figures(figures, headline, facility_layer):
                         QgsProject.instance().layerTreeRoot().addLayer(lyr)
 
 
+def access_speed_basis(strategy, speed_field, default_speed):
+    """One plain sentence on what the travel limit of population_access_gap rests on, so the figure is never given without it. `speed_field` is the field the service-area run
+    actually used ('assumed_speed_kmh' when assumed road-class speeds were applied). Pure.
+
+    DEF-18 (1.18.4 smoke C5): the reachable figure moved between two runs and the same call was repeated until the loop guard stopped it. Measured 2026-12-02: identical calls give
+    identical figures; the figure changed by a third when a speed field was given, and default_speed changed nothing on a classified road layer, so a model that tried to move the
+    figure with default_speed saw no effect and called again. The reply used to say none of this."""
+    if str(strategy).lower() != "fastest":
+        return ("Reach is by DISTANCE along the roads (metres): no speeds are used, so speed_field and default_speed change nothing here. Use strategy='fastest' with a travel "
+                "time in hours for a time limit.")
+    if speed_field == ASSUMED_SPEED_FIELD:
+        return (f"Reach is by TRAVEL TIME using ASSUMED speeds by road class, not a flat {default_speed:g} km/h: default_speed applies only to roads of unknown class, so changing "
+                "it moves the figure little or not at all. To change the speeds give speed_field (a km/h field on the road layer); report the figure as an estimate and say it rests on assumed speeds.")
+    if speed_field:
+        return (f"Reach is by TRAVEL TIME using the '{speed_field}' field (km/h) where it has a value, otherwise {default_speed:g} km/h; default_speed changes only roads with no value in that field.")
+    return f"Reach is by TRAVEL TIME at a flat {default_speed:g} km/h on every road (the roads carry no class or speed field); default_speed sets that speed."
+
+
 @register_tool(
     "population_access_gap",
     "Compute how many people, and what percentage of a population base, are BEYOND a given travel "
@@ -3402,6 +3420,9 @@ def population_access_gap(facility_layer, road_network_layer, population_raster_
         "pop_reference_year": total_pop_result.get("pop_reference_year"),
         "confidence": "estimate (modeled network reachability + gridded population raster; not field-verified)",
     }
+    result["speed_basis"] = access_speed_basis(strategy, service_result.get("speed_field"), float(default_speed))
+    if service_result.get("notes"):
+        result["speed_notes"] = service_result["notes"]
     if headline != reach_geometry:
         result["headline_fallback"] = (
             f"'{reach_geometry}' could not be computed ({figures[reach_geometry].get('reason')}); the headline uses "

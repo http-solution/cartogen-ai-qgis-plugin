@@ -48,6 +48,9 @@ def urlopen_with_retry(request, timeout, opener=None, max_retries=DEFAULT_MAX_RE
         except urllib.error.HTTPError as e:
             last_exc = e
             if e.code in RETRYABLE_STATUS_CODES and attempt < max_retries:
+                # An HTTPError is also the open response; dropping it unread left its socket for the garbage collector (ResourceWarning in tests/test_overpass_fallback_http.py,
+                # found 2026-12-02). Closed here only when we are going to retry: on the last attempt the caller may still read the body.
+                e.close()
                 time.sleep(backoff_seconds * (attempt + 1))
                 continue
             raise

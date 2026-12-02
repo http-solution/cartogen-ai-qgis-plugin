@@ -16,6 +16,39 @@ class TestEmptyExtractSaysWhy(unittest.TestCase):
         self.assertIn("'Taizz'", hint)
         self.assertIn("spelling and case", hint)
 
+    def test_a_value_typed_against_the_wrong_field_is_found_in_the_right_one(self):
+        """The likeliest cause of the owner's Taiz result: 'Taiz' is a governorate, filtered here on the DISTRICT field."""
+        counts = {"ADM1_EN": {"Taizz": 23, "Aden": 8, "Sana'a": 15}, "ADM2_EN": {"Al Mudhaffar": 1, "Salah": 1, "Sabir Al Mawadim": 1}}
+        found = tools.literal_matches("Taizz", counts)
+        self.assertEqual(found["exact"], [("ADM1_EN", 23)])
+        hint = tools.empty_extract_hint("native:extractbyexpression", {
+            "input_name": "yem_adm2", "input_count": 333, "fields": ["ADM1_EN", "ADM2_EN"], "values": {"ADM2_EN": ["Al Mudhaffar", "Salah"]},
+            "expression": "\"ADM2_EN\" = 'Taizz'", "literals": {"Taizz": found}})
+        self.assertIn("'Taizz' is not a value of the field(s) in the expression, but it IS a value of field 'ADM1_EN' (23 features)", hint)
+        self.assertIn("wrong field", hint)
+
+    def test_a_near_spelling_is_offered(self):
+        found = tools.literal_matches("Taiz", {"NAME": {"Ta'izz": 5, "Aden": 3}})
+        self.assertEqual(found["exact"], [])
+        self.assertEqual(found["near"], [("NAME", "Ta'izz")])
+        hint = tools.empty_extract_hint("native:extractbyexpression", {"input_count": 8, "fields": ["NAME"], "values": {"NAME": ["Aden"]}, "literals": {"Taiz": found}})
+        self.assertIn("Close spellings: 'Ta'izz' in field 'NAME'", hint)
+
+    def test_a_value_that_exists_nowhere_says_so(self):
+        found = tools.literal_matches("Atlantis", {"NAME": {"Aden": 1, "Sanaa": 1}})
+        hint = tools.empty_extract_hint("native:extractbyexpression", {"input_name": "d", "input_count": 2, "fields": ["NAME"], "values": {"NAME": ["Aden", "Sanaa"]}, "literals": {"Atlantis": found}})
+        self.assertIn("'Atlantis' is not a value of any text field of d", hint)
+
+    def test_quoted_values_are_read_from_an_expression_with_escapes_and_no_repeats(self):
+        self.assertEqual(tools.expression_literals("\"a\" = 'Taiz' OR \"b\" = 'O''Brien' OR \"c\" = 'Taiz'"), ["Taiz", "O'Brien"])
+        self.assertEqual(tools.expression_literals("\"pop\" > 100"), [])
+        self.assertEqual(tools.expression_literals(None), [])
+
+    def test_a_value_found_in_the_field_the_expression_uses_is_not_called_the_wrong_field(self):
+        found = tools.literal_matches("Aden", {"ADM1_EN": {"Aden": 8}})
+        hint = tools.empty_extract_hint("native:extractbyexpression", {"input_count": 8, "fields": ["ADM1_EN"], "values": {"ADM1_EN": ["Aden"]}, "literals": {"Aden": found}})
+        self.assertNotIn("wrong field", hint)
+
     def test_a_long_value_list_is_cut(self):
         hint = tools.empty_extract_hint("native:extractbyexpression", {
             "input_count": 50, "values": {"F": [f"v{i}" for i in range(30)]}})
