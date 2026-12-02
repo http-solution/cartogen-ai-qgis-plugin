@@ -16,6 +16,47 @@ def item(**kw):
     return base
 
 
+class TestRelevance(unittest.TestCase):
+    """Live walk-through 2026-12-01: for 'health facilities Yemen' HDX's 'Education Facilities of Yemen' tied 'Health Facilities of Yemen' at the top score, because the
+    ranking looked at licence, freshness and coverage but never at whether the title matched the question."""
+    HEALTH = item(title="Health Facilities of Yemen", name="hotosm_yem_health_facilities")
+    EDUCATION = item(title="Education Facilities of Yemen", name="hotosm_yem_education_facilities")
+    WORLD_BANK = item(title="Yemen, Rep. - Health", name="world-bank-indicators-for-yemen", resources=[{"name": "r", "format": "CSV", "url": "u"}])
+
+    def test_the_search_words_are_the_what_not_the_where_and_not_filler(self):
+        self.assertEqual(dr.query_terms("health facilities Yemen", "Yemen"), ["health", "facility"])
+        self.assertEqual(dr.query_terms("find a dataset of the schools in Sudan", "Sudan"), ["school"])
+        self.assertEqual(dr.query_terms("", None), [])
+
+    def test_a_title_that_matches_every_search_word_is_not_penalised(self):
+        self.assertEqual(dr.relevance_part(self.HEALTH, "health facilities Yemen", "Yemen")[0], 0)
+
+    def test_a_title_missing_one_of_two_words_loses_half_of_thirty_and_says_which(self):
+        penalty, reason = dr.relevance_part(self.EDUCATION, "health facilities Yemen", "Yemen")
+        self.assertEqual(penalty, 15)
+        self.assertIn("health", reason)
+
+    def test_the_health_data_set_now_ranks_above_the_education_one(self):
+        ranked = dr.rank([self.EDUCATION, self.WORLD_BANK, self.HEALTH], TODAY, country="Yemen", query="health facilities Yemen")
+        self.assertEqual(ranked[0]["title"], "Health Facilities of Yemen")
+        self.assertEqual(ranked[0]["ranking"]["score"], 100)
+        self.assertLess(ranked[1]["ranking"]["score"], 100)
+        education = next(r for r in ranked if r["title"].startswith("Education"))
+        self.assertTrue(any("do not mention: health" in w for w in education["ranking"]["why"]))
+
+    def test_no_query_or_only_filler_leaves_the_old_order_and_scores(self):
+        a = dr.rank([self.EDUCATION, self.HEALTH], TODAY, country="Yemen")
+        b = dr.rank([self.EDUCATION, self.HEALTH], TODAY, country="Yemen", query="the data of")
+        self.assertEqual([r["ranking"]["score"] for r in a], [r["ranking"]["score"] for r in b])
+        self.assertEqual([r["ranking"]["score"] for r in a], [100, 100])
+
+    def test_tags_count_and_the_score_never_goes_below_zero(self):
+        tagged = item(title="Dataset 7", tags=[{"name": "health"}, {"name": "facilities"}])
+        self.assertEqual(dr.relevance_part(tagged, "health facilities", None)[0], 0)
+        bare = item(title="Roads", license_title="Custom Terms", metadata_modified="2000-01-01", resources=[], groups=[])
+        self.assertGreaterEqual(dr.rank_item(bare, TODAY, "Yemen", "health facilities")["score"], 0)
+
+
 class TestParts(unittest.TestCase):
     def test_open_unknown_and_non_open_licences(self):
         self.assertEqual(dr.licence_part(item())[0], 40)

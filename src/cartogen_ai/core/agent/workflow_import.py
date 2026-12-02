@@ -58,7 +58,7 @@ def apply_mapping(document, mapping, start_at=1, available=None):
     for role in used_roles(chosen):
         layer = mapping.get(role)
         if not isinstance(layer, str) or not layer.strip():
-            problems.append(f"Choose a layer for the role '{role}'.")
+            problems.append(f"{CHOOSE_PREFIX} '{role}'.")
         elif available is not None and layer not in available:
             problems.append(f"The layer '{layer}' chosen for '{role}' is not in the project.")
     if problems:
@@ -101,6 +101,15 @@ def step_rows(document, mapping, operation_of):
         rows.append({"n": n, "tool": step["tool"], "operation": operation_of(step["tool"]), "note": step.get("note", ""),
                      "arguments": json.dumps(shown, ensure_ascii=False, sort_keys=True)})
     return rows
+
+
+CHOOSE_PREFIX = "Choose a layer for the role"
+
+
+def message_lines(problems, warnings):
+    """The lines under the role choosers: an unchosen role is a 'To do' (it blocks Run, but nothing is wrong yet), every other problem is a 'Problem', then the 'Check' lines. Pure.
+    Walk-through of docs/WORKFLOW_FILES.md 2026-12-02: a file opened for the first time said "Problem: Choose a layer for the role 'x'" before the person had done anything."""
+    return [(f"To do: {p}" if str(p).startswith(CHOOSE_PREFIX) else f"Problem: {p}") for p in problems] + [f"Check: {w}" for w in warnings]
 
 
 def _in_file_numbers(text, offset):

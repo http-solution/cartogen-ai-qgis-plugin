@@ -4073,6 +4073,54 @@
     ],
     "hand_verified": "Developer walk-through 2026-12-02 in real QGIS 4.2.2 (Linux, headless): the real QAction was triggered; only the file picker and the dialog's exec() were stood in. An AI agent ran W9 and W10 on Windows on 2026-11-04. No person has clicked the menu.",
     "hand_row": "Hand-test rows W9-import-good and W10-import-bad"
+  },
+  {
+    "id": "hdx-ranking-penalises-titles-that-miss-the-search-words",
+    "feature": "search_hdx_datasets ranks results by licence, freshness and coverage and now also takes off up to 30 points when the search words (without filler and the country) are missing from a data set's title, name and tags, with a stated reason; for 'health facilities Yemen' the Health Facilities data set outranks Education Facilities. No usable search words, no penalty",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/dataset_ranking.py",
+      "src/cartogen_ai/core/agent/tools/humanitarian_tools.py"
+    ],
+    "guards": [
+      "tests/test_dataset_ranking.py::TestRelevance::test_the_health_data_set_now_ranks_above_the_education_one",
+      "tests/test_dataset_ranking.py::TestRelevance::test_a_title_missing_one_of_two_words_loses_half_of_thirty_and_says_which",
+      "tests/test_dataset_ranking.py::TestRelevance::test_no_query_or_only_filler_leaves_the_old_order_and_scores"
+    ],
+    "hand_verified": "Seen in a developer run 2026-12-01 (live HDX results, real QGIS): Education Facilities tied the top score. The fix is CI only (offline); not re-run against live HDX.",
+    "hand_row": "W5-hdx-ranked"
+  },
+  {
+    "id": "typed-key-works-when-the-auth-store-cannot-read-it-back",
+    "feature": "CredentialManager.save_credential reads the stored key back right after storing it; when QGIS's authentication store cannot return it (no master password entered, prompt cancelled), a copy is kept in memory for this session so the key typed a moment ago works, instead of reading back as empty",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/infrastructure/auth.py"
+    ],
+    "guards": [
+      "tests/test_auth_and_deps.py::TestAuthAndDeps::test_a_key_stored_but_not_readable_back_still_works_this_session",
+      "tests/test_connections_window_live.py::TestConnectionsWindow::test_a_typed_key_changes_the_row_mark_and_ok_saves_the_key_the_choice_and_the_model"
+    ],
+    "hand_verified": "Reproduced 2026-12-02 in real QGIS 4.2.2 (headless, no master password): save returned True, get returned ''. Fixed; the connections-window live test now passes. A real desktop with the master-password prompt was not tried.",
+    "hand_row": "Hand-test rows A1 and A2 (Connections window, key entry)"
+  },
+  {
+    "id": "live-tests-cannot-skip-themselves-with-an-object-repr",
+    "feature": "The CI live runner fails when any live test skips with an object's repr as the reason, and an offline test fails when a live module defines _boot() as returning the QGIS application while treating its value as a skip reason. Six modules (about 50 tests: connections window, CLI provider settings, API test button, persona picker, settings sections, metadata dialog) did that and never ran until 2026-12-02",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "tests/_live_modules.py",
+      "tests/_ci_run_live_tests.py"
+    ],
+    "guards": [
+      "tests/test_live_registration.py::TestObjectReprSkips::test_a_skip_whose_reason_is_an_object_repr_is_reported",
+      "tests/test_live_registration.py::TestObjectReprSkips::test_no_live_module_defines_boot_as_returning_the_application"
+    ],
+    "hand_verified": "CI only. Found by running the modules standalone in the CI image; fixing them made them run for the first time.",
+    "hand_row": null
   }
 ]
 }

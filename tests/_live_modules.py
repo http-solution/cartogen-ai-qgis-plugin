@@ -42,3 +42,17 @@ def live_module_names():
     names = [n for n in ORDER if n in on_disk and n not in EXCLUDED]
     names += [n for n in sorted(on_disk) if n not in names and n not in EXCLUDED]
     return names
+
+
+def object_repr_skips(skipped):
+    """The (test id, reason) pairs among `result.skipped` whose reason is an object's repr ('<qgis._core.QgsApplication object at 0x...>'). Pure.
+
+    Found 2026-12-02: six live modules defined `_boot()` as `return _boot_qgis()`, which is the QgsApplication object, and every test did `why = _boot(); if why: skipTest(why)`. An
+    object is truthy, so ~50 tests (the connections window, the CLI provider settings, the API test button, the persona picker, the settings sections) skipped themselves on every run, CI
+    included, and none had ever executed. A skip whose reason is an object repr is never a real reason."""
+    out = []
+    for test, reason in skipped:
+        text = str(reason)
+        if text.startswith("<") and " object at 0x" in text:
+            out.append((test.id() if hasattr(test, "id") else str(test), text))
+    return out

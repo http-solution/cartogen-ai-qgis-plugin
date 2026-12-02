@@ -7,6 +7,8 @@ The score is a plain sum of three parts, each with a stated reason, so the order
   freshness 0..40   by months since the data set was last changed (metadata_modified; a data set updated "never" or "live" is noted, not scored)
   coverage  0..20   10 when the asked-for country is a listed group; 10 for a spatial file, 5 for a table only (needs a join); sub-national detail is
                     reported, not scored (the record cannot say which place)
+  relevance 0..-30  taken OFF when the search words (without filler and the country) are not in the title, name or tags: a quarter of 30 points per missing
+                    word of four, so "Education Facilities" no longer ties "Health Facilities" for the query "health facilities Yemen" (live walk-through 2026-12-01)
 It ranks what a search returned. It does not check that the file opens, that the licence text is what the owner says, or that the data is correct."""
 import re
 from datetime import date
@@ -110,18 +112,67 @@ def coverage_part(item, country=None):
     return points, "; ".join(bits)
 
 
-def rank_item(item, today, country=None):
+FILLER = frozenset({"a", "an", "the", "of", "in", "on", "for", "and", "or", "to", "from", "with", "near", "all", "any", "find", "show", "get", "me", "my", "data", "dataset", "datasets",
+                    "map", "maps", "layer", "layers", "file", "files", "about", "around", "within", "by", "per", "at", "is", "are"})
+MAX_RELEVANCE_PENALTY = 30
+
+
+def _stem(word):
+    """A crude singular: facilities -> facility, clinics -> clinic. Enough to match a search word to a title; not a language tool. Pure."""
+    if word.endswith("ies") and len(word) > 4:
+        return word[:-3] + "y"
+    if word.endswith("es") and len(word) > 4 and word[-3] in "sxz":
+        return word[:-2]
+    if word.endswith("s") and len(word) > 3 and not word.endswith("ss"):
+        return word[:-1]
+    return word
+
+
+def _words(text):
+    return re.findall(r"[a-z0-9]+", _text(text).lower())
+
+
+def query_terms(query, country=None):
+    """The search words that say WHAT is wanted: no filler, no one-letter words, and not the country (the coverage part already asks for that). Pure."""
+    skip = set(_words(country))
+    terms = []
+    for w in _words(query):
+        if w in FILLER or len(w) < 3 or w in skip:
+            continue
+        s = _stem(w)
+        if s not in terms:
+            terms.append(s)
+    return terms
+
+
+def relevance_part(item, query, country=None):
+    """(penalty 0..30, reason or None). The words of `query` that the title, name and tags do not contain each cost an equal share of 30 points. No usable search words: no penalty. Pure."""
+    terms = query_terms(query, country)
+    if not terms:
+        return 0, None
+    tags = [tag.get("name") if isinstance(tag, dict) else tag for tag in item.get("tags") or []]
+    have = {_stem(w) for w in _words(item.get("title")) + _words(item.get("name")) + [x for tag in tags for x in _words(tag)]}
+    missing = [t for t in terms if t not in have]
+    if not missing:
+        return 0, "the title, name or tags cover the search words (" + ", ".join(terms) + ")"
+    penalty = round(MAX_RELEVANCE_PENALTY * len(missing) / len(terms))
+    return penalty, "the title, name and tags do not mention: " + ", ".join(missing)
+
+
+def rank_item(item, today, country=None, query=None):
     """The ranking fields for one package: score, parts and reasons. Pure."""
     lp, label, lr = licence_part(item)
     fp, months, fr = freshness_part(item, today)
     cp, cr = coverage_part(item, country)
-    return {"score": lp + fp + cp, "licence": label, "months_since_change": months, "why": [lr, fr, cr]}
+    rp, rr = relevance_part(item, query, country)
+    why = [lr, fr, cr] + ([rr] if rr else [])
+    return {"score": max(0, lp + fp + cp - rp), "licence": label, "months_since_change": months, "why": why}
 
 
-def rank(items, today=None, country=None):
+def rank(items, today=None, country=None, query=None):
     """`items` sorted best first with a `ranking` block each; ties keep the search engine's order. Pure given `today`."""
     today = today or date.today()
-    scored = [(rank_item(it, today, country), position, it) for position, it in enumerate(items)]
+    scored = [(rank_item(it, today, country, query), position, it) for position, it in enumerate(items)]
     scored.sort(key=lambda s: (-s[0]["score"], s[1]))
     return [{**it, "ranking": r} for r, _p, it in scored]
 

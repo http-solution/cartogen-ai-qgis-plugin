@@ -16,8 +16,11 @@ except ImportError:
 
 
 def _boot():
+    """None when QGIS is up (the shape every `why = _boot(); if why: skipTest(why)` caller expects). This used to `return _boot_qgis()`, which is the QgsApplication object: truthy,
+    so every test in the module skipped itself with the application's repr as the reason and none ever ran, in CI included (found 2026-12-02)."""
     from tests.test_chat_widget_live import _boot_qgis
-    return _boot_qgis()
+    _boot_qgis()
+    return
 
 
 @unittest.skipUnless(LIVE, "requires real QGIS")

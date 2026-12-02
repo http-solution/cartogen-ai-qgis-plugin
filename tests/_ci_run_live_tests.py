@@ -29,6 +29,14 @@ for _name in live_module_names():
 runner = unittest.TextTestRunner(verbosity=2)
 result = runner.run(suite)
 
+# A test that skips itself with an object's repr as the reason never ran (see tests/_live_modules.object_repr_skips): fail the job rather than count it as a pass.
+from tests._live_modules import object_repr_skips  # noqa: E402
+never_ran = object_repr_skips(result.skipped)
+if never_ran:
+    print(f"{len(never_ran)} live test(s) skipped themselves with an object repr as the reason, so they never ran:")
+    for test_id, reason in never_ran[:20]:
+        print(f"  {test_id}: {reason[:80]}")
+
 # Diagnostic finding, 2026-09-21: exitQgis() alone (below) does NOT eliminate the
 # post-"OK" crash -- reproduced independently on Windows/QGIS 4.2.2 local AND Linux
 # CI, crashing between runner.run() returning and the exitQgis() call even being
@@ -74,4 +82,4 @@ except Exception as e:
     print(f"exitQgis() teardown itself raised: {e!r}")
     teardown_ok = False
 
-sys.exit(0 if (result.wasSuccessful() and teardown_ok) else 1)
+sys.exit(0 if (result.wasSuccessful() and teardown_ok and not never_ran) else 1)

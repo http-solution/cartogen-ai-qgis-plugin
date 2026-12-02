@@ -10,8 +10,14 @@ except ImportError:
 
 
 def _boot():
+    """None when QGIS is up (the shape every `why = _boot(); if why: skipTest(why)` caller expects). This used to `return _boot_qgis()`, which is the QgsApplication object: truthy,
+    so every test in the module skipped itself with the application's repr as the reason and none ever ran, in CI included (found 2026-12-02)."""
     from tests.test_chat_widget_live import _boot_qgis
-    return _boot_qgis()
+    _boot_qgis()
+    return
+
+
+INFO_ONLY = "This computer"      # added by PLAN-053: a read-only description of the machine; the tests below were written before it and every one of them skipped itself until 2026-12-02
 
 
 @unittest.skipUnless(LIVE, "requires real QGIS")
@@ -41,7 +47,7 @@ class TestSettingsSections(unittest.TestCase):
     def test_defaults_collapsed_groups_are_hidden(self):
         dialog = self._dialog()
         titles = {title: body for title, _toggle, body in dialog._collapsibles}
-        self.assertEqual(set(titles), {"Experimental options", "Diagnostic recording"})
+        self.assertEqual(set(titles), {"Experimental options", "Diagnostic recording", INFO_ONLY})
         self.assertTrue(all(body.isHidden() for body in titles.values()))
 
     def test_a_group_opens_itself_when_a_setting_inside_is_on(self):
@@ -51,7 +57,9 @@ class TestSettingsSections(unittest.TestCase):
         settings.setValue(SETTINGS_PLAN_VALIDATION_GATE_ENABLED, True)
         dialog = self._dialog()
         for title, _toggle, body in dialog._collapsibles:
-            self.assertFalse(body.isHidden(), title)
+            if title != INFO_ONLY:                      # "This computer" is a read-only report with no switch inside: it stays closed
+                self.assertFalse(body.isHidden(), title)
+        self.assertTrue(next(b for t, _x, b in dialog._collapsibles if t == INFO_ONLY).isHidden())
 
     def test_the_arrow_toggle_shows_and_hides_the_group(self):
         dialog = self._dialog()
@@ -96,7 +104,8 @@ class TestSettingsSections(unittest.TestCase):
         self.assertEqual(again.layout_masthead_edit.text(), "#123456")
         # the groups that hold the on switches are open, so nothing in effect is hidden
         for title, _toggle, body in again._collapsibles:
-            self.assertFalse(body.isHidden(), title)
+            if title != INFO_ONLY:
+                self.assertFalse(body.isHidden(), title)
 
 
 if __name__ == "__main__":

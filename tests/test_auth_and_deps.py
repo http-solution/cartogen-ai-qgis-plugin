@@ -61,6 +61,39 @@ class TestAuthAndDeps(unittest.TestCase):
         self.assertTrue(result)
         self.assertFalse(CredentialManager.used_session_only_fallback("test_clear_provider"))
 
+    def test_a_key_stored_but_not_readable_back_still_works_this_session(self):
+        """Connections-window live test, 2026-12-02: store succeeded, the load failed (no master password), and the key typed a moment ago read back as ''."""
+        fake_auth_mgr = MagicMock()
+        fake_auth_mgr.isDisabled.return_value = False
+        fake_auth_mgr.storeAuthenticationConfig.return_value = True
+        fake_auth_mgr.loadAuthenticationConfig.return_value = False          # the read-back fails
+        stored = {}
+        fake_settings = MagicMock()
+        fake_settings.value.side_effect = lambda key, default="": stored.get(key, default)
+        fake_settings.setValue.side_effect = stored.__setitem__
+        with patch("cartogen_ai.infrastructure.auth.QGIS_AVAILABLE", True), \
+             patch("cartogen_ai.infrastructure.auth.QgsApplication", create=True) as mock_app, \
+             patch("cartogen_ai.infrastructure.auth.QgsSettings", return_value=fake_settings, create=True), \
+             patch("cartogen_ai.infrastructure.auth.QgsAuthMethodConfig", create=True):
+            mock_app.authManager.return_value = fake_auth_mgr
+            self.assertTrue(CredentialManager.save_credential("test_unreadable_provider", "sk-typed-now"))
+            self.assertEqual(CredentialManager.get_credential("test_unreadable_provider"), "sk-typed-now")
+        CredentialManager._session_credentials.pop("test_unreadable_provider", None)
+
+    def test_a_key_that_reads_back_is_not_copied_to_memory(self):
+        fake_auth_mgr = MagicMock()
+        fake_auth_mgr.isDisabled.return_value = False
+        fake_auth_mgr.storeAuthenticationConfig.return_value = True
+        fake_settings = MagicMock()
+        fake_settings.value.return_value = ""
+        with patch("cartogen_ai.infrastructure.auth.QGIS_AVAILABLE", True), \
+             patch("cartogen_ai.infrastructure.auth.QgsApplication", create=True) as mock_app, \
+             patch("cartogen_ai.infrastructure.auth.QgsSettings", return_value=fake_settings, create=True), \
+             patch("cartogen_ai.infrastructure.auth.QgsAuthMethodConfig", create=True):
+            mock_app.authManager.return_value = fake_auth_mgr
+            CredentialManager.save_credential("test_readable_provider", "sk-readable")
+        self.assertNotIn("test_readable_provider", CredentialManager._session_credentials)
+
     def test_save_after_stale_auth_id_failure_returns_new_value_not_old(self):
         # Real bug, reproduced live 2026-09-16 (see commit 7da0112's message):
         # when storeAuthenticationConfig() fails against a stale/broken auth
