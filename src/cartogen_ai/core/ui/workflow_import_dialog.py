@@ -128,6 +128,6 @@ class WorkflowImportDialog(QDialog):
         _steps, problems = workflow_import.apply_mapping(document, mapping, self._start.value(), available=set(self._layers))
         fit_problems, warnings = workflow_import.compatibility(document, mapping, self._layers.get)
         problems = list(dict.fromkeys(problems + fit_problems))
-        lines = [f"Problem: {p}" for p in problems] + [f"Check: {w}" for w in warnings]
+        lines = workflow_import.message_lines(problems, warnings)
         self._messages.setText("\n".join(lines))
         self._run.setEnabled(not problems)

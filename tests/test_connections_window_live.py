@@ -12,8 +12,11 @@ except ImportError:
 
 
 def _boot():
+    """None when QGIS is up (the shape every `why = _boot(); if why: skipTest(why)` caller expects). This used to `return _boot_qgis()`, which is the QgsApplication object: truthy,
+    so every test in the module skipped itself with the application's repr as the reason and none ever ran, in CI included (found 2026-12-02)."""
     from tests.test_chat_widget_live import _boot_qgis
-    return _boot_qgis()
+    _boot_qgis()
+    return
 
 
 @unittest.skipUnless(LIVE, "requires real QGIS")
@@ -156,7 +159,8 @@ class TestConnectionsWindow(unittest.TestCase):
         self.assertIn("Looked in:", tip)
         self.assertIn("/opt/tools/bin", tip)
         self.assertIn("looked in 2 folders", dialog._detect_labels["claude_cli"].text())
-        self.assertEqual(sum(1 for b in dialog.findChildren(QPushButton) if b.text() == "Browse..."), 2)
+        from cartogen_ai.infrastructure.settings_keys import CLI_PROVIDERS
+        self.assertEqual(sum(1 for b in dialog.findChildren(QPushButton) if b.text() == "Browse..."), len(CLI_PROVIDERS))      # one per CLI page (the count was a fixed 2 before agy_cli was added)
         self.assertEqual([lab for lab in dialog.findChildren(QLabel) if "Gemini CLI" in lab.text()], [], "no Gemini CLI page any more")
 
     def test_a_stale_saved_path_is_replaced_by_the_program_that_was_found(self):

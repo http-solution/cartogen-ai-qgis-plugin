@@ -37,6 +37,15 @@ def _store_auth_config(auth_mgr, config, had_existing_id):
 
 
 
+def _readable_now(auth_mgr, config_id):
+    """True when the stored entry can be loaded back with a non-empty password right now. Never raises."""
+    try:
+        check = QgsAuthMethodConfig()
+        return bool(auth_mgr.loadAuthenticationConfig(config_id, check, True) and check.config("password"))
+    except Exception:
+        return False
+
+
 def credential_fingerprint(provider, key):
     """Opaque digest of provider + key, used only to notice that either changed.
 
@@ -114,6 +123,13 @@ class CredentialManager:
                     if _store_auth_config(auth_mgr, config, bool(existing_auth_id)):
                         settings.setValue(auth_id_setting, config.id())
                         CredentialManager._delete_plaintext_fallback(provider)
+                        if not _readable_now(auth_mgr, config.id()):
+                            # Connections-window live test, first real run 2026-12-02 (headless QGIS, no master password): save_credential reported success, the
+                            # stored key could not be loaded back, and get_credential then returned '' -- a key the person just typed was gone for the session.
+                            # The same happens when the master-password prompt is cancelled at load time. The encrypted entry stays (a later session with the
+                            # password entered reads it); a copy is kept in memory so the key works NOW.
+                            log_warning("The key was stored but QgsAuthManager cannot read it back now (master password not entered?); keeping it in memory for this session", tag="CredentialManager")
+                            CredentialManager._session_credentials[provider] = key_value
                         return True
 
                     # storeAuthenticationConfig failed -- commonly a stale auth ID left

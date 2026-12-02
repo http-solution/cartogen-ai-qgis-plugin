@@ -111,7 +111,7 @@ def search_hdx_datasets(query: str, limit: int = 5, country: str | None = None):
             results = data.get("result", {}).get("results", [])
             from .. import dataset_ranking
             output = []
-            for item in dataset_ranking.rank(results, country=country)[:want]:
+            for item in dataset_ranking.rank(results, country=country, query=query)[:want]:
                 resources = [
                     {"name": r.get("name"), "format": r.get("format"), "url": r.get("url")}
                     for r in item.get("resources", [])

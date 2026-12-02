@@ -4,6 +4,40 @@ import unittest
 from tests import _live_modules as lm
 
 
+class TestObjectReprSkips(unittest.TestCase):
+    class _T:
+        def __init__(self, name):
+            self._n = name
+
+        def id(self):
+            return self._n
+
+    def test_a_skip_whose_reason_is_an_object_repr_is_reported(self):
+        skipped = [(self._T("a"), "<qgis._core.QgsApplication object at 0x7f1c>"), (self._T("b"), "requires real QGIS"), (self._T("c"), "needs PostGIS")]
+        self.assertEqual(lm.object_repr_skips(skipped), [("a", "<qgis._core.QgsApplication object at 0x7f1c>")])
+
+    def test_real_reasons_and_an_empty_list_report_nothing(self):
+        self.assertEqual(lm.object_repr_skips([]), [])
+        self.assertEqual(lm.object_repr_skips([(self._T("x"), "QGIS is not installed")]), [])
+
+    def test_no_live_module_defines_boot_as_returning_the_application(self):
+        """The cause itself: `def _boot(): ... return _boot_qgis()` hands every caller a truthy object where they expect None-or-a-reason."""
+        import os
+        import re
+        here = os.path.dirname(os.path.abspath(__file__))
+        bad = []
+        for name in lm.discovered():
+            with open(os.path.join(here, name + ".py"), encoding="utf-8") as fh:
+                text = fh.read()
+            returns_app = re.search(r"def _boot\(\):[^\n]*\n(?:\s+(?:from|import)[^\n]*\n)*\s+return _boot_qgis\(\)", text)
+            uses_it_as_a_reason = re.search(r"why = _boot\(\)", text)         # a module that only calls _boot() and ignores the value is not affected
+            if returns_app and uses_it_as_a_reason:
+                bad.append(name)
+            if re.search(r"why = _boot_qgis\(\)", text):             # the same fault written inline, without a wrapper
+                bad.append(name)
+        self.assertEqual(bad, [])
+
+
 class TestLiveRegistration(unittest.TestCase):
     def test_every_live_module_runs_or_is_excluded(self):
         names = set(lm.live_module_names())

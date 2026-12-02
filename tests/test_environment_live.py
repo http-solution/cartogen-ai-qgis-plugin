@@ -45,9 +45,7 @@ class TestSettingsSectionLive(unittest.TestCase):
 
     def test_the_section_shows_the_report_and_copy_puts_it_on_the_clipboard(self):
         from tests.test_chat_widget_live import _boot_qgis
-        why = _boot_qgis()
-        if why:
-            self.skipTest(why)
+        _boot_qgis()          # returns the application object, not a skip reason: treating it as one skipped this test on every run until 2026-12-02
         from qgis.PyQt.QtWidgets import QApplication, QPlainTextEdit, QPushButton
         from cartogen_ai.core.ui.settings_dialog import CartogenAiSettingsDialog
         dialog = CartogenAiSettingsDialog()

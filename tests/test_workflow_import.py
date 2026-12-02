@@ -75,6 +75,17 @@ class TestApplyMapping(unittest.TestCase):
         self.assertEqual(wi.used_roles(document()["steps"]), ["facilities", "districts"])
 
 
+class TestMessageLines(unittest.TestCase):
+    def test_an_unchosen_role_is_a_to_do_and_a_real_fault_is_a_problem(self):
+        lines = wi.message_lines(["Choose a layer for the role 'zones'.", "Start at a step from 1 to 2."], ["has point geometry"])
+        self.assertEqual(lines, ["To do: Choose a layer for the role 'zones'.", "Problem: Start at a step from 1 to 2.", "Check: has point geometry"])
+        self.assertEqual(wi.message_lines([], []), [])
+
+    def test_apply_mapping_still_blocks_run_while_a_role_is_unchosen(self):
+        _steps, problems = wi.apply_mapping(document(), {})
+        self.assertTrue(problems and problems[0].startswith(wi.CHOOSE_PREFIX))
+
+
 class TestCompatibility(unittest.TestCase):
     def info(self, table):
         return table.get
