@@ -42,7 +42,8 @@ def _readable_now(auth_mgr, config_id):
     try:
         check = QgsAuthMethodConfig()
         return bool(auth_mgr.loadAuthenticationConfig(config_id, check, True) and check.config("password"))
-    except Exception:
+    except Exception as e:
+        log_warning(f"QgsAuthManager read-back check raised {type(e).__name__}; treating the stored key as unreadable now", tag="CredentialManager")      # class only: never the key
         return False
 
 
