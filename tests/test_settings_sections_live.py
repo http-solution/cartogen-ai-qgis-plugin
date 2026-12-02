@@ -107,6 +107,22 @@ class TestSettingsSections(unittest.TestCase):
             if title != INFO_ONLY:
                 self.assertFalse(body.isHidden(), title)
 
+    def test_the_backup_server_switch_is_on_by_default_saves_off_and_reaches_the_tool(self):
+        """DEF-7: the Overpass mirror fallback sends the queried area to two public servers; its only off switch was a raw QgsSettings value with no control. Now a checkbox."""
+        from cartogen_ai.core.agent.tools.humanitarian_tools import _overpass_mirrors_enabled
+        from cartogen_ai.infrastructure.settings_keys import SETTINGS_OVERPASS_MIRRORS
+        dialog = self._dialog()
+        self.assertTrue(dialog.overpass_mirrors_checkbox.isChecked())
+        self.assertTrue(_overpass_mirrors_enabled())
+        dialog.overpass_mirrors_checkbox.setChecked(False)
+        dialog.accept()
+        self.assertFalse(QgsSettings().value(SETTINGS_OVERPASS_MIRRORS, True, type=bool))
+        self.assertFalse(_overpass_mirrors_enabled())
+        self.assertFalse(self._dialog().overpass_mirrors_checkbox.isChecked())
+        tip = dialog.overpass_mirrors_checkbox.toolTip()
+        self.assertIn("overpass.kumi.systems", tip)
+        self.assertIn("overpass.private.coffee", tip)
+
 
 if __name__ == "__main__":
     unittest.main()

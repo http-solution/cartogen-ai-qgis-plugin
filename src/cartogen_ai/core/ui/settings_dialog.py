@@ -32,6 +32,7 @@ from ...infrastructure.settings_keys import (
     SETTINGS_LAYOUT_DISCLAIMER_TEXT as LAYOUT_DISCLAIMER_TEXT_KEY,
     SETTINGS_AUTO_OPEN_DOCK as AUTO_OPEN_DOCK_KEY,
     SETTINGS_LOCAL_DATA_ASK_ABOVE_MB as LOCAL_DATA_ASK_ABOVE_MB_KEY,
+    SETTINGS_OVERPASS_MIRRORS as OVERPASS_MIRRORS_KEY,
 )
 from .connections_catalog import PROVIDERS, _CLI_PROVIDERS
 from .theme_palette import extract_theme_palette as _extract_theme_palette
@@ -284,6 +285,13 @@ class CartogenAiSettingsDialog(QDialog):
             "Downloads larger than this (or of unknown size, or on a metered connection) ask you first. "
             "Default 50 MB; 'always ask' asks for every download.")
         limits_form.addRow("Ask before downloads larger than:", self.local_data_ask_spin)
+        self.overpass_mirrors_checkbox = QCheckBox("Try backup OpenStreetMap servers when the main one is busy")
+        self.overpass_mirrors_checkbox.setChecked(self.settings.value(OVERPASS_MIRRORS_KEY, True, type=bool))
+        self.overpass_mirrors_checkbox.setToolTip(
+            "OpenStreetMap's main data server sometimes answers 'busy' or 'bad gateway'. When this is on, the plugin tries two public backup servers "
+            "(overpass.kumi.systems and overpass.private.coffee) after the main one fails, and the area you asked about is sent to whichever answers. "
+            "Turn it off to send OpenStreetMap queries to the main server only: a busy server then means an error instead of a retry elsewhere.")
+        limits_form.addRow("Backup servers:", self.overpass_mirrors_checkbox)
         behaviour_col.addLayout(limits_form)
         layouts_col.addLayout(layout_form)
 
@@ -555,6 +563,7 @@ QPushButton#settingsCancelButton {{
         self.settings.setValue(LAYOUT_DISCLAIMER_ENABLED_KEY, self.layout_disclaimer_checkbox.isChecked())
         self.settings.setValue(LAYOUT_DISCLAIMER_TEXT_KEY, self.layout_disclaimer_edit.text().strip())
         self.settings.setValue(LOCAL_DATA_ASK_ABOVE_MB_KEY, self.local_data_ask_spin.value())
+        self.settings.setValue(OVERPASS_MIRRORS_KEY, self.overpass_mirrors_checkbox.isChecked())
         self.settings.setValue(EGRESS_GATE_MODE_KEY, self.egress_gate_mode_combo.currentData())
         self.settings.setValue(EGRESS_GATE_STRICT_KEY, self.egress_gate_strict_checkbox.isChecked())
         write_selection(self.settings, *self.persona_picker.selection())      # R1-2/R1-3: primary and secondary persona; also mirrors the old key

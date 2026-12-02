@@ -4121,6 +4121,22 @@
     ],
     "hand_verified": "CI only. Found by running the modules standalone in the CI image; fixing them made them run for the first time.",
     "hand_row": null
+  },
+  {
+    "id": "overpass-backup-servers-switch-in-settings",
+    "feature": "Settings has a checkbox, on by default, for the backup OpenStreetMap (Overpass) servers that are tried after the main one fails; its tooltip names both hosts (overpass.kumi.systems, overpass.private.coffee) and says the area asked about goes to whichever answers; off sends OpenStreetMap queries to the main server only. The tool reads the same setting key (SETTINGS_OVERPASS_MIRRORS)",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/ui/settings_dialog.py",
+      "src/cartogen_ai/infrastructure/settings_keys.py",
+      "src/cartogen_ai/core/agent/tools/humanitarian_tools.py"
+    ],
+    "guards": [
+      "tests/test_settings_sections_live.py::TestSettingsSections::test_the_backup_server_switch_is_on_by_default_saves_off_and_reaches_the_tool"
+    ],
+    "hand_verified": "CI only (real QGIS 4.2.2 in the CI image, headless). The mirror fallback itself has never been seen working live: the mirrors are not reachable from the developer sandbox.",
+    "hand_row": "A2-settings-connections"
   }
 ]
 }
