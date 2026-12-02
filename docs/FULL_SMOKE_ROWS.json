@@ -127,7 +127,9 @@
    "session": "F",
    "covers": [
     "workflow-file-import",
-    "workflow-file-validator"
+    "workflow-file-validator",
+    "workflow-run-reports-file-step-numbers",
+    "open-workflow-file-menu-to-runner"
    ]
   },
   "W10-import-bad": {

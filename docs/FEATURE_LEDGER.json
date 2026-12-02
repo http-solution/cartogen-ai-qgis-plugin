@@ -4041,6 +4041,38 @@
     ],
     "hand_verified": "Developer run 2026-12-01 in real QGIS 4.2.2 (Linux, headless, scripted calls, no model): no run-without-click path found. The tester's own chat on Windows was not reproduced.",
     "hand_row": "E1-protection-lineage"
+  },
+  {
+    "id": "workflow-run-reports-file-step-numbers",
+    "feature": "When a workflow file is run from a later step (Start at step), the chat message counts every step in the file's own numbers: 'stopped at step 2 of 3: Step 2 (tool) is waiting', 'Steps 2-3 were NOT run', 'start at step 3'. Before, the stop reason and the not-run list used the runner's own count from the start of the run, so one sentence carried two numberings",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/workflow_import.py"
+    ],
+    "guards": [
+      "tests/test_workflow_import.py::TestShownToThePerson::test_a_run_started_at_a_later_step_reports_every_step_in_the_files_own_numbers"
+    ],
+    "hand_verified": "Developer walk-through 2026-12-02 in real QGIS 4.2.2 (Linux, headless, no model): found in the continue-from-step-2 path, fixed, message re-read. NOT a Windows run.",
+    "hand_row": "Hand-test rows W9-import-good and W12-guide (the 'continue after Confirm' path)"
+  },
+  {
+    "id": "open-workflow-file-menu-to-runner",
+    "feature": "Plugins > Cartogen AI > Open workflow file... : the real menu action reads the chosen file, validates it, shows the dialog, and on Run hands the document, the role-to-layer mapping and the Start-at step to the dock's runner; a cancelled picker or dialog runs nothing; a refused file or one over 256 KB shows the refusal dialog and never reaches the runner",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "plugin_main.py",
+      "src/cartogen_ai/core/ui/workflow_import_dialog.py"
+    ],
+    "guards": [
+      "tests/test_open_workflow_file_live.py::TestOpenWorkflowFileLive::test_a_valid_file_reaches_the_runner_with_the_chosen_layer_and_start_step",
+      "tests/test_open_workflow_file_live.py::TestOpenWorkflowFileLive::test_a_cancelled_picker_or_dialog_runs_nothing",
+      "tests/test_open_workflow_file_live.py::TestOpenWorkflowFileLive::test_a_refused_file_builds_the_refusal_dialog_and_never_runs",
+      "tests/test_open_workflow_file_live.py::TestOpenWorkflowFileLive::test_a_file_over_the_size_limit_is_refused_by_size"
+    ],
+    "hand_verified": "Developer walk-through 2026-12-02 in real QGIS 4.2.2 (Linux, headless): the real QAction was triggered; only the file picker and the dialog's exec() were stood in. An AI agent ran W9 and W10 on Windows on 2026-11-04. No person has clicked the menu.",
+    "hand_row": "Hand-test rows W9-import-good and W10-import-bad"
   }
 ]
 }
