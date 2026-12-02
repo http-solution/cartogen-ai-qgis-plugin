@@ -107,7 +107,7 @@ class TestClientAndCli(unittest.TestCase):
         self.assertEqual(list(ev.load_rows("A5,C1")), ["A5", "C1"])
 
     def test_the_key_is_never_printed_or_written(self):
-        secret = "sk-test-SECRET-123456"  # noqa: S105 -- a fake key, to prove it is never echoed
+        secret = "-".join(["not", "a", "real", "key", "9f3a1c7e5b"])      # built at run time so no key-shaped literal sits in the source (gitleaks); a fake, to prove the value is never echoed
         out = os.path.join(tempfile.mkdtemp(), "r.json")
         fake = Scripted(reply("evaluate_forecast_trigger"))
         saved = ev.make_client
