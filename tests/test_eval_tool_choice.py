@@ -42,6 +42,12 @@ class TestPure(unittest.TestCase):
         self.assertEqual(ev.picked_tools(None), [])
         self.assertEqual(ev.picked_tools({"message": {"tool_calls": [{"function": {}}, {}]}}), [])
 
+    def test_asking_in_words_is_accepted_only_for_the_row_that_tests_not_inventing(self):
+        self.assertEqual(ev.grade(["evaluate_forecast_trigger"], [], "S5"), "asked-ok")
+        self.assertEqual(ev.grade(["fetch_building_footprints"], [], "A5"), "asked")
+        self.assertEqual(ev.grade(["evaluate_forecast_trigger"], ["get_layers"], "S5"), "wrong")
+        self.assertEqual(ev.grade(["evaluate_forecast_trigger"], ["evaluate_forecast_trigger"], "S5"), "pass")
+
     def test_grade_passes_on_any_needed_tool_asks_on_none_and_calls_the_rest_wrong(self):
         self.assertEqual(ev.grade(["x", "y"], ["z", "y"]), "pass")
         self.assertEqual(ev.grade(["x"], []), "asked")
@@ -68,7 +74,7 @@ class TestRun(unittest.TestCase):
         results = ev.run(client, ROWS, repeats=2)
         self.assertEqual(len(results), 4)
         self.assertEqual(len(client.requests), 4)
-        self.assertEqual([r["verdict"] for r in results], ["pass", "asked", "pass", "wrong"])
+        self.assertEqual([r["verdict"] for r in results], ["pass", "asked-ok", "pass", "wrong"])      # S5 may answer in words
         self.assertIn("What threshold", results[1]["said"])
         self.assertTrue(all(r["offered"] for r in results))
         self.assertTrue(client.requests[0][1], "the offered tools were passed to the client")
@@ -79,14 +85,21 @@ class TestRun(unittest.TestCase):
         self.assertEqual([r["verdict"] for r in results], ["error", "pass"])
         self.assertIn("overloaded", results[0]["error"])
 
+    def test_a_failure_the_cli_bridge_reports_as_a_reply_is_an_error_not_a_model_answer(self):
+        client = Scripted({"error": "Claude Code CLI not found. Install it and sign in."}, reply("evaluate_forecast_trigger"))
+        results = ev.run(client, {"S5": ROWS["S5"]}, repeats=2)
+        self.assertEqual([r["verdict"] for r in results], ["error", "pass"])
+        self.assertIn("not found", results[0]["error"])
+
     def test_the_summary_counts_passes_and_says_what_the_model_did_instead(self):
         client = Scripted(reply("evaluate_forecast_trigger"), reply(text="which threshold?"), reply("geocode_and_enrich"), reply("get_layers"))
         text = ev.summarize(ev.run(client, ROWS, repeats=2))
-        self.assertIn("| S5 | 1/2 |", text)
+        self.assertIn("| S5 | 2/2 |", text)
+        self.assertIn("ACCEPTED", text)
         self.assertIn("answered in words", text)
         self.assertIn("| A5 | 1/2 |", text)
         self.assertIn("called get_layers", text)
-        self.assertIn("2 of 4 replies called a needed tool", text)
+        self.assertIn("3 of 4 replies called a needed tool", text)
         self.assertIn("arguments and later moves were not tested", text)
 
 
@@ -96,6 +109,11 @@ class TestClientAndCli(unittest.TestCase):
         self.assertIsNone(client)
         self.assertIn("ANTHROPIC_API_KEY", problem)
         self.assertIn("never printed", problem)
+
+    def test_the_cli_provider_needs_no_key_and_builds_a_client(self):
+        client, problem = ev.make_client("claude_cli", env={})
+        self.assertIsNone(problem)
+        self.assertEqual(type(client).__name__, "ClaudeCliClient")
 
     def test_an_unknown_provider_is_refused(self):
         self.assertIn("unknown provider", ev.make_client("nope", env={})[1])

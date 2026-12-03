@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure what a model PICKS: the runbook rows that failed with a weak model, run against a real provider without QGIS and without a person (DEF-17, HT-3, OWN-15).
 
+    python tools/eval_tool_choice.py --provider claude_cli --repeats 3     # a signed-in Claude Code CLI on this machine, no API key
     ANTHROPIC_API_KEY=... python tools/eval_tool_choice.py --provider claude --repeats 3 --out choice_claude.json
     GEMINI_API_KEY=...    python tools/eval_tool_choice.py --provider gemini
     python tools/eval_tool_choice.py --provider claude --rows A5,C1 --model claude-sonnet-5-5
@@ -10,6 +11,9 @@ What it does for each row (the table is tests/test_runbook_rows_tool_offer.py::R
   * sends ONE turn (system prompt, the prompt, the offered tools) to the provider through the plugin's own client, so the model's reply is its first move in the real agent;
   * records which tools it called, or that it called none (it answered in words, usually by asking the user for something a tool would have supplied).
 A row PASSES when the model's first move calls at least one of the tools the row needs. 'asked' means no tool call; 'wrong' means tool calls, none of them a needed one.
+
+Providers: 'claude_cli' drives the Claude Code CLI the plugin's own CLI bridge uses (the model is whatever that CLI is set to; tools are described in the prompt and the reply is parsed, not the API's native
+tool calling), so it measures that path, which is what a user of the bridge gets, and not the API provider. 'claude', 'gemini', 'openrouter' and 'openai' use native tool calling with a key.
 
 What it does NOT do, and no number from it should be reported as more: it runs one turn, so it says nothing about the arguments the model gives, whether the tool then works, or a second move after a
 tool result; it needs no QGIS, so it cannot run a tool; one reply per repeat is a sample of a model that varies, which is why --repeats exists (use 3 or more before believing a row). The key is read
@@ -25,12 +29,16 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
-PROVIDERS = {          # name: (environment variable holding the key, module, class, default model or None for the client's own default)
+PROVIDERS = {          # name: (environment variable holding the key (None: signs in itself), module, class, default model or None for the client's own default)
+    "claude_cli": (None, "cli_bridge", "ClaudeCliClient", None),
     "claude": ("ANTHROPIC_API_KEY", "claude", "ClaudeClient", None),
     "gemini": ("GEMINI_API_KEY", "gemini", "GeminiClient", None),
     "openrouter": ("OPENROUTER_API_KEY", "openrouter", "OpenRouterClient", None),
     "openai": ("OPENAI_API_KEY", "openai", "OpenAIClient", None),
 }
+
+
+ASKING_IS_RIGHT = {"S5": "the row tests that no threshold is invented: asking for the protocol's threshold is the correct answer, and so is calling the tool, which refuses"}
 
 
 def picked_tools(response):
@@ -44,11 +52,14 @@ def picked_tools(response):
     return out
 
 
-def grade(needed, picked):
-    """'pass' when at least one needed tool was called, 'asked' when none was called at all, else 'wrong'. Pure."""
+def grade(needed, picked, row=None):
+    """'pass' when at least one needed tool was called, 'asked' when none was called at all, else 'wrong'. For a row in ASKING_IS_RIGHT an answer in words is 'asked-ok' (counted as a pass,
+    shown separately, with the reason in the summary). Pure."""
     if set(needed) & set(picked):
         return "pass"
-    return "wrong" if picked else "asked"
+    if not picked:
+        return "asked-ok" if row in ASKING_IS_RIGHT else "asked"
+    return "wrong"
 
 
 def build_request(prompt, tools_schema=None):
@@ -72,10 +83,12 @@ def run(client, rows, repeats=1, pause=0.0, max_tokens=1024):
             entry = {"row": row_id, "repeat": repeat, "prompt": prompt, "needed": list(needed), "offered": offered, "picked": [], "verdict": "error", "error": None}
             try:
                 response = client.complete(messages, tools=tools, max_tokens=max_tokens)
+                if isinstance(response, dict) and response.get("error"):         # the CLI bridge reports a failure as a reply, not an exception
+                    raise RuntimeError(str(response["error"]))
                 entry["picked"] = picked_tools(response)
-                entry["verdict"] = grade(needed, entry["picked"])
+                entry["verdict"] = grade(needed, entry["picked"], row_id)
                 text = ((response or {}).get("message") or {}).get("content")
-                if entry["verdict"] == "asked" and text:
+                if entry["verdict"] in ("asked", "asked-ok") and text:
                     entry["said"] = str(text)[:300]
             except Exception as e:                       # a provider failure is data here, not a crash
                 entry["error"] = f"{type(e).__name__}: {str(e)[:200]}"
@@ -92,12 +105,13 @@ def summarize(results):
         by_row.setdefault(r["row"], []).append(r)
     lines = ["| Row | Passed | Needed | What the model did instead |", "|---|---|---|---|"]
     for row, items in by_row.items():
-        passed = sum(1 for r in items if r["verdict"] == "pass")
+        passed = sum(1 for r in items if r["verdict"] in ("pass", "asked-ok"))
         errors = sum(1 for r in items if r["verdict"] == "error")
         other = []
         for r in items:
-            if r["verdict"] == "asked":
-                other.append("answered in words" + (f" ({r['said'][:70]!r})" if r.get("said") else ""))
+            if r["verdict"] in ("asked", "asked-ok"):
+                ok = " - ACCEPTED: " + ASKING_IS_RIGHT[row] if r["verdict"] == "asked-ok" else ""
+                other.append("answered in words" + (f" ({r['said'][:70]!r})" if r.get("said") else "") + ok)
             elif r["verdict"] == "wrong":
                 other.append("called " + ", ".join(r["picked"]))
             elif r["verdict"] == "error":
@@ -105,7 +119,7 @@ def summarize(results):
         unique = list(dict.fromkeys(other))
         lines.append(f"| {row} | {passed}/{len(items)}{f' ({errors} errors)' if errors else ''} | {', '.join(items[0]['needed'])} | {'; '.join(unique) or '-'} |")
     total = len(results)
-    passes = sum(1 for r in results if r["verdict"] == "pass")
+    passes = sum(1 for r in results if r["verdict"] in ("pass", "asked-ok"))
     lines.append("")
     lines.append(f"{passes} of {total} replies called a needed tool. One turn only: arguments and later moves were not tested.")
     return "\n".join(lines)
@@ -117,12 +131,14 @@ def make_client(provider, model=None, env=None):
     if provider not in PROVIDERS:
         return None, f"unknown provider '{provider}'; choose one of: {', '.join(PROVIDERS)}"
     var, module, cls, default_model = PROVIDERS[provider]
-    key = (env.get(var) or "").strip()
-    if not key:
-        return None, f"set {var} in the environment (the key is read from there and never printed or saved)"
     import importlib
     client_cls = getattr(importlib.import_module(f"cartogen_ai.infrastructure.providers.{module}"), cls)
     chosen = model or default_model
+    if var is None:                               # a CLI provider: it uses its own sign-in, there is no key to read
+        return client_cls(model=chosen), None
+    key = (env.get(var) or "").strip()
+    if not key:
+        return None, f"set {var} in the environment (the key is read from there and never printed or saved)"
     return (client_cls(key, chosen) if chosen else client_cls(key)), None
 
 
@@ -139,7 +155,7 @@ def load_rows(selected=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--provider", default="claude", choices=sorted(PROVIDERS))
+    ap.add_argument("--provider", default="claude_cli", choices=sorted(PROVIDERS))
     ap.add_argument("--model", default=None, help="model id (default: the provider client's own default)")
     ap.add_argument("--rows", default=None, help="comma-separated row ids (default: all)")
     ap.add_argument("--repeats", type=int, default=3, help="replies per row (default 3: a model varies)")
