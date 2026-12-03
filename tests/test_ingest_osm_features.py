@@ -311,7 +311,8 @@ class TestOverpassResilience(unittest.TestCase):
         return res, mock_open, mock_sleep
 
     def test_transient_504s_are_retried_inside_the_tool(self):
-        res, mock_open, mock_sleep = self._run([self._http(504), self._http(429), self._http(504), self._ok()])
+        with patch("cartogen_ai.core.agent.tools.humanitarian_tools._overpass_mirrors_enabled", return_value=False):      # the full four-attempt budget applies only with the backups off
+            res, mock_open, mock_sleep = self._run([self._http(504), self._http(429), self._http(504), self._ok()])
         self.assertTrue(res.get("success"), res)
         self.assertEqual(mock_open.call_count, 4)
         self.assertEqual([c.args[0] for c in mock_sleep.call_args_list], [3.0, 6.0, 9.0])
