@@ -311,7 +311,8 @@ class TestOverpassResilience(unittest.TestCase):
         return res, mock_open, mock_sleep
 
     def test_transient_504s_are_retried_inside_the_tool(self):
-        res, mock_open, mock_sleep = self._run([self._http(504), self._http(429), self._http(504), self._ok()])
+        with patch("cartogen_ai.core.agent.tools.humanitarian_tools._overpass_mirrors_enabled", return_value=False):      # the full four-attempt budget applies only with the backups off
+            res, mock_open, mock_sleep = self._run([self._http(504), self._http(429), self._http(504), self._ok()])
         self.assertTrue(res.get("success"), res)
         self.assertEqual(mock_open.call_count, 4)
         self.assertEqual([c.args[0] for c in mock_sleep.call_args_list], [3.0, 6.0, 9.0])
@@ -325,17 +326,17 @@ class TestOverpassResilience(unittest.TestCase):
         self.assertIn("geocoding", res["error"])
 
     def test_a_mirror_answers_when_the_main_server_is_overloaded(self):
-        """DEF-7: four failures on the main server, then the first mirror succeeds (offline: the mirrors were not reachable from the sandbox)."""
+        """DEF-7: two failures on the main server (two attempts when the backups are on), then the first mirror succeeds."""
         with patch("cartogen_ai.core.agent.tools.humanitarian_tools._overpass_mirrors_enabled", return_value=True):
-            res, mock_open, _ = self._run([self._http(504)] * 4 + [self._ok()])
+            res, mock_open, _ = self._run([self._http(504)] * 2 + [self._ok()])
         self.assertTrue(res.get("success"), res)
-        self.assertEqual(mock_open.call_count, 5)
-        self.assertIn("overpass.kumi.systems", mock_open.call_args_list[4].args[0].full_url)
+        self.assertEqual(mock_open.call_count, 3)
+        self.assertIn("overpass.kumi.systems", mock_open.call_args_list[2].args[0].full_url)
 
     def test_every_mirror_failing_still_ends_with_the_stop_message(self):
         with patch("cartogen_ai.core.agent.tools.humanitarian_tools._overpass_mirrors_enabled", return_value=True):
-            res, mock_open, _ = self._run([self._http(504)] * 6)
-        self.assertEqual(mock_open.call_count, 6)
+            res, mock_open, _ = self._run([self._http(504)] * 4)
+        self.assertEqual(mock_open.call_count, 4)                      # two on the main server, one on each backup
         self.assertTrue(res.get("retryable_later"))
 
     def test_mirrors_off_means_the_main_server_only(self):
