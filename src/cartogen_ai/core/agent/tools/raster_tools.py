@@ -12,7 +12,7 @@ from .registry import register_tool
 from ._paths import resolve_output_path
 from ._qgis_enum_compat import resolve_qgis_enum
 from ... import _background_processing as _bg
-from ...logger import log_warning, log_error
+from ...logger import log_warning, log_error, log_event
 from ._layer_checks import require_valid_layer
 
 
@@ -1490,6 +1490,36 @@ def population_unit_problem(layer_name, raster_unit):
     return None
 
 
+MAX_PLAUSIBLE_DENSITY_PER_KM2 = 200_000     # above the densest city cells on record (tens of thousands per km2, peaks near 100,000); a raster value past this is not a density of people
+
+
+def unit_plausibility_warning(raster_unit, band_max, cell_km2):
+    """A warning when the raster's LARGEST value cannot be what raster_unit says, else None. The name check (population_unit_problem) misses a density raster
+    called 'pop.tif'; the values do not lie: as people per cell a value above MAX_PLAUSIBLE_DENSITY_PER_KM2 x cell area would put more people in one cell
+    than any place holds; as people per km2 a value above MAX_PLAUSIBLE_DENSITY_PER_KM2 is not a density. Our own bound, not from a standard. Pure."""
+    if band_max is None or cell_km2 is None or cell_km2 <= 0:
+        return None
+    if raster_unit == "people_per_cell" and band_max > MAX_PLAUSIBLE_DENSITY_PER_KM2 * cell_km2:
+        return (f"The largest cell value is {band_max:,.0f}, more people than one {cell_km2 * 1e6:,.0f} m2 cell can hold (limit about "
+                f"{MAX_PLAUSIBLE_DENSITY_PER_KM2 * cell_km2:,.0f}). This looks like a DENSITY raster (people per km2) read as head-counts; the total may be too high. "
+                "Check the raster's source and pass raster_unit='people_per_km2' if it is a density.")
+    if raster_unit == "people_per_km2" and band_max > MAX_PLAUSIBLE_DENSITY_PER_KM2:
+        return (f"The largest cell value is {band_max:,.0f}, above any real density (about {MAX_PLAUSIBLE_DENSITY_PER_KM2:,} people per km2). "
+                "This looks like a head-count raster (people per cell) read as a density; the total may be far too high. Check the raster's source.")
+    return None
+
+
+def _band_max(raster):
+    """Largest value of band 1, or None when it cannot be read. Needs QGIS."""
+    try:
+        from qgis.core import QgsRasterBandStats
+        stats = raster.dataProvider().bandStatistics(1, QgsRasterBandStats.Stats.Max)
+        return float(stats.maximumValue)
+    except Exception as e:
+        log_event("swallowed_exception", tag="Tools", tool="raster_band_max", error_class=type(e).__name__, error=True)
+        return None
+
+
 def _cell_area_km2(raster):
     """Area of one cell in km2 at the raster's centre (ellipsoidal when the raster is geographic). Needs QGIS."""
     from qgis.core import QgsDistanceArea, QgsGeometry, QgsRectangle
@@ -1559,6 +1589,15 @@ def estimate_population_exposure(population_raster_layer, area_layer, output_lay
             unit_note = (f"Cells are read as people per km2 and multiplied by the cell area ({cell_km2:.6f} km2, measured at the raster's centre; "
                          "for a geographic raster the true cell area changes with latitude, so a large north-south extent is approximate).")
 
+        # The warning is advice on top of a finished sum: a raster whose cell area or statistics cannot be read must not fail the estimate (CI 2026-12-03:
+        # the mocked-QGIS tests in tests/test_raster_tools.py failed when this raised).
+        unit_warning = None
+        try:
+            band_max = _band_max(raster)
+            if band_max is not None:
+                unit_warning = unit_plausibility_warning(raster_unit, band_max, _cell_area_km2(raster))
+        except Exception as e:
+            log_event("swallowed_exception", tag="Tools", tool="raster_unit_warning", error_class=type(e).__name__, error=True)
         name_field = vector.fields()[0].name() if vector.fields().count() > 0 else None
         zones = []
         for feat in _ck.features(vector, "Raster: reading features"):
@@ -1584,6 +1623,7 @@ def estimate_population_exposure(population_raster_layer, area_layer, output_lay
             "total_population": total_population,
             "raster_unit": raster_unit,
             "raster_unit_note": unit_note,
+            **({"raster_unit_warning": unit_warning} if unit_warning else {}),
             "zones_without_value": zones_without_value,
             "overlap_rule": ("Each zone is summed on its own. total_population is the plain sum of the zones, so people "
                              "inside two overlapping zones are counted in both."),

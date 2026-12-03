@@ -62,6 +62,36 @@ def grade(needed, picked, row=None):
     return "wrong"
 
 
+LOOK_FIRST = frozenset({"get_layers", "get_attributes", "get_project_info", "get_layer_info", "get_layer_fields"})
+
+
+def canned_look_result(tool, prompt):
+    """A stand-in answer to a look-first call, built ONLY from words in the prompt: the layer names the user typed (tokens ending in _fixture) exist, and any
+    snake_case word the user typed is a field of them. Favourable by design (the project holds exactly what was asked about), so a second-move pass is an upper
+    bound on what the model does in a real project. Pure."""
+    import re
+    layers = list(dict.fromkeys(re.findall(r"[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_fixture", prompt)))
+    fields = [w for w in dict.fromkeys(re.findall(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+", prompt)) if not w.endswith("_fixture")]
+    if tool == "get_attributes":
+        return {"success": True, "fields": fields, "note": "canned stand-in for the evaluation"}
+    return {"success": True, "layers": [{"name": n, "type": "vector", "fields": fields} for n in layers], "note": "canned stand-in for the evaluation"}
+
+
+def second_move(client, messages, tools, response, prompt, max_tokens):
+    """After a look-first reply, answers every look-first call with the canned result and asks again. Returns the new reply's tool names and text. Pure apart from the client."""
+    message = dict((response or {}).get("message") or {})
+    calls = message.get("tool_calls") or []
+    follow = [*messages, message]
+    for i, call in enumerate(calls):
+        name = ((call or {}).get("function") or {}).get("name")
+        follow.append({"role": "tool", "tool_call_id": (call or {}).get("id") or f"call_{i}", "name": name,
+                       "content": json.dumps(canned_look_result(name, prompt)) if name in LOOK_FIRST else json.dumps({"success": True})})
+    again = client.complete(follow, tools=tools, max_tokens=max_tokens)
+    if isinstance(again, dict) and again.get("error"):
+        raise RuntimeError(str(again["error"]))
+    return picked_tools(again), ((again or {}).get("message") or {}).get("content")
+
+
 def build_request(prompt, tools_schema=None):
     """(messages, offered tools) for one row, exactly as the agent would assemble a first turn: the router's tools and the system prompt built for them. Pure apart from imports."""
     from cartogen_ai.core.agent.prompts import TOOLS_SCHEMA, build_system_prompt
@@ -73,7 +103,7 @@ def build_request(prompt, tools_schema=None):
     return [{"role": "system", "content": system}, {"role": "user", "content": prompt}], tools
 
 
-def run(client, rows, repeats=1, pause=0.0, max_tokens=1024):
+def run(client, rows, repeats=1, pause=0.0, max_tokens=1024, two_turn=False):
     """One result per (row, repeat): {row, repeat, prompt, needed, offered (names), picked, verdict, error}. A provider error is recorded, not raised, so one failure does not end the run."""
     results = []
     for row_id, (prompt, needed) in rows.items():
@@ -90,6 +120,11 @@ def run(client, rows, repeats=1, pause=0.0, max_tokens=1024):
                 text = ((response or {}).get("message") or {}).get("content")
                 if entry["verdict"] in ("asked", "asked-ok") and text:
                     entry["said"] = str(text)[:300]
+                if two_turn and entry["verdict"] == "wrong" and entry["picked"] and set(entry["picked"]) <= LOOK_FIRST:
+                    entry["second_picked"], said = second_move(client, messages, tools, response, prompt, max_tokens)
+                    entry["second_verdict"] = grade(needed, entry["second_picked"], row_id)
+                    if said and entry["second_verdict"] in ("asked", "asked-ok"):
+                        entry["second_said"] = str(said)[:300]
             except Exception as e:                       # a provider failure is data here, not a crash
                 entry["error"] = f"{type(e).__name__}: {str(e)[:200]}"
             results.append(entry)
@@ -120,6 +155,12 @@ def summarize(results):
         lines.append(f"| {row} | {passed}/{len(items)}{f' ({errors} errors)' if errors else ''} | {', '.join(items[0]['needed'])} | {'; '.join(unique) or '-'} |")
     total = len(results)
     passes = sum(1 for r in results if r["verdict"] in ("pass", "asked-ok"))
+    looked = [r for r in results if "second_verdict" in r]
+    if looked:
+        second = sum(1 for r in looked if r["second_verdict"] in ("pass", "asked-ok"))
+        lines.append("")
+        lines.append(f"Look-first replies followed by a second turn (canned layer/field answer built from the prompt's own words): {second} of {len(looked)} then called a needed tool; "
+                     "others: " + (", ".join(sorted({'+'.join(r.get('second_picked') or ['words']) for r in looked if r['second_verdict'] not in ('pass', 'asked-ok')})) or "none"))
     lines.append("")
     lines.append(f"{passes} of {total} replies called a needed tool. One turn only: arguments and later moves were not tested.")
     return "\n".join(lines)
@@ -159,6 +200,7 @@ def main(argv=None):
     ap.add_argument("--model", default=None, help="model id (default: the provider client's own default)")
     ap.add_argument("--rows", default=None, help="comma-separated row ids (default: all)")
     ap.add_argument("--repeats", type=int, default=3, help="replies per row (default 3: a model varies)")
+    ap.add_argument("--two-turn", action="store_true", help="after a look-first reply (get_layers/get_attributes), answer it with a canned result and grade the second move too")
     ap.add_argument("--pause", type=float, default=0.0, help="seconds between calls")
     ap.add_argument("--out", default=None, help="write the full results as JSON here (the key is never written)")
     args = ap.parse_args(argv)
@@ -167,7 +209,7 @@ def main(argv=None):
         print(problem, file=sys.stderr)
         return 2
     rows = load_rows(args.rows)
-    results = run(client, rows, repeats=max(1, args.repeats), pause=args.pause)
+    results = run(client, rows, repeats=max(1, args.repeats), pause=args.pause, two_turn=args.two_turn)
     print(summarize(results))
     if args.out:
         Path(args.out).write_text(json.dumps({"provider": args.provider, "model": getattr(client, "model", args.model), "repeats": args.repeats, "results": results}, indent=1), encoding="utf-8")
