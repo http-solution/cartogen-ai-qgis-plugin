@@ -12,7 +12,7 @@ from .registry import register_tool
 from ._paths import resolve_output_path
 from ._qgis_enum_compat import resolve_qgis_enum
 from ... import _background_processing as _bg
-from ...logger import log_warning, log_error
+from ...logger import log_warning, log_error, log_event
 from ._layer_checks import require_valid_layer
 
 
@@ -1515,7 +1515,8 @@ def _band_max(raster):
         from qgis.core import QgsRasterBandStats
         stats = raster.dataProvider().bandStatistics(1, QgsRasterBandStats.Stats.Max)
         return float(stats.maximumValue)
-    except Exception:
+    except Exception as e:
+        log_event("swallowed_exception", tag="Tools", tool="raster_band_max", error_class=type(e).__name__, error=True)
         return None
 
 
