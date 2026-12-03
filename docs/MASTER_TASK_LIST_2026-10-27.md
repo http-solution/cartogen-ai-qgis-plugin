@@ -152,7 +152,7 @@ One list to follow up and plan from. It replaces the session task list (101 entr
 | HU-1 | HX4 tools once keys exist: Kobo/ODK pull, ACLED, GloFAS/CHIRPS, Logistics Cluster, LandScan. | Blocked on OWN-10. | Claude | OWN-10 | L | P3 | Blocked | gap analysis H10 |
 | HU-2 | JIAF: re-check flag formulas and the Annex 4 reader when OWN-9 material arrives; closing the blockers stays your decision. | Two open validation blockers. | Claude | OWN-9 | M | P3 | Blocked | JIAF2 |
 | HU-3 | travel_time_matrix about 8 minutes on a whole country; optimize_delivery_route builds the graph per stop pair; assumed speeds by road class (only 0.9 percent of Jordan's roads carry a speed). | Performance and realism limits. | Claude | - | L | P3 | In progress | BUG-2026-09-25-3, W-39 |
-| HU-4 | Raster-unit check (people per cell versus density) in population exposure; points into the admin CRS in damage counting; score-write labels. | Result-correctness items in the same class as RM-A. | Claude | RM-A | M | P2 | Blocked | W-40 |
+| HU-4 | Raster-unit check (people per cell versus density) in population exposure; points into the admin CRS in damage counting; score-write labels. | Result-correctness items in the same class as RM-A. | Claude | RM-A | M | P2 | In progress | W-40 |
 | HU-5 | Smaller carry-overs: task-runner callbacks at unload (#167 tail), find_region naming the wrong country, output layers piling up in long sessions. | Known, minor. | Claude | - | M | P3 | In progress | W-41 to W-43 |
 
 ## H. Architecture decisions (deferred, yours)
@@ -223,8 +223,8 @@ Source: the results of the first long computer-use run (seven result parts, 2026
 | Status | Rows |
 |---|---|
 | Closed | 62 |
-| In progress | 51 |
-| Blocked | 13 |
+| In progress | 52 |
+| Blocked | 12 |
 | Waiting on you | 11 |
 | Closed (record) | 2 |
 | **Total** | **139** |
@@ -662,3 +662,4 @@ Newest last. One line per status change; written by `tools/master_list.py set`.
 - 2026-12-03: LR-25 In progress -> In progress. 2026-12-03 measured on the last green run (2026-12-02): whole workflow 7 min, set by the live QGIS job (6 min 47 s); offline jobs 4-6 min on Ubuntu, 5 on Windows; all run in parallel. Sharding the live job could save about 3 min per push but touches the crash-waiver logic that keeps that job green; recommended NOT to do it (gain small, risk to the gate real). Owner call: close as is, or shard.
 - 2026-12-03: DEF-17 In progress -> Closed. 2026-12-03 CLOSED by owner decision. Evidence: Claude CLI bridge measurement, 17/30 first moves called a needed tool, every miss was a look-first call (get_layers/get_attributes), no wrong analysis tool; not the native API or Gemini path, not hand-verified.
 - 2026-12-03: LR-25 In progress -> Closed. 2026-12-03 CLOSED by owner decision as is: whole workflow 7 min (live QGIS job 6 min 47 s); sharding not built (small gain, risk to the crash-waiver logic).
+- 2026-12-03: HU-4 Blocked -> In progress. 2026-12-03 unblocked (RM-A gate is built). Raster-unit check now also reads the raster's largest value (raster_unit_warning; tests/test_unit_plausibility.py; CI only, band-stats read not run on a real raster). Still open: points into the admin CRS in damage counting; score-write labels.

@@ -145,5 +145,37 @@ class TestClientAndCli(unittest.TestCase):
         self.assertEqual(data["results"][0]["verdict"], "pass")
 
 
+class TestTwoTurn(unittest.TestCase):
+    def test_canned_result_uses_only_words_from_the_prompt(self):
+        r = ev.canned_look_result("get_layers", "block roads near bridges_grid_fixture using speed_kmh")
+        self.assertEqual([x["name"] for x in r["layers"]], ["bridges_grid_fixture"])
+        self.assertEqual(r["layers"][0]["fields"], ["speed_kmh"])
+        self.assertEqual(ev.canned_look_result("get_attributes", "x_fixture with a_b")["fields"], ["a_b"])
+
+    def test_a_look_first_reply_gets_a_second_turn_and_is_graded_again(self):
+        class Client:
+            def __init__(self): self.calls = []
+            def complete(self, messages, tools=None, max_tokens=None):
+                self.calls.append(messages)
+                name = "get_layers" if len(self.calls) == 1 else "apply_network_barriers"
+                return {"message": {"role": "assistant", "content": None, "tool_calls": [{"id": "c1", "function": {"name": name, "arguments": "{}"}}]}}
+        c = Client()
+        rows = {"C1": ("block roads near bridges_grid_fixture using speed_kmh", ["apply_network_barriers"])}
+        out = ev.run(c, rows, repeats=1, two_turn=True)[0]
+        self.assertEqual((out["verdict"], out["second_verdict"]), ("wrong", "pass"))
+        self.assertEqual(len(c.calls), 2)
+        self.assertEqual(c.calls[1][-1]["role"], "tool")
+        self.assertIn("1 of 1 then called a needed tool", ev.summarize([out]))
+
+    def test_without_the_flag_there_is_no_second_call(self):
+        class Client:
+            n = 0
+            def complete(self, messages, tools=None, max_tokens=None):
+                Client.n += 1
+                return {"message": {"role": "assistant", "content": None, "tool_calls": [{"function": {"name": "get_layers"}}]}}
+        ev.run(Client(), {"C1": ("x_fixture", ["apply_network_barriers"])}, repeats=1)
+        self.assertEqual(Client.n, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

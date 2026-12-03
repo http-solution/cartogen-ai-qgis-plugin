@@ -4200,9 +4200,25 @@
     "guards": [
       "tests/test_eval_tool_choice.py::TestRun::test_each_row_and_repeat_is_one_call_with_the_offered_tools_and_a_verdict",
       "tests/test_eval_tool_choice.py::TestClientAndCli::test_the_key_is_never_printed_or_written",
+      "tests/test_eval_tool_choice.py::TestTwoTurn::test_a_look_first_reply_gets_a_second_turn_and_is_graded_again",
       "tests/test_eval_tool_choice.py::TestRequest::test_the_request_carries_the_routers_tools_and_a_system_prompt_built_for_them"
     ],
-    "hand_verified": "CI only, with a scripted client. It has never been run against a real model: no key was available to the developer (the owner declined to provide one).",
+    "hand_verified": "CI only with a scripted client; run for real on 2026-12-03 through the Claude Code CLI bridge (17 of 30 first moves called a needed tool; docs/DEF17_tool_choice_claude_cli_2026-12-03.json). Never run against a native API provider: no key was available (the owner declined). --two-turn feeds a canned prompt-derived answer to a look-first reply and grades the second move.",
+    "hand_row": null
+  },
+  {
+    "id": "population-raster-unit-values-check",
+    "feature": "estimate_population_exposure reads the population raster's largest cell value as well as its name: read as people per cell, a value above 200,000 people per km2 times the cell area (more than any place holds in one cell) adds raster_unit_warning saying it looks like a density; read as people per km2, a value above 200,000 adds a warning that it looks like a head-count raster. The bound is our own. It warns, it does not refuse",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/raster_tools.py"
+    ],
+    "guards": [
+      "tests/test_unit_plausibility.py::TestUnitPlausibility::test_a_density_raster_read_as_counts_is_flagged",
+      "tests/test_unit_plausibility.py::TestUnitPlausibility::test_a_normal_count_raster_passes"
+    ],
+    "hand_verified": "CI only, the pure rule. The band-statistics read inside QGIS was not run on a real raster in this change.",
     "hand_row": null
   }
 ]
