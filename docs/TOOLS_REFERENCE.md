@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (348 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (349 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2415,6 +2415,20 @@ Compute disease or incident RATES for areas from a case count and a population: 
 | `min_population` | number | no | Flag areas with a smaller population (default: no population floor). |
 | `min_cases` | integer | no | Flag areas with fewer cases than this (default 5). |
 | `output_layer_name` | string | no | Name of the new layer (default '<layer>_rates'). |
+
+## hecras_depth_compare
+
+### `compare_flood_depth_rasters`
+
+Compare the plugin's flood-depth raster with a flood-depth raster exported from HEC-RAS (RAS Mapper > export depth grid, a GeoTIFF). Give both as raster layer names or file paths. The reference is resampled onto the plugin raster's grid. Reports how well the wet areas agree (fit index, cells wet in only one) and, where both are wet, the depth bias, mean absolute, maximum and RMS difference in metres, against a pass band fixed beforehand (fit at least 0.80, mean absolute depth difference at most 0.15 m; the caller may change it, and the reply says so). Reads files only; changes nothing. Agreement is evidence about the plugin's solver only if HEC-RAS used the same terrain, discharge, boundary and roughness; it is not validation.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `plugin_depth_raster` | string | yes | The plugin's depth raster: a loaded layer name or a file path. |
+| `reference_depth_raster` | string | yes | The HEC-RAS depth raster (GeoTIFF): a loaded layer name or a file path. |
+| `wet_threshold_m` | number | no | Depth at or above which a cell counts as wet (default 0.05 m). |
+| `min_fit` | number | no | Pass band: smallest allowed wet-area fit index, 0 to 1 (default 0.80). |
+| `max_mean_abs_depth_m` | number | no | Pass band: largest allowed mean absolute depth difference, metres (default 0.15). |
 
 ## hecras_exchange_tool
 

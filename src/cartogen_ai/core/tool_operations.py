@@ -130,6 +130,7 @@ TOOL_OPERATION_TYPES = {
     # -- humanitarian_tools.py --
     "search_hdx_datasets": READ,
     "compare_with_hecras_results": READ,    # PLAN-075 C5: reads two result files and reports differences; adds no layer and changes nothing
+    "compare_flood_depth_rasters": READ,    # reads two depth rasters and reports agreement; adds no layer and changes nothing
     "calculate_design_flood": READ,      # PLAN-075 B: pure computation from the caller's stated inputs; adds no layer and changes nothing
     "plan_flood_study_data": READ,       # PLAN-075: answers from coordinates which open sources cover a study area and what only a local authority holds; changes nothing
     "fetch_fts_funding_data": READ,

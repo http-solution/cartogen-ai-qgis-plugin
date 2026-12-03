@@ -4220,6 +4220,22 @@
     ],
     "hand_verified": "CI only, the pure rule. The band-statistics read inside QGIS was not run on a real raster in this change.",
     "hand_row": null
+  },
+  {
+    "id": "hecras-depth-raster-comparison",
+    "feature": "compare_flood_depth_rasters compares the plugin's flood-depth raster with a HEC-RAS depth raster (RAS Mapper export): the reference is resampled bilinearly onto the plugin's grid, then the wet-area fit index (both wet / either wet) and, where both are wet, the depth bias, mean absolute, maximum and RMS difference are reported against a pass band fixed beforehand (fit at least 0.80, mean absolute depth difference at most 0.15 m, our own convention; the caller may change it and the reply says so). It reads files only and says in every reply that agreement is evidence about the solver, not validation",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/hecras_depth_compare.py"
+    ],
+    "guards": [
+      "tests/test_hecras_depth_compare.py::TestDepthAgreement::test_a_shifted_extent_lowers_the_fit_and_fails",
+      "tests/test_hecras_depth_compare.py::TestDepthAgreement::test_depth_bias_is_plugin_minus_reference_on_cells_wet_in_both",
+      "tests/test_hecras_depth_compare.py::TestToolRegistration::test_the_tool_is_registered_with_the_band_and_the_honest_status"
+    ],
+    "hand_verified": "CI only, the statistics. The raster reading and resampling (GDAL) was not run on a real RAS Mapper export: HEC-RAS is not available to the developer.",
+    "hand_row": null
   }
 ]
 }
