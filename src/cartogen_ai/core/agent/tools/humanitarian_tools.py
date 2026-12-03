@@ -309,7 +309,8 @@ def fetch_osm_features(key: str, value: str, bbox: list):
 
 
 _OSM_LINEAR_KEYS = frozenset({"highway", "railway", "waterway", "aerialway"})
-_OVERPASS_RETRIES = 3            # 4 attempts in total
+_OVERPASS_RETRIES = 3            # 4 attempts in total (the whole budget when the backup servers are switched off)
+_OVERPASS_RETRIES_WITH_BACKUPS = 1   # 2 attempts on the main server, then the backups: 4 attempts of 35 s plus waits made ~158 s before the first backup, matching the 90-124 s waits that ended in failure on 2026-11-01; 2 attempts bring it to ~73 s
 _OVERPASS_BACKOFF_SECONDS = 3.0  # waits of 3, 6 and 9 s between them
 # Public community Overpass servers tried once each, in order, after the main server has failed with a transient error (DEF-7: the owner's
 # Taiz runs on 2026-11-01 waited about 90 to 124 s on the main server and then failed). UNVERIFIED: the sandbox that wrote this could not
@@ -578,6 +579,7 @@ def ingest_osm_features_network_phase(
         f'{recurse}'
     )
     url = _OVERPASS_MAIN_URL
+    main_retries = _OVERPASS_RETRIES_WITH_BACKUPS if _overpass_mirrors_enabled() else _OVERPASS_RETRIES
 
     # Retried here, not left to the model. Live-reported 2026-09-24: 4 back-to-back
     # ingest_osm_features calls all got 504, then the model fell back to one-by-one geocoding and
@@ -594,7 +596,7 @@ def ingest_osm_features_network_phase(
             headers={'User-Agent': 'QGIS-AI-Assistant'}
         )
         try:
-            with urlopen_with_retry(req, timeout=35, max_retries=_OVERPASS_RETRIES,
+            with urlopen_with_retry(req, timeout=35, max_retries=main_retries,
                                     backoff_seconds=_OVERPASS_BACKOFF_SECONDS) as response:
                 res_json = json.loads(_read_capped(response).decode("utf-8"))
         except Exception as main_error:

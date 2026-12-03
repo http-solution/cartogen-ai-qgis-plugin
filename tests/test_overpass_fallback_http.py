@@ -65,7 +65,7 @@ class TestOverpassFallbackOverHttp(unittest.TestCase):
     def test_main_down_first_backup_down_second_backup_answers(self):
         result, main, (m1, m2), events = self._run([502], [[504], [200]])
         self.assertTrue(result.get("success"), result)
-        self.assertEqual((len(main.bodies), len(m1.bodies), len(m2.bodies)), (4, 1, 1))                 # main: four attempts; each backup once
+        self.assertEqual((len(main.bodies), len(m1.bodies), len(m2.bodies)), (2, 1, 1))                 # main: two attempts when backups are on; each backup once
         self.assertTrue(any(a and a[0] == "overpass_mirror_used" for a, _k in events))
         self.assertTrue(any(a and a[0] == "overpass_mirror_failed" for a, _k in events))
 
@@ -82,9 +82,14 @@ class TestOverpassFallbackOverHttp(unittest.TestCase):
         self.assertEqual((len(main.bodies), len(m1.bodies), len(m2.bodies)), (1, 0, 0))
 
     def test_a_main_server_that_recovers_on_a_retry_never_reaches_the_backups(self):
+        result, main, (m1,), _events = self._run([504, 200], [[200]])
+        self.assertTrue(result.get("success"), result)
+        self.assertEqual((len(main.bodies), len(m1.bodies)), (2, 0))
+
+    def test_two_failures_on_the_main_server_go_to_the_backup_not_a_third_try(self):
         result, main, (m1,), _events = self._run([504, 504, 200], [[200]])
         self.assertTrue(result.get("success"), result)
-        self.assertEqual((len(main.bodies), len(m1.bodies)), (3, 0))
+        self.assertEqual((len(main.bodies), len(m1.bodies)), (2, 1))
 
     def test_a_bad_query_400_goes_nowhere_else(self):
         result, main, (m1, m2), _events = self._run([400], [[200], [200]])
@@ -100,7 +105,7 @@ class TestOverpassFallbackOverHttp(unittest.TestCase):
         result, main, (m1, m2), _events = self._run([502], [[502], [503]])
         self.assertTrue(result.get("retryable_later"), result)
         self.assertIn("Don't call ingest_osm_features again in this turn", result["error"])
-        self.assertEqual((len(main.bodies), len(m1.bodies), len(m2.bodies)), (4, 1, 1))
+        self.assertEqual((len(main.bodies), len(m1.bodies), len(m2.bodies)), (2, 1, 1))
 
 
 if __name__ == "__main__":
