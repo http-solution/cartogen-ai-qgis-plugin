@@ -1589,7 +1589,15 @@ def estimate_population_exposure(population_raster_layer, area_layer, output_lay
             unit_note = (f"Cells are read as people per km2 and multiplied by the cell area ({cell_km2:.6f} km2, measured at the raster's centre; "
                          "for a geographic raster the true cell area changes with latitude, so a large north-south extent is approximate).")
 
-        unit_warning = unit_plausibility_warning(raster_unit, _band_max(raster), _cell_area_km2(raster))
+        # The warning is advice on top of a finished sum: a raster whose cell area or statistics cannot be read must not fail the estimate (CI 2026-12-03:
+        # the mocked-QGIS tests in tests/test_raster_tools.py failed when this raised).
+        unit_warning = None
+        try:
+            band_max = _band_max(raster)
+            if band_max is not None:
+                unit_warning = unit_plausibility_warning(raster_unit, band_max, _cell_area_km2(raster))
+        except Exception as e:
+            log_event("swallowed_exception", tag="Tools", tool="raster_unit_warning", error_class=type(e).__name__, error=True)
         name_field = vector.fields()[0].name() if vector.fields().count() > 0 else None
         zones = []
         for feat in _ck.features(vector, "Raster: reading features"):
