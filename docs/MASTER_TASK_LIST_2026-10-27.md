@@ -215,7 +215,7 @@ Source: the results of the first long computer-use run (seven result parts, 2026
 | LR-24 | Fewer, cheaper tool calls: measure tool calls and tokens per request on the 12 C26 routing requests and the C16 chart (22 calls), add shortcuts (scalar statistics instead of new layers, one call for a bar chart), and set a budget per request class in a test. | Long chains cost money and time (50-90 s replies in E5) and made the extra layers of LR-7. | Claude | LR-7 | M | P2 | In progress | live run 2026-11-20 |
 | LR-25 | Speed up CI: the offline suite is 7,080 tests (4 to 6 minutes on Ubuntu, 8 on Windows) and the live QGIS job 7: split slow modules, run test groups in parallel, and skip the 51 tests that need the requests library when it is missing. | Every PR waits ten minutes; the sandbox shows 51 expected errors every run. | Claude | - | M | P3 | Closed | live run 2026-11-20 |
 | LR-26 | Generate and check TOOLS_REFERENCE.md in the pre-push script: a changed tool description failed CI three times in one PR because the reference was stale. | The failure was cheap to avoid. | Claude | LR-22 | XS | P2 | Closed | live run 2026-11-20 |
-| LR-27 | Retire the 1.20.0 decision: cut release 1.20.0 (version bump, Help, README, CHANGELOG, counts) with the fixes of 2026-11-20, or decide to hold. Not cut so far. | The fixes and the new tools of R2 are on main but unreleased. | You | LR-13 | XS | P1 | Waiting on you | live run 2026-11-20 |
+| LR-27 | Retire the 1.20.0 decision: cut release 1.20.0 (version bump, Help, README, CHANGELOG, counts) with the fixes of 2026-11-20, or decide to hold. Not cut so far. | The fixes and the new tools of R2 are on main but unreleased. | You | LR-13 | XS | P1 | In progress | live run 2026-11-20 |
 | LR-28 | Stop the live job failing at random on www.gdacs.org: tests/test_humanitarian_full_smoke_live.py (line 732, fetch_gdacs_disaster_alerts for bbox 40,12,50,18) calls the real GDACS API, and on 2026-11-21 it failed with a JSONDecodeError on PR 677 (the job passed on one re-run; nothing in that PR touched GDACS). Make the test tolerate an outage (skip with the error text when the source answers with a non-JSON body) or serve it from a recorded response, and keep one check that the real call works. | One flaky external service turns the whole 'QGIS live tests' check red and costs a re-run; seen once, cause read from the job log, not reproduced. | Claude | - | S | P3 | Closed | live CI run 2026-11-21 (PR 677) |
 
 ## Counts by status
@@ -223,8 +223,8 @@ Source: the results of the first long computer-use run (seven result parts, 2026
 | Status | Rows |
 |---|---|
 | Closed | 65 |
-| In progress | 48 |
-| Waiting on you | 12 |
+| In progress | 49 |
+| Waiting on you | 11 |
 | Blocked | 10 |
 | Closed (record) | 2 |
 | Not started | 2 |
@@ -676,3 +676,4 @@ Newest last. One line per status change; written by `tools/master_list.py set`.
 - 2026-12-04: LEAD-1 In progress -> Closed. 2026-12-04 owner: accept all recommendations (owner pack Part A). Order of PLAN-030 confirmed 2026-11-01; positioning stays working wording until stated publicly.
 - 2026-12-04: LEAD-5 Blocked -> In progress. 2026-12-04 built: docs/BENCHMARK.md (scoring written first), tools/benchmark_report.py, docs/BENCHMARK_RESULTS.md derived from the two Claude CLI runs; tests/test_benchmark_report.py. One provider only (CLI bridge); a per-provider table needs keys. Public page not published.
 - 2026-12-04: LEAD-7 Blocked -> Not started. 2026-12-04 plan written (PLAN-076), measurements recorded; runs with AR-6 as one stage after the 1.20.0 cut (owner decision 2026-12-04). No code yet by design.
+- 2026-12-04: LR-27 Waiting on you -> In progress. 2026-12-04 cut as PRE-RELEASE 1.20.0-rc11 (not stable): version bump, metadata changelog, CHANGELOG, Help, README and counts, all saying plainly it is not hand-tested. 1.20.0 stable follows only after the Stage 1 and 2 hand rows pass (owner decision to hold). Zip not uploaded; upload needs the owner (OWN-12).
