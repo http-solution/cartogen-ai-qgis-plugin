@@ -2103,7 +2103,7 @@
   },
   {
     "id": "persona-picker-panel",
-    "feature": "Settings and the onboarding dialog show two persona dropdowns (primary and an optional secondary) and a read-only readiness panel generated from the persona files: Built and seen working, Available (checked by automatic tests) with the tool, Not built yet with the release, Out of scope and Declined with the reason, the primary first and the secondary under its own title, the guardrails the assistant will follow, and a closing line that every tool stays available whichever persona is chosen; the panel can never say more than the files do (a test checks every capability of every persona appears and nothing is called built unless a file says so); choosing the secondary as the primary drops the secondary; unknown ids fall back to the generalist; the onboarding dialog suggests a persona from the role until the person picks one by hand, and a reopened dialog does not overwrite the stored choice",
+    "feature": "Settings and the onboarding dialog show two persona dropdowns (primary and an optional secondary) and a read-only readiness panel generated from the persona files: Built and seen working, Available (checked by automatic tests) with the tool, Out of scope and Declined with the reason (features that are not built are NOT shown: release 1.20 rule, owner 2026-12-04; they stay in the persona files as roadmap), the primary first and the secondary under its own title, the guardrails the assistant will follow, and a closing line that every tool stays available whichever persona is chosen; the panel can never say more than the files do (a test checks every shown capability of every persona appears, no 'not built' feature or 'due in' release is ever shown, and nothing is called built unless a file says so); choosing the secondary as the primary drops the secondary; unknown ids fall back to the generalist; the onboarding dialog suggests a persona from the role until the person picks one by hand, and a reopened dialog does not overwrite the stored choice",
     "issues": [],
     "since": "1.18.6",
     "sources": [
@@ -2114,7 +2114,8 @@
     ],
     "guards": [
       "tests/test_persona_panel.py::TestSections::test_the_agreed_example_primary_public_health_secondary_logistics",
-      "tests/test_persona_panel.py::TestSections::test_every_capability_of_every_persona_appears_in_its_panel",
+      "tests/test_persona_panel.py::TestSections::test_every_shown_capability_of_every_persona_appears_in_its_panel",
+      "tests/test_persona_panel.py::TestSections::test_no_screen_text_promises_a_feature_that_is_not_built",
       "tests/test_persona_panel.py::TestSections::test_nothing_is_called_built_unless_a_file_says_built",
       "tests/test_persona_picker_live.py::TestPersonaPickerLive::test_the_picker_lists_all_fifteen_personas_and_the_panel_follows_the_choice",
       "tests/test_persona_picker_live.py::TestPersonaPickerLive::test_the_settings_window_embeds_the_picker_and_saves_both_choices",

@@ -45,9 +45,10 @@ class TestApiTestButton(unittest.TestCase):
 
     def test_every_key_based_page_has_a_test_button_and_a_status_line_but_cli_pages_do_not(self):
         dialog = self._dialog()
-        for pv in ("openrouter", "gemini", "ollama", "cartogen"):
+        for pv in ("openrouter", "gemini", "ollama"):
             self.assertIn(pv, dialog._api_test_buttons, pv)
             self.assertIn(pv, dialog._api_status_labels, pv)
+        self.assertNotIn("cartogen", dialog._api_test_buttons)          # the hosted entry is not offered (no gateway exists; release 1.20 rule)
         for pv in ("claude_cli", "codex_cli", "agy_cli"):
             self.assertNotIn(pv, dialog._api_test_buttons, pv)
 
@@ -94,16 +95,11 @@ class TestApiTestButton(unittest.TestCase):
         self.assertIn("Paste the key again", text)
         self.assertNotIn("openrouter", dialog._verified_providers)
 
-    def test_cartogen_reports_nothing_to_test(self):
+    def test_the_hosted_entry_has_no_page_no_key_field_and_no_manage_account_button(self):
         dialog = self._dialog()
-        dialog._key_edits["cartogen"].setText("k")
-        dialog._test_api("cartogen")
-        for t in threading.enumerate():
-            if t is not threading.current_thread() and t.daemon:
-                t.join(timeout=5)
-        # the result arrives through a queued signal; apply it the way the event loop would
-        dialog._on_api_check("cartogen", {"ok": False, "stage": "unavailable", "message": "No hosted gateway is deployed yet.", "models": []})
-        self.assertIn("No hosted gateway", dialog._api_status_labels["cartogen"].text())
+        self.assertNotIn("cartogen", dialog._key_edits)
+        self.assertNotIn("cartogen", dialog._api_status_labels)
+        self.assertTrue(dialog.account_button.isHidden())
 
 
 if __name__ == "__main__":

@@ -46,7 +46,7 @@ class TestPersonaPickerLive(unittest.TestCase):
         self.assertIn("GIS Generalist", picker.readiness_panel.toPlainText())
         picker.set_selection("public_health", "logistics")
         text = picker.readiness_panel.toPlainText()
-        for expected in ("Primary: Public Health / Epidemiology", "Secondary: Logistics / Supply Chain", "Not built yet", "Moran's I", "vehicle routing", "Every tool stays available"):
+        for expected in ("Primary: Public Health / Epidemiology", "Secondary: Logistics / Supply Chain", "Available (checked by automatic tests)", "Moran's I", "Every tool stays available"):
             self.assertIn(expected, text)
         self.assertTrue(picker.readiness_panel.isReadOnly())
 
@@ -93,7 +93,7 @@ class TestPersonaPickerLive(unittest.TestCase):
         dialog.persona_picker.primary_combo.activated.emit(dialog.persona_picker.primary_combo.currentIndex())     # a person's own pick
         dialog.role_combo.setCurrentIndex(dialog.role_combo.findData("urban_planner"))
         self.assertEqual(dialog.persona_picker.selection()[0], "agriculture")                   # the role no longer overwrites it
-        self.assertIn("Not built yet", dialog.persona_picker.readiness_panel.toPlainText())
+        self.assertNotIn("Not built yet", dialog.persona_picker.readiness_panel.toPlainText())        # planned features are never shown (release 1.20 rule)
 
 
 if __name__ == "__main__":

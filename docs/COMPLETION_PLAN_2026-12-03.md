@@ -56,3 +56,7 @@ About 25 rows are yours: credentials, decisions, hand tests on Windows/macOS, up
 1. Owner: run the 16 hand rows plus C30 on Windows and send the Pass/Fail list (Stages 1 and 2).
 2. Claude: fix what failed in a follow-up 1.20.1 if the stable 1.20.0 has already been published by then; if not, the fixes go into 1.20.0 itself.
 3. Owner: keys and data (Stage 5), and the Stage 6 actions the sandbox cannot do.
+
+## The list to follow from 2026-12-04: docs/RELEASE_1.20_TRACKER.md
+
+After a code-level audit (code, tests, ledger, the four open GitHub issues, persona readiness files, the master list and the full git history) every open item is in `docs/RELEASE_1.20_TRACKER.md` (data: `docs/RELEASE_1.20_TRACKER.csv`) with a release gate (MUST, DEFER, INFO), an exact state, an owner and its evidence. The gate command `python tools/release_tracker.py gate` prints every MUST row that is not Done; 1.20.0 is published when it prints nothing. This plan stays as the history of how we got here; the tracker is the list to work from.

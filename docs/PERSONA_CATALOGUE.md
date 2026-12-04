@@ -9,7 +9,7 @@ A persona is a lens, not a gate: it changes which tools are suggested first and 
 | 1 | GIS Generalist | 0 | 5 | 3 | 0 | 0 | 0 |
 | 2 | Humanitarian Aid / Crisis Response | 0 | 6 | 3 | 0 | 0 | 6 |
 | 3 | Engineering / Infrastructure | 0 | 14 | 0 | 1 | 0 | 15 |
-| 4 | Urban Planning / Local Government | 0 | 5 | 5 | 0 | 0 | 5 |
+| 4 | Urban Planning / Local Government | 0 | 6 | 4 | 0 | 0 | 5 |
 | 5 | Logistics / Supply Chain | 0 | 4 | 4 | 1 | 0 | 4 |
 | 6 | Agriculture / Food Security | 0 | 6 | 2 | 0 | 1 | 5 |
 | 7 | Environment / Natural Resources | 0 | 7 | 1 | 0 | 0 | 7 |
@@ -17,7 +17,7 @@ A persona is a lens, not a gate: it changes which tools are suggested first and 
 | 9 | Disaster Risk / Climate Resilience | 0 | 7 | 3 | 0 | 0 | 4 |
 | 10 | Utilities / Energy / Water | 0 | 4 | 3 | 1 | 0 | 4 |
 | 11 | Transport / Mobility | 0 | 4 | 3 | 1 | 0 | 4 |
-| 12 | Public Safety / Security | 0 | 5 | 2 | 1 | 0 | 5 |
+| 12 | Public Safety / Security | 0 | 6 | 1 | 1 | 0 | 5 |
 | 13 | Research / Academia | 0 | 4 | 4 | 1 | 0 | 4 |
 | 14 | Real Estate / Site Selection | 0 | 4 | 5 | 0 | 0 | 5 |
 | 15 | Defense / Intelligence | 0 | 3 | 1 | 1 | 0 | 0 |
@@ -210,13 +210,13 @@ Land use, zoning checks, service catchments, population served and planning scen
 - multi-criteria ranking [calculate_mcda_ranking]
 - HTML dashboard [generate_html_dashboard]
 - splitting a parcel along a line [split_features_by_line]
+- line of sight [viewshed_analysis]
 
 **Not built yet:**
 
 - parcel subdivision by target area - due in R6 (1.24.0)
 - scenario allocation of future land use - due in R6 (1.24.0)
 - planning board layout - due in R6 (1.24.0)
-- line of sight - due in R4 (1.22.0)
 - urban heat island (needs land-surface temperature) - no release planned yet
 
 **Data sources:** OpenStreetMap (Overpass and Geofabrik extracts) (open), Microsoft Global ML Building Footprints (open), WorldPop population rasters (open)
@@ -613,10 +613,10 @@ Incident patterns and response coverage with lawful, aggregated handling of sens
 - sensitive location obfuscation [obfuscate_sensitive_points]
 - Getis-Ord Gi* hotspot test [analyze_hotspots_gi_star]
 - scan statistic [detect_spatial_clusters]
+- viewshed [viewshed_analysis]
 
 **Not built yet:**
 
-- viewshed - due in R4 (1.22.0)
 - patrol brief layout - after the profile packages
 
 **Out of scope:**

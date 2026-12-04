@@ -12,8 +12,16 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "cartogen_ai"
 
 
 class TestEnabledProviders(unittest.TestCase):
-    def test_enabled_set_is_the_agreed_four(self):
-        self.assertEqual(set(ENABLED_PROVIDERS), {"openrouter", "gemini", "ollama", "cartogen"})
+    def test_enabled_set_is_the_three_that_work(self):
+        # "cartogen" (the hosted gateway) is not offered: no gateway is deployed, so it could never work (release 1.20 rule: nothing half done is shown)
+        self.assertEqual(set(ENABLED_PROVIDERS), {"openrouter", "gemini", "ollama"})
+
+    def test_the_hosted_provider_is_not_offered_anywhere_a_user_can_pick_a_provider(self):
+        from cartogen_ai.core.ui.connections_catalog import PROVIDERS
+        from cartogen_ai.core.ui.dock_constants import PROVIDER_CHOICES
+        self.assertNotIn("cartogen", [p["value"] for p in PROVIDERS])
+        self.assertNotIn("cartogen", [c[1] for c in PROVIDER_CHOICES])
+        self.assertEqual(normalize_provider("cartogen"), DEFAULT_PROVIDER)           # a saved choice of the hosted entry falls back to the default
 
     def test_default_is_enabled(self):
         self.assertIn(DEFAULT_PROVIDER, ENABLED_PROVIDERS)
