@@ -42,7 +42,8 @@ def egress_refusal(name, arguments):
             mode=egress_gate.MODE_ENFORCE, provider_is_local=False, tool_name=name, arguments=arguments,
             project_layer_names=[layer.name() for layer in project.mapLayers().values()], get_level=get_level, get_sources=get_sources,
             strict=egress_gate.read_strict(), visible_layer_names=None)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="egress_refusal", error_class=type(_exc).__name__, error=True)
         return egress_gate.check_failed_decision(name)
     if decision is not None and decision.get("action") == "block":
         return decision["result"]
@@ -93,7 +94,8 @@ def layer_sizes(arguments):
             continue
         try:
             count = int(layers[0].featureCount())
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="layer_sizes", error_class=type(_exc).__name__, error=True)
             count = None
         sizes.append((candidate, count))
         if len(sizes) >= mcp_policy.MAX_SIZE_LINES:

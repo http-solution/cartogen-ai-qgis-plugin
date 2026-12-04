@@ -818,7 +818,8 @@ def _geometries_in_crs(geometries, source_crs, target_crs):
     the same or either is unknown. None / empty geometries pass through so the caller still counts them as skipped."""
     try:
         same = (not source_crs.isValid()) or (not target_crs.isValid()) or source_crs == target_crs
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_geometries_in_crs", error_class=type(_exc).__name__, error=True)
         same = True
     if same:
         yield from geometries
@@ -836,7 +837,8 @@ def _geometries_in_crs(geometries, source_crs, target_crs):
         moved = type(geom)(geom)
         try:
             moved.transform(xform)
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_geometries_in_crs", error_class=type(_exc).__name__, error=True)
             yield None            # a point that cannot be transformed is counted as skipped, not placed somewhere wrong
             continue
         yield moved
@@ -922,7 +924,8 @@ def _drop_zonal_helper_fields(layer, names):
             return []
         layer.updateFields()
         return list(names)
-    except Exception:   # a clean-up must never fail the analysis that already succeeded
+    except Exception as _exc:  # a clean-up must never fail the analysis that already succeeded
+        log_event("swallowed_exception", tag="Tools", tool="_drop_zonal_helper_fields", error_class=type(_exc).__name__, error=True)
         return []
 
 

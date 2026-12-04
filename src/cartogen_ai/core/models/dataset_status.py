@@ -122,13 +122,15 @@ def get_dataset_status(layer) -> dict:
         return _default_record()
     try:
         raw = layer.customProperty(DATASET_STATUS_PROPERTY_KEY, "")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="get_dataset_status", error_class=type(_exc).__name__, error=True)
         return _default_record()
     if not isinstance(raw, str) or not raw.strip():
         return _default_record()
     try:
         record = json.loads(raw)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="get_dataset_status", error_class=type(_exc).__name__, error=True)
         return _default_record()
     if not isinstance(record, dict) or "status" not in record:
         return _default_record()

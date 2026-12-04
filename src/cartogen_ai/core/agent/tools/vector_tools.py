@@ -477,7 +477,8 @@ def _extent_to_canvas_crs(canvas, extent, source_crs):
     try:
         transform = QgsCoordinateTransform(source_crs, canvas_crs, QgsProject.instance())
         return transform.transformBoundingBox(extent)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_extent_to_canvas_crs", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -675,7 +676,8 @@ def _ensure_shapefile_encoding(layer, shp_path):
         return None
     try:
         layer.dataProvider().setEncoding("UTF-8")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_ensure_shapefile_encoding", error_class=type(_exc).__name__, error=True)
         return "No .cpg file found and could not override the provider encoding -- attribute values in a non-UTF-8/non-ASCII script may be garbled."
     return "No .cpg file found alongside this shapefile -- assumed UTF-8 instead of the platform default. If attribute text looks garbled, the shapefile may actually be in a different encoding (e.g. Windows-1256 for Arabic)."
 
@@ -767,7 +769,8 @@ def _other_sublayers_note(layer):
     try:
         subs = layer.dataProvider().subLayers() if layer.isValid() else []
         names = [str(s).split("!!::!!")[1] for s in subs if len(str(s).split("!!::!!")) > 1]
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_other_sublayers_note", error_class=type(_exc).__name__, error=True)
         return None
     if len(names) < 2:
         return None
@@ -968,7 +971,8 @@ def _sample_xy_values(file_path, ext, x_field, y_field, delimiter, sheet_name, l
                     ys.append(float(row[y_field]))
                 except (KeyError, TypeError, ValueError):
                     continue
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_sample_xy_values", error_class=type(_exc).__name__, error=True)
         return [], []
     return xs, ys
 
@@ -2623,7 +2627,8 @@ def _admin_unit_centroid(geom, index, admin_features_by_id, to_admin, to_layer):
     try:
         if to_admin is not None:
             probe.transform(to_admin)
-    except Exception:    # QgsCsException: the point cannot be expressed in the admin CRS, so it cannot be matched
+    except Exception as _exc:  # QgsCsException: the point cannot be expressed in the admin CRS, so it cannot be matched
+        log_event("swallowed_exception", tag="Tools", tool="_admin_unit_centroid", error_class=type(_exc).__name__, error=True)
         return None
     for fid in index.intersects(probe.boundingBox()):
         candidate = admin_features_by_id[fid].geometry()
@@ -2634,7 +2639,8 @@ def _admin_unit_centroid(geom, index, admin_features_by_id, to_admin, to_layer):
                 return point
             try:
                 return to_layer.transform(point)
-            except Exception:
+            except Exception as _exc:
+                log_event("swallowed_exception", tag="Tools", tool="_admin_unit_centroid", error_class=type(_exc).__name__, error=True)
                 return None
     return None
 

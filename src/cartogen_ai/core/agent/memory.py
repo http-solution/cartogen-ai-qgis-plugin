@@ -57,7 +57,8 @@ def is_project_memory_persist_enabled() -> bool:
         return False
     try:
         return bool(QgsSettings().value(PERSIST_PROJECT_MEMORY_KEY, False, type=bool))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="is_project_memory_persist_enabled", error_class=type(_exc).__name__, error=True)
         return False
 
 

@@ -40,13 +40,15 @@ def get_map_context_summary() -> dict:
             if hasattr(layer, "fields"):
                 try:
                     fields = [f.name() for f in layer.fields()][:MAX_FIELDS_PER_LAYER]
-                except Exception:
+                except Exception as _exc:
+                    log_event("swallowed_exception", tag="Tools", tool="get_map_context_summary", error_class=type(_exc).__name__, error=True)
                     fields = []
             feature_count = None
             if hasattr(layer, "featureCount"):
                 try:
                     feature_count = layer.featureCount()
-                except Exception:
+                except Exception as _exc:
+                    log_event("swallowed_exception", tag="Tools", tool="get_map_context_summary", error_class=type(_exc).__name__, error=True)
                     feature_count = None
             layer_type = layer.type()
             entry = {

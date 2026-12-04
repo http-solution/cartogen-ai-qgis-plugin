@@ -102,7 +102,8 @@ def _task_is_done(task):
     try:
         from qgis.core import QgsTask
         return task.status() in (QgsTask.TaskStatus.Complete, QgsTask.TaskStatus.Terminated)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_task_is_done", error_class=type(_exc).__name__, error=True)
         return False   # unknown -> keep it: leaking is safer than destroying under a live thread
 
 
@@ -129,7 +130,8 @@ def _on_gui_thread():
     try:
         app = QCoreApplication.instance()
         return app is not None and QThread.currentThread() == app.thread()
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_on_gui_thread", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -138,7 +140,8 @@ def _enabled_in_settings():
         from qgis.core import QgsSettings
         from ..infrastructure.settings_keys import SETTINGS_BACKGROUND_NETWORK_ANALYSIS
         return bool(QgsSettings().value(SETTINGS_BACKGROUND_NETWORK_ANALYSIS, True, type=bool))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_enabled_in_settings", error_class=type(_exc).__name__, error=True)
         return True
 
 

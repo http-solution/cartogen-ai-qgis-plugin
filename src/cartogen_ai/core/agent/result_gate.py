@@ -109,7 +109,8 @@ def record_checks(layer, tool, checks, sampled_of=None, now=None):
                      "checks": [{k: c.get(k) for k in ("id", "status", "detail")} for c in checks]})
         layer.setCustomProperty(CHECKS_PROPERTY_KEY, json.dumps(runs[-MAX_STORED_CHECK_RUNS:]))
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="record_checks", error_class=type(_exc).__name__, error=True)
         return False
 
 

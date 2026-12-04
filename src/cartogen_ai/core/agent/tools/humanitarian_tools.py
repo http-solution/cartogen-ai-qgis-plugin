@@ -333,7 +333,8 @@ def _overpass_mirrors_enabled():
 
         from ....infrastructure.settings_keys import SETTINGS_OVERPASS_MIRRORS
         return bool(QgsSettings().value(SETTINGS_OVERPASS_MIRRORS, True, type=bool))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_overpass_mirrors_enabled", error_class=type(_exc).__name__, error=True)
         return True
 
 
@@ -832,7 +833,8 @@ def _content_length(url, timeout=15):
         with _build_safe_opener().open(req, timeout=timeout) as response:
             raw = response.headers.get("Content-Length")
         return int(raw) if raw not in (None, "") else None
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_content_length", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -861,7 +863,8 @@ def _ask_threshold_bytes():
     try:
         from ..local_data_loader import ask_threshold_bytes
         return ask_threshold_bytes()
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_ask_threshold_bytes", error_class=type(_exc).__name__, error=True)
         return 50 * 1000 * 1000
 
 
@@ -1783,7 +1786,8 @@ def _worldpop_window_refusal(window_error, iso3, file_url):
     try:
         from ..local_data_loader import _remote_size
         size_bytes = _remote_size(file_url)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_worldpop_window_refusal", error_class=type(_exc).__name__, error=True)
         size_bytes = 0
     size_text = f"{round(size_bytes / 1e6)} MB" if size_bytes else "size unknown"
     return {"error": (
@@ -2173,7 +2177,8 @@ def _clip_to_field_width(layer, fname, value):
     # rather than raising or mis-clipping against a mock's identity.
     try:
         width = layer.fields().field(fname).length()
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_clip_to_field_width", error_class=type(_exc).__name__, error=True)
         return value
     if isinstance(width, int) and width > 0 and len(value) > width:
         return value[:width]
@@ -2334,7 +2339,8 @@ def _find_point_layer_at(lon, lat):
                         best = lyr
                     break
         return best
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_find_point_layer_at", error_class=type(_exc).__name__, error=True)
         return None
 
 

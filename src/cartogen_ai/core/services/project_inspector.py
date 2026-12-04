@@ -54,7 +54,8 @@ def inspect_project() -> dict:
             raw_keywords = md.keywords()
             for vocabulary, terms in list(raw_keywords.items())[:MAX_KEYWORD_VOCABULARIES]:
                 keywords[vocabulary] = list(terms)
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="inspect_project", error_class=type(_exc).__name__, error=True)
             keywords = {}
 
         metadata = {

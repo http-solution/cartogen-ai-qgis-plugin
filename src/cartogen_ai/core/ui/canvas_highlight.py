@@ -87,7 +87,8 @@ def _extent_to_canvas_crs(canvas, extent, source_crs):
     try:
         transform = QgsCoordinateTransform(source_crs, canvas_crs, QgsProject.instance())
         return transform.transformBoundingBox(extent)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_extent_to_canvas_crs", error_class=type(_exc).__name__, error=True)
         return extent
 
 

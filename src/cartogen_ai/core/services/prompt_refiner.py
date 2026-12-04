@@ -63,7 +63,8 @@ def is_refinement_enabled() -> bool:
         return False
     try:
         return bool(QgsSettings().value(PROMPT_REFINEMENT_ENABLED_KEY, False, type=bool))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="is_refinement_enabled", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -75,7 +76,8 @@ def is_prompt_preview_enabled() -> bool:
         return False
     try:
         return bool(QgsSettings().value(PROMPT_PREVIEW_ENABLED_KEY, True, type=bool))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="is_prompt_preview_enabled", error_class=type(_exc).__name__, error=True)
         return True
 
 

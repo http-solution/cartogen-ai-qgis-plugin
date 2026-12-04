@@ -609,7 +609,8 @@ def footer_needed_mm(label):
     size = label.textFormat().size() or TYPE_SCALE["footer"]
     try:
         return measured_text_height_mm(label.text(), width, label.textFormat().font(), size, label.marginX(), label.marginY()) + FOOTER_PAD_MM
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="footer_needed_mm", error_class=type(_exc).__name__, error=True)
         return footer_height_mm(label.text(), width, size)
 
 
@@ -696,7 +697,8 @@ def _configured_masthead():
         from qgis.core import QgsSettings
         from ....infrastructure.settings_keys import SETTINGS_LAYOUT_MASTHEAD_COLOR
         return QgsSettings().value(SETTINGS_LAYOUT_MASTHEAD_COLOR, "")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_configured_masthead", error_class=type(_exc).__name__, error=True)
         return ""
 
 
@@ -756,7 +758,8 @@ def legend_layers_on_map(layers, map_item):
                 rect = QgsCoordinateTransform(layer.crs(), map_crs, context).transformBoundingBox(rect)
             if rect.intersects(extent):
                 kept.append((layer_id, layer))
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="legend_layers_on_map", error_class=type(_exc).__name__, error=True)
             kept.append((layer_id, layer))
     return kept
 
@@ -814,7 +817,8 @@ def _footer_settings():
         enabled = settings.value(SETTINGS_LAYOUT_DISCLAIMER_ENABLED, True)
         enabled = enabled not in (False, "false", "False", 0, "0")
         return enabled, str(settings.value(SETTINGS_LAYOUT_DISCLAIMER_TEXT, "") or "")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_footer_settings", error_class=type(_exc).__name__, error=True)
         return True, ""
 
 
@@ -825,7 +829,8 @@ def installed_font(family):
     try:
         from qgis.PyQt.QtGui import QFontDatabase
         available = {f.lower() for f in QFontDatabase.families()}
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="installed_font", error_class=type(_exc).__name__, error=True)
         return None, f"font '{family}' could not be checked; the default font is used"
     if family.lower() in available:
         return family, None
@@ -1096,7 +1101,8 @@ def _style_legend(layout, layout_mm, ids, by_id, template, chosen):
     try:
         from qgis.core import Qgis
         leg.setSyncMode(Qgis.LegendSyncMode.Manual)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_style_legend", error_class=type(_exc).__name__, error=True)
         leg.setAutoUpdateModel(False)
     root = leg.model().rootGroup()
     root.removeAllChildren()

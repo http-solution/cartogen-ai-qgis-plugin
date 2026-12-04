@@ -52,7 +52,8 @@ def is_persist_enabled() -> bool:
         return False
     try:
         return bool(QgsSettings().value(PERSIST_SETTING_KEY, PERSIST_DEFAULT, type=bool))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="is_persist_enabled", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -320,10 +321,12 @@ def clear_saved_chat_history() -> dict:
     ok = True
     try:
         QgsProject.instance().removeEntry(TRANSCRIPT_SCOPE, TRANSCRIPT_KEY)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="clear_saved_chat_history", error_class=type(_exc).__name__, error=True)
         ok = False
     try:
         set_project_custom_property(QgsProject.instance(), CHAT_HISTORY_KEY, "")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="clear_saved_chat_history", error_class=type(_exc).__name__, error=True)
         ok = False
     return {"success": ok, "removed": removed}

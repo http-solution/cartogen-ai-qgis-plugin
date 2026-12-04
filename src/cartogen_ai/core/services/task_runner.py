@@ -143,7 +143,8 @@ def _get_main_thread_invoker():
             def _run(self, fn):
                 try:
                     fn()
-                except Exception:
+                except Exception as _exc:
+                    log_event("swallowed_exception", tag="Tools", tool="_run", error_class=type(_exc).__name__, error=True)
                     traceback.print_exc()
 
         invoker = _Invoker()

@@ -135,7 +135,8 @@ def _algorithm_available(alg_id):
     """True when the running QGIS Processing registry has this algorithm (False if it cannot be asked)."""
     try:
         return QgsApplication.processingRegistry().algorithmById(alg_id) is not None
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_algorithm_available", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -563,11 +564,13 @@ def _geographic_z_factor(dem):
                 from qgis.core import Qgis, QgsUnitTypes
                 factor = QgsUnitTypes.fromUnitToUnitFactor(Qgis.DistanceUnit.Meters, crs.mapUnits())
                 return float(factor) if factor and factor > 0 else 1
-            except Exception:
+            except Exception as _exc:
+                log_event("swallowed_exception", tag="Tools", tool="_geographic_z_factor", error_class=type(_exc).__name__, error=True)
                 return 1
         center_lat = dem.extent().center().y()
         return 1.0 / (111320.0 * math.cos(math.radians(center_lat)))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_geographic_z_factor", error_class=type(_exc).__name__, error=True)
         return 1
 
 
@@ -1772,7 +1775,8 @@ def _overlapping_zone_count(polygon_layer, limit=2000):
                 if other > fid and geom.intersection(feats[other].geometry()).area() > 0:
                     pairs += 1
         return pairs
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_overlapping_zone_count", error_class=type(_exc).__name__, error=True)
         return 0
 
 
@@ -1801,7 +1805,8 @@ def _service_area_reach_figures(raster, area_layer):
         for method, build in builders:
             try:
                 total = _zonal_population_total(raster, build())
-            except Exception:
+            except Exception as _exc:
+                log_event("swallowed_exception", tag="Tools", tool="_service_area_reach_figures", error_class=type(_exc).__name__, error=True)
                 total = None
             if total is not None:
                 figures.append({"method": method, "label": lt.REACH_LABELS[method], "population": total,
@@ -1820,7 +1825,8 @@ def _service_area_reach_figures(raster, area_layer):
             "figure_note": ("Report the headline with its range, never the convex-hull figure alone: "
                             + "; ".join(f"{f['label']}: {f['population']:,.0f}" for f in figures) + "."),
         }
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_service_area_reach_figures", error_class=type(_exc).__name__, error=True)
         return {}
 
 

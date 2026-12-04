@@ -79,7 +79,8 @@ def _snapshot_remove_layer(arguments):
         return None
     try:
         return {"kind": "restore_layer", "clone": layer.clone()}
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_snapshot_remove_layer", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -87,7 +88,8 @@ def _restore_remove_layer(snapshot):
     try:
         QgsProject.instance().addMapLayer(snapshot["clone"])
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_restore_remove_layer", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -118,7 +120,8 @@ def _snapshot_field_write(field_name_fn):
                 return {"kind": "restore_field", "layer_id": layer.id(), "field_name": field_name, "field_existed": False}
             values = {f.id(): f.attribute(idx) for f in layer.getFeatures()}
             return {"kind": "restore_field", "layer_id": layer.id(), "field_name": field_name, "field_existed": True, "values": values}
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="snapshot_fn", error_class=type(_exc).__name__, error=True)
             return None
     return snapshot_fn
 
@@ -173,7 +176,8 @@ def field_holds_values(layer, index):
                 continue
             return True
         return False
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="field_holds_values", error_class=type(_exc).__name__, error=True)
         return True
 
 
@@ -232,7 +236,8 @@ def _snapshot_style(arguments):
         doc = QDomDocument()
         layer.exportNamedStyle(doc)
         return {"kind": "restore_style", "layer_id": layer.id(), "xml": doc.toString()}
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_snapshot_style", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -247,7 +252,8 @@ def _restore_style(snapshot):
         if ok:
             layer.triggerRepaint()
         return bool(ok)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_restore_style", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -290,7 +296,8 @@ def _make_property_snapshot_fn(get_old_value):
             return None
         try:
             return {"kind": "restore_property", "layer_id": layer.id(), "old_value": get_old_value(layer)}
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="snapshot_fn", error_class=type(_exc).__name__, error=True)
             return None
     return snapshot_fn
 
@@ -303,7 +310,8 @@ def _make_property_restore_fn(set_value):
         try:
             set_value(layer, snapshot["old_value"])
             return True
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="restore_fn", error_class=type(_exc).__name__, error=True)
             return False
     return restore_fn
 
@@ -332,7 +340,8 @@ def _snapshot_delete_features(arguments):
         from qgis.core import QgsFeature, QgsFeatureRequest
         features = [QgsFeature(f) for f in layer.getFeatures(QgsFeatureRequest().setFilterFids(ids))]
         return {"kind": "restore_features", "layer_id": layer.id(), "features": features} if features else None
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_snapshot_delete_features", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -359,7 +368,8 @@ def _restore_delete_features(snapshot):
             return False
         layer.triggerRepaint()
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_restore_delete_features", error_class=type(_exc).__name__, error=True)
         return False
 
 

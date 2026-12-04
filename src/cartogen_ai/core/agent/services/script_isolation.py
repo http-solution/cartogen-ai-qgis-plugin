@@ -776,7 +776,8 @@ class _IsolationWorker:
             return ""
         try:
             return proc.stderr.read() or ""
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_drain_stderr", error_class=type(_exc).__name__, error=True)
             return ""
 
     def shutdown(self):
