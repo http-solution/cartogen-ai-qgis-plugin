@@ -71,7 +71,7 @@ Crisis response: affected people, access, needs and severity, 3W/4W presence and
 
 **Workflows:**
 
-- Situation overview of an area: `fetch_hdx_admin_boundaries` -> `fetch_worldpop_population` -> `fetch_gdacs_disaster_alerts` -> `generate_situation_dashboard`
+- Situation overview of an area: `fetch_hdx_admin_boundaries` -> `search_hdx_datasets` -> `load_hdx_resource` -> `fetch_worldpop_population` -> `fetch_gdacs_disaster_alerts` -> `generate_situation_dashboard`
 - Who can reach what: `calculate_service_area` -> `classify_facilities_by_access` -> `population_access_gap` -> `analyze_critical_links`
 - Needs and severity: `aggregate_survey_indicator` -> `calculate_severity_index` -> `compute_jiaf_preliminary` -> `calculate_population_in_need`
 

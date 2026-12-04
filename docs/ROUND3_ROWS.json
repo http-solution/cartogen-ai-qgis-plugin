@@ -71,6 +71,7 @@
   "C28-large-download-card": "1 feature never seen live (large-download-apply-card). Added 2026-11-23 (RM-C option B); offline tests only so far: a large boundary or footprint download must wait for Apply on a card.",
   "C29-assumed-road-speeds": "1 feature never seen live (assumed-road-class-speeds). Added 2026-11-23 (HU-3b options B and D); offline tests and one QGIS CI test only: a fastest run with no road speeds must use stated class speeds and leave the layer alone.",
   "E6-terrain-flood-engineering": "New in rc11 (engineering tools, PLAN-023 R4): stream network, HAND, static flood footprint and viewshed on smoke_dem; never run on a real QGIS desktop. Known answers are in the offline and live tests; this row is the first look at the real layers, the scenario legend and the replies.",
-  "W5-hdx-ranked": "1 feature(s) never seen live (hdx-ranking-penalises-titles-that-miss-the-search-words, 2026-12-02: the ranking now takes off points when the title misses the search words, so the order the row's step 3 compares with the HDX pages has changed)."
+  "W5-hdx-ranked": "1 feature(s) never seen live (hdx-ranking-penalises-titles-that-miss-the-search-words, 2026-12-02: the ranking now takes off points when the title misses the search words, so the order the row's step 3 compares with the HDX pages has changed).",
+  "C30-hdx-resource": "1 feature(s) never seen live (hdx-resource-loader)."
  }
 }

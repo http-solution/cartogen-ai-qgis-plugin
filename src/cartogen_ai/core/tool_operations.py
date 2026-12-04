@@ -138,6 +138,7 @@ TOOL_OPERATION_TYPES = {
     "fetch_osm_features": READ,
     "ingest_osm_features": CREATE,
     "fetch_hdx_admin_boundaries": CREATE,
+    "load_hdx_resource": CREATE,
     "fetch_building_footprints": CREATE,
     "fetch_geoboundaries": CREATE,
     "fetch_worldpop_population": CREATE,

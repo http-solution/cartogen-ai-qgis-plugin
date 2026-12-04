@@ -23,7 +23,8 @@
    "cache_folder": null,
    "tools": [
     "search_hdx_datasets",
-    "fetch_hdx_admin_boundaries"
+    "fetch_hdx_admin_boundaries",
+    "load_hdx_resource"
    ]
   },
   {
