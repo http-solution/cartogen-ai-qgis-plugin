@@ -36,6 +36,7 @@ from ...infrastructure.settings_keys import (
 )
 from .connections_catalog import PROVIDERS, _CLI_PROVIDERS
 from .theme_palette import extract_theme_palette as _extract_theme_palette
+from ..logger import log_event
 
 
 class CartogenAiSettingsDialog(QDialog):
@@ -453,7 +454,8 @@ QPushButton#settingsCancelButton {{
         self.environment_report.setMaximumHeight(130)
         try:
             self.environment_report.setPlainText(environment.report_text(environment.detect(), release_notes.WHATS_NEW_VERSION))
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_build_environment_section", error_class=type(_exc).__name__, error=True)
             self.environment_report.setPlainText("This computer could not be described.")
         column.addWidget(self.environment_report)
         self.environment_copy_button = QPushButton("Copy")

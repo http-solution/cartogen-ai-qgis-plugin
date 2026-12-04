@@ -1,3 +1,4 @@
+from ..logger import log_event
 """
 Cross-QGIS-version compatibility helpers.
 
@@ -24,7 +25,8 @@ def get_project_custom_property(project, key, default=""):
     except AttributeError:
         try:
             return project.customVariables().get(key, default)
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="get_project_custom_property", error_class=type(_exc).__name__, error=True)
             return default
 
 
@@ -41,7 +43,8 @@ def set_project_custom_property(project, key, value):
             variables[key] = value
             project.setCustomVariables(variables)
             return True
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="set_project_custom_property", error_class=type(_exc).__name__, error=True)
             return False
 
 

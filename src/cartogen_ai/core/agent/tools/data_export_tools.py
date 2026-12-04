@@ -9,13 +9,15 @@ from ._paths import resolve_output_path
 from .task_tools import get_memory_manager
 from .. import data_export as _export
 from .. import chat_persistence as _chat_persistence
+from ...logger import log_event
 
 
 def _max_history_messages():
     try:
         from ..agent_orchestrator import MAX_HISTORY_MESSAGES
         return MAX_HISTORY_MESSAGES
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_max_history_messages", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -54,13 +56,15 @@ def export_stored_data(output_path):
 
     try:
         chat_history = _chat_persistence.load_chat_transcript() or _chat_persistence.load_chat_history_with_timestamps()
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="export_stored_data", error_class=type(_exc).__name__, error=True)
         chat_history = []
 
     try:
         chat_digest = _chat_persistence.load_chat_digest()
         chat_info = _chat_persistence.describe_retention(_max_history_messages())
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="export_stored_data", error_class=type(_exc).__name__, error=True)
         chat_digest, chat_info = [], {}
 
     document = _export.build_export_document(

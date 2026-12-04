@@ -21,6 +21,7 @@ import time
 
 from . import cancel_signal
 from ._background_processing import AnalysisCancelledError, QGIS_AVAILABLE, _on_gui_thread
+from .logger import log_event
 
 if QGIS_AVAILABLE:
     from qgis.PyQt.QtCore import QCoreApplication
@@ -86,7 +87,8 @@ def features(layer, label="Working", request=None, **kwargs):
     """A drop-in for `layer.getFeatures()` (or `layer.getFeatures(request)`) that keeps QGIS responsive and honours Stop."""
     try:
         total = int(layer.featureCount())
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="features", error_class=type(_exc).__name__, error=True)
         total = None
     return chunked(layer.getFeatures(request) if request is not None else layer.getFeatures(), label, total=total, **kwargs)
 

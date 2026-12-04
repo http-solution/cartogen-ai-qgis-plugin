@@ -16,6 +16,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from ..agent.map_context import estimate_layer_context_tokens
+from ..logger import log_event
 
 
 class LayerContextPickerDialog(QDialog):
@@ -42,7 +43,8 @@ class LayerContextPickerDialog(QDialog):
         from ..agent.tools.sensitivity_tools import get_layer_sensitivity
         try:
             result = get_layer_sensitivity(layer_name)
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_default_sensitivity_lookup", error_class=type(_exc).__name__, error=True)
             return None
         if not isinstance(result, dict) or "error" in result:
             return None

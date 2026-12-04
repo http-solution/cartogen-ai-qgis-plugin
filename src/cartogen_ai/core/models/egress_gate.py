@@ -26,6 +26,7 @@ the model repeating in its prose what it saw earlier, and text the user types or
 import ipaddress
 import re
 from urllib.parse import urlparse
+from ..logger import log_event
 
 MODE_OFF = "off"
 MODE_WARN = "warn"
@@ -302,7 +303,8 @@ def attachment_decision(client, file_name):
             strict=read_strict(),
             file_name=file_name,
         )
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="attachment_decision", error_class=type(_exc).__name__, error=True)
         if mode == MODE_ENFORCE:
             return {"action": "block", "message": (
                 f"**Not sent: {file_name}.** The data-protection check could not be completed, and this "

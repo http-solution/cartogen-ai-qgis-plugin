@@ -22,6 +22,7 @@ from .registry import register_tool
 from ._edit_session import EditError, add_numeric_field, edit_command, set_value
 from ._network_closure import CLOSED_SPEED_KMH
 from ._layer_checks import require_valid_layer
+from ...logger import log_event
 
 try:
     from qgis.core import (QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsProject, QgsSpatialIndex)
@@ -167,7 +168,8 @@ def _affected_layer(network, hit, mode, speed_field, name):
         from .humanitarian_style import style_barrier_segments
         style_barrier_segments(out, mode)
         return name
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_affected_layer", error_class=type(_exc).__name__, error=True)
         return None
 
 

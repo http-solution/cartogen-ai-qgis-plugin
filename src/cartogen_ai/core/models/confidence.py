@@ -20,6 +20,7 @@ free."""
 import json
 
 from ...infrastructure.settings_keys import PROJECT_PROPERTY_CONFIDENCE
+from ..logger import log_event
 
 CONFIDENCE_PROPERTY_KEY = PROJECT_PROPERTY_CONFIDENCE
 CONFIDENCE_LEVELS = ["OBSERVED", "DERIVED", "MODELED", "INFERRED", "UNKNOWN"]
@@ -39,13 +40,15 @@ def get_layer_confidence(layer) -> dict:
         return _default_record()
     try:
         raw = layer.customProperty(CONFIDENCE_PROPERTY_KEY, "")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="get_layer_confidence", error_class=type(_exc).__name__, error=True)
         return _default_record()
     if not isinstance(raw, str) or not raw.strip():
         return _default_record()
     try:
         record = json.loads(raw)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="get_layer_confidence", error_class=type(_exc).__name__, error=True)
         return _default_record()
     if not isinstance(record, dict) or record.get("level") not in CONFIDENCE_LEVELS:
         return _default_record()
@@ -59,5 +62,6 @@ def set_layer_confidence(layer, level, reason=None) -> bool:
     try:
         layer.setCustomProperty(CONFIDENCE_PROPERTY_KEY, json.dumps({"level": level, "reason": reason}))
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="set_layer_confidence", error_class=type(_exc).__name__, error=True)
         return False

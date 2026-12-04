@@ -11,6 +11,7 @@ Pure (stdlib only). tests/test_capabilities.py checks that every tool named here
 drift from the tools."""
 import contextlib
 import re
+from ..logger import log_event
 
 # (id, regex over the lower-cased request, ordered dedicated tools, tools that can cover it when none does)
 _TABLE = (
@@ -183,7 +184,8 @@ def is_multi_step(query):
     try:
         from .chains import chains_for
         return bool(chains_for([cid for cid, _t, _v in needed]))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="is_multi_step", error_class=type(_exc).__name__, error=True)
         return False
 
 

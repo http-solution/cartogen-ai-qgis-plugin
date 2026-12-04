@@ -12,6 +12,7 @@ from ...infrastructure.auth import CredentialManager
 from ..agent.qgis_compat import enum_member
 from .dialog_messages import push_dialog_message
 from ...infrastructure.settings_keys import SETTINGS_ACCOUNT_BASE_URL as ACCOUNT_URL_KEY
+from ..logger import log_event
 
 
 # QGIS 4.x/Qt6 requires these reached through their enum type
@@ -133,7 +134,8 @@ class CartogenAccountDialog(QDialog):
             name = " ".join(filter(None, [user.get("first_name"), user.get("last_name")]))
             self.status_label.setText(f"Signed in as {name or user.get('email', 'Cartogen account')}.")
             self.signout_button.setEnabled(True)
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_refresh_session_state", error_class=type(_exc).__name__, error=True)
             CredentialManager.clear_account_session()
             self.status_label.setText("Saved Cartogen session is no longer valid. Please sign in again.")
             self.signout_button.setEnabled(False)

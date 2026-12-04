@@ -18,6 +18,7 @@ import os
 from .registry import register_tool
 from ._paths import resolve_output_path
 from .. import provenance as _prov
+from ...logger import log_event
 
 try:
     from qgis.core import QgsProject
@@ -54,7 +55,8 @@ def _derive_sidecar_path(layer, output_path):
     source = ""
     try:
         source = layer.source() or ""
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_derive_sidecar_path", error_class=type(_exc).__name__, error=True)
         source = ""
     base_path = source.split("|", 1)[0] if source else ""
     if base_path and os.path.isfile(base_path):

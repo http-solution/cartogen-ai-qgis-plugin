@@ -12,6 +12,7 @@ repo already runs against QGIS 4.2.2 (raster_tools.apply_raster_stretch resolves
 tests/test_output_style_live.py in CI.
 """
 import re
+from ...logger import log_event
 
 try:
     from qgis.core import (
@@ -222,7 +223,8 @@ def set_renderer_range(renderer, low, high):
         renderer.setClassificationMin(float(low))
         renderer.setClassificationMax(float(high))
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="set_renderer_range", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -252,7 +254,8 @@ def send_under_vectors(layer):
         if moved is not None:
             moved.setItemVisibilityChecked(checked)
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="send_under_vectors", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -274,7 +277,8 @@ def _set_unit_legend(shader, spec):
             legend.setMaximumLabel(spec["max"])
         shader.setLegendSettings(legend)
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_set_unit_legend", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -297,7 +301,8 @@ def style_auto_labels(layer, limit=AUTO_LABEL_MAX_FEATURES):
             return None
         res = apply_labels(layer.name(), target_field=field, font_size=9)
         return field if isinstance(res, dict) and not res.get("error") else None
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_auto_labels", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -333,7 +338,8 @@ def style_zoom_labels(layer, limit=ZOOM_LABEL_MAX_FEATURES, scale=ZOOM_LABEL_SCA
         labeling.setSettings(settings)
         layer.triggerRepaint()
         return field
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_zoom_labels", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -367,6 +373,7 @@ def style_algorithm_output(layer, alg_id):
                 return None
             style_auto_labels(layer)
             return "points"
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_algorithm_output", error_class=type(_exc).__name__, error=True)
         return None
     return None

@@ -13,6 +13,7 @@ import re
 import unicodedata
 
 from . import persona_rerank
+from ..logger import log_event
 
 
 # Curated phrase synonyms for tools whose real-world paraphrases don't share
@@ -182,7 +183,8 @@ def configured_top_k() -> int:
         from qgis.core import QgsSettings
         from ...infrastructure.settings_keys import SETTINGS_TOOL_ROUTER_TOP_K
         value = int(QgsSettings().value(SETTINGS_TOOL_ROUTER_TOP_K, DEFAULT_TOP_K))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="configured_top_k", error_class=type(_exc).__name__, error=True)
         return DEFAULT_TOP_K
     return max(_MIN_TOP_K, min(_MAX_TOP_K, value))
 # Was 6, which admits a tool that matched on description words alone (three or more hits, capped at +8). Owner's real 16-call run (2026-11-01,

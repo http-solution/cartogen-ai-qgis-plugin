@@ -44,6 +44,7 @@ from ...models.confidence import set_layer_confidence
 from ._urllib_retry import urlopen_with_retry
 from ...net import build_request as _net_build_request
 from ...net import read_capped as _read_capped
+from ...logger import log_event
 
 try:
     from qgis.core import QgsProject, QgsVectorLayer, QgsFeature, QgsGeometry, QgsPointXY
@@ -132,7 +133,8 @@ def _clip_to_field_width(layer, fname, value):
     # rather than raising or mis-clipping against a mock's identity.
     try:
         width = layer.fields().field(fname).length()
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_clip_to_field_width", error_class=type(_exc).__name__, error=True)
         return value
     if isinstance(width, int) and width > 0 and len(value) > width:
         return value[:width]

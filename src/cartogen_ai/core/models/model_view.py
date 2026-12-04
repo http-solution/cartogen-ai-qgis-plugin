@@ -16,6 +16,7 @@ Pure and Qt-free. The policy is read lazily through a provider function the agen
 or gate mode in Settings takes effect on the next call without restarting.
 """
 from . import egress_gate
+from ..logger import log_event
 
 SCHEMA_HIDDEN_NOTE = (
     "Field names are withheld from the cloud model for this protected layer. Ask the user to confirm the call, or "
@@ -47,7 +48,8 @@ def current_policy():
     try:
         mode, is_local, strict = _POLICY["provider"]()
         return mode, bool(is_local), bool(strict)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="current_policy", error_class=type(_exc).__name__, error=True)
         # A privacy rule that silently fails open is worse than one that over-hides: if the policy cannot be read,
         # hide. (The gate itself makes the same call for its own failure in enforce mode.)
         return egress_gate.MODE_ENFORCE, False, True

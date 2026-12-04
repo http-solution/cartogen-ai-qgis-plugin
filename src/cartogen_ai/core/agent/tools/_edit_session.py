@@ -22,6 +22,7 @@ It needs a real QgsVectorLayer; tests/test_edit_session.py checks the control fl
 runs it in QGIS. Neither has been run against every provider type.
 """
 from contextlib import contextmanager
+from ...logger import log_event
 
 
 class EditError(Exception):
@@ -49,7 +50,8 @@ def edit_command(layer, label):
     if owned and not layer.commitChanges():
         try:
             errors = "; ".join(str(e) for e in layer.commitErrors())
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="edit_command", error_class=type(_exc).__name__, error=True)
             errors = ""
         if layer.isEditable():
             layer.rollBack()
@@ -74,7 +76,8 @@ def finish_feature_edits(layer, owned):
     if not layer.commitChanges():
         try:
             errors = "; ".join(str(e) for e in layer.commitErrors())
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="finish_feature_edits", error_class=type(_exc).__name__, error=True)
             errors = ""
         if layer.isEditable():
             layer.rollBack()

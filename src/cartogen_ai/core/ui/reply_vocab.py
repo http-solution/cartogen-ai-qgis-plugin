@@ -20,6 +20,7 @@ away from is not consent for what they type later. The Activity tab's Confirm bu
 
 import datetime
 import re
+from ..logger import log_event
 
 ROUTER_CONFIRM = frozenset({
     "yes", "y", "yeah", "yep", "ok", "okay", "sure", "go", "go ahead",
@@ -134,7 +135,8 @@ def _writes_data(tool_name):
     try:
         from .. import tool_operations
         return tool_operations.get_tool_operation_type(tool_name) in (tool_operations.CREATE, tool_operations.MODIFY)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_writes_data", error_class=type(_exc).__name__, error=True)
         return False
 
 

@@ -9,13 +9,15 @@ folder for an unsaved project) and every tool reports the absolute result.
 
 Qt-free: QGIS is imported lazily so the pure rule is unit-testable offline."""
 import os
+from ...logger import log_event
 
 
 def _project_home():
     try:
         from qgis.core import QgsProject
         return QgsProject.instance().homePath() or ""
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_project_home", error_class=type(_exc).__name__, error=True)
         return ""
 
 
@@ -23,7 +25,8 @@ def _profile_export_dir():
     try:
         from qgis.core import QgsApplication
         return os.path.join(QgsApplication.qgisSettingsDirPath(), "cartogen_ai", "exports")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_profile_export_dir", error_class=type(_exc).__name__, error=True)
         return os.path.join(os.path.expanduser("~"), "cartogen_ai", "exports")
 
 

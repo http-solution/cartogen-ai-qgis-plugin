@@ -12,6 +12,7 @@ That a QGIS 5 would be untested is a statement about the project, not a measurem
 import contextlib
 import platform
 import re
+from .logger import log_event
 
 MINIMUM_QGIS = (4, 2)
 UNTESTED_FROM_QGIS = (5, 0)
@@ -68,7 +69,8 @@ def _qgis_versions():
 def _safe(call):
     try:
         return str(call() or "")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_safe", error_class=type(_exc).__name__, error=True)
         return ""
 
 
