@@ -4,3 +4,6 @@ be7d2d86a5a2a94058a2b53cd190590d949bdede:tests/test_providers.py:gcp-api-key:487
 f334dc19eb2dc4623ad9fb72957528d263661ff3:tests/test_logger_recent_lines.py:generic-api-key:29
 # Fake key-shaped string in the eval-harness test (rebuilt at run time in the next commit); invented text, not a real key.
 95ba6943cd3312683de097911649bfb64a00c1ad:tests/test_eval_tool_choice.py:generic-api-key:110
+
+# docs/OWNER_PACK_2026-12-04.md line 28: the words "GloFAS/CHIRPS terms" in a list of keys the owner must supply read as a generic key; the file holds no secret (2026-12-04)
+c66b4d6fe1232dec66533f579250156baa42faff:docs/OWNER_PACK_2026-12-04.md:generic-api-key:28
