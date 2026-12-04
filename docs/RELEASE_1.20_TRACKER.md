@@ -16,17 +16,17 @@ The CSV is the data; this page is generated from it (`python tools/release_track
 
 | Gate | State | Rows |
 |---|---|---|
-| MUST | Done | 6 |
+| MUST | Done | 7 |
 | MUST | To do | 8 |
 | MUST | Fix built (awaiting hand check) | 18 |
 | MUST | Built (awaiting hand check) | 24 |
 | DEFER | Not built | 8 |
-| DEFER | Blocked (external) | 8 |
+| DEFER | Blocked (external) | 9 |
 | INFO | Done | 1 |
-| INFO | To do | 1 |
+| INFO | To do | 2 |
 | INFO | In progress | 11 |
 
-**Release gate: 6 of 56 MUST rows are Done.**
+**Release gate: 7 of 57 MUST rows are Done.**
 
 ## A. Release blockers (code changes before stable)
 
@@ -91,6 +91,7 @@ The CSV is the data; this page is generated from it (`python tools/release_track
 | M-LR-19 | Run the seven rows the run did not reach (R1-H1, W1, W2, W3, W5, W12, D1) with the continuation prompt already sent, and the nine HT rows C21-C27 by hand. | MUST | Built (awaiting hand check) | Owner | Hand check in the round-3 smoke package (R-07). | docs/MASTER_TASK_LIST_2026-10-27.csv row LR-19: o has never seen the plugin can follow the guide alone (a walk-through by someone who wrote the code cannot show that), so W12 stays with a person; this walk-through is evidence that the instructions work, not that they are clear. |
 | M-HT-5 | Re-check 'partly' ledger entries (5) and wave E1, DXF and Excel export and the 20 later routing additions by hand. | MUST | Built (awaiting hand check) | Owner | Hand check in the round-3 smoke package (R-07). | docs/MASTER_TASK_LIST_2026-10-27.csv row HT-5: is a hand re-check (the 5 'partly' ledger entries, wave E1, DXF and Excel export, 20 later routing additions): the owner or a tester runs it; best folded into the live recheck package for 1.18.6 rather than run as a separate pass. |
 | R-14 | Read the whole user guide against the real plugin once (every screen, button and setting it names). | MUST | To do | Both | Claude lists every UI name the guide mentions and checks it against the code; the owner confirms the screens on Windows during the hand rows. | Two stale sections were found by sampling on 2026-12-04 (R-13); the rest of docs/USER_GUIDE.md has not been checked line by line. |
+| R-15 | Prove the watershed tool is not site-specific: run it on real sites it was never tuned on and compare with independently published areas. | MUST | Done | Claude | None. Extend to sites outside the United States when published areas are available. | docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md: six USGS gauges fixed before any run; run 1 (old tool) 0 of 6 within 10 percent; the window now grows until the basin closes; run 2: 5 of 6 within 2.4 percent, Arizona flagged not closed. Real QGIS 4.2.2, real Copernicus DEM. |
 
 ## E. Engineering follow-ups (do not block the release)
 
@@ -108,6 +109,8 @@ The CSV is the data; this page is generated from it (`python tools/release_track
 | M-LR-16 | Screenshots without the dock: Haiku's screenshot tool cannot save files, so 25 pictures were not captured. Add a supervisor-driven capture (PowerShell, outside QGIS) on a timer and at each row change. | INFO | In progress | Claude | Does not block 1.20; continue after the release. | docs/MASTER_TASK_LIST_2026-10-27.csv row LR-16: d by bare name from QGIS. Fixed in rc11: PowerShell is started by its full path and any error text goes to results\capture_errors.txt. CI/offline only; closes when a Windows run shows 'screen picture saved (screen capture)' lines. |
 | M-AR-6 | Whole-code-base structure audit and staged reorganisation (PLAN-040): import cycle of 30 tool modules, 20 copies of one helper, unenforced layering, unused exception hierarchy. Stages 0 to 6 proposed; moving tool files into sub... | INFO | In progress | Claude | Does not block 1.20; continue after the release. | docs/MASTER_TASK_LIST_2026-10-27.csv row AR-6: , 2, 5-rest stay rejected (583 tests patch module globals). Still open and needing the owner: JIAF function restructuring (formula sign-off), tool-limit-20 hand test, tracker prune. Close on the owner's say once those are decided. |
 | M-LEAD-7 | Structural debt after LEAD-4: split the largest modules (agent_orchestrator, analysis_tools, vector_tools, layout_tools), burn down the 504 broad-except baseline with a ratchet test, typed result shapes for one tool family. Pla... | INFO | In progress | Claude | Does not block 1.20; continue after the release. | docs/MASTER_TASK_LIST_2026-10-27.csv row LEAD-7: 2026-12-04 item 2 (broad-except burn-down) done: 201 to 1. Module split dropped (PLAN-040). Item 3 (one typed result shape for one tool family) needs the owner to pick the family. |
+| R-16 | Flat and internally drained basins (Arizona, Del Rio Springs): the delineation never closes and the area is unusable; find a method that handles them or refuse earlier and more clearly. | INFO | To do | Claude | Investigate flat-terrain handling (breach or carve instead of fill, a stream-burn from supplied lines) against the Arizona site; keep the refusal to compute a peak flow. | docs/validation/hydrology_portability_run2_2026-12-04.json: area 76, 336, 517, 563 km2 across windows, basin touches the edge at every size, published 105.9 km2. |
+| R-17 | Hydraulics (stage, discharge, flood depth) has not been validated against anything independent; a surface model such as Copernicus GLO-30 shows the water surface, not the channel bed. | DEFER | Blocked (external) | Owner | Needs an engineer's HEC-RAS run or gauge data on identical sections (PLAN-075 validation plan 3); the release notes say screening only. | docs/plans/PLAN-075-flood-hazard-mapping-programme.md validation plan; docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md 'What is NOT solved'. |
 
 ## D. Deferred: not in 1.20, kept out of the product
 

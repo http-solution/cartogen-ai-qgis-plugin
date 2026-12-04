@@ -87,6 +87,19 @@ def design_inputs_needed(tc_minutes, return_period_years):
     }
 
 
+def next_step_text(closed):
+    """What the model is told to do next. A basin that did not close is never fed into a peak-flow calculation: its numbers are minimums, or (a flat or internally drained
+    valley) can be far off in either direction (2026-12-04 portability study, Arizona: 562 km2 against a published 106 km2, the basin never closed). Pure."""
+    if not closed:
+        return ("The basin was NOT confirmed whole, so do NOT compute a peak flow from these numbers. Tell the user the area is not reliable, why (see the warnings and the window attempts), "
+                "and offer: a larger DEM (fetch_dem with a bigger radius_km), a different outlet on the main stem, or a basin boundary or area they already have. "
+                "Flat or internally drained ground (valleys, playas, spring-fed basins) is where D8 on a surface model fails most.")
+    return ("Ask the user for the two design inputs above (once), then call calculate_rational_watershed_peak_flow with these exact "
+            "measurements: area_km2, flow_length_km, upstream_elevation_m, outlet_elevation_m, return_period_years, plus their intensity "
+            "(read at Tc), its duration, its source and C. Then present: the measurements, the equations, the inputs with their sources, "
+            "the warnings, and the map layers.")
+
+
 def window_warnings(result):
     """Plain statements about how the window was chosen: whether the basin closed, and whether the cells were coarsened to fit. Pure."""
     growth, out = result.get("growth") or {}, []
@@ -292,11 +305,11 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
     if slope:
         tc = kirpich_tc_minutes(length_m, slope)
         out["time_of_concentration_kirpich_min"] = round(tc, 2)
-        out["design_inputs_needed"] = design_inputs_needed(tc, return_period_years)
-        out["next_step"] = ("Ask the user for the two design inputs above (once), then call calculate_rational_watershed_peak_flow with these exact "
-                            "measurements: area_km2, flow_length_km, upstream_elevation_m, outlet_elevation_m, return_period_years, plus their intensity "
-                            "(read at Tc), its duration, its source and C. Then present: the measurements, the equations, the inputs with their sources, "
-                            "the warnings, and the map layers.")
+        if result["growth"]["closed"]:
+            out["design_inputs_needed"] = design_inputs_needed(tc, return_period_years)       # asked for only when the basin is whole
+    out["next_step"] = next_step_text(result["growth"]["closed"])
+    if not result["growth"]["closed"]:
+        out["measurements_status"] = "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size"
     return out
 
 

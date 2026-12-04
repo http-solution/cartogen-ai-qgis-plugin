@@ -92,5 +92,18 @@ class TestGrowing(unittest.TestCase):
         self.assertIn("DEM layer", res["growth"]["limit"])
 
 
+class TestNextStep(unittest.TestCase):
+    def test_a_basin_that_did_not_close_is_never_sent_on_to_a_peak_flow(self):
+        from cartogen_ai.core.agent.tools import watershed_tools as wt
+        text = wt.next_step_text(False)
+        self.assertIn("do NOT compute a peak flow", text)
+        self.assertNotIn("calculate_rational_watershed_peak_flow", text)
+        self.assertIn("larger DEM", text)
+
+    def test_a_closed_basin_goes_on_to_the_peak_flow_inputs_as_before(self):
+        from cartogen_ai.core.agent.tools import watershed_tools as wt
+        self.assertIn("calculate_rational_watershed_peak_flow", wt.next_step_text(True))
+
+
 if __name__ == "__main__":
     unittest.main()

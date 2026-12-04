@@ -1,0 +1,36 @@
+# Does the watershed tool work anywhere? A check against USGS's own published areas (2026-12-04)
+
+**Why.** The flood and watershed tools had been built and tuned on one case-study site. The owner's rule is that nothing in them may be site-specific. This study tests that on six sites the tool was never tuned on, against numbers someone else published.
+
+**Method (fixed before any run; see `hydrology_portability_sites_2026-12-04.json`, committed first).** For each of six states with very different terrain and climate (NC humid hills, IA flat plains, AZ arid, CO mountains, WA maritime, TX subhumid): the active USGS stream gauge with a published drainage area of 10 to 80 square miles closest to 40 square miles. The plugin's own `fetch_dem` and `delineate_watershed` ran inside real QGIS 4.2.2 with default settings, on the Copernicus 30 m DEM, with the same DEM radius (30 km) at every site and no per-site tuning. **Pass band: computed area within 10 percent of the published area.** The script is `tools/hydrology_portability.py`; the results are in this folder.
+
+## Run 1: the tool as it was (before any change). 0 of 6 pass.
+| Site | State | Published km2 | Result |
+|---|---|---|---|
+| 03441000 | NC | 104.6 | refused: the default window exceeds the tool's own cell limit |
+| 05388310 | IA | 112.9 | refused: same |
+| 09502900 | AZ | 105.9 | ran, 60.5 km2 (-43 percent), cut off |
+| 402114105350101 | CO | 103.1 | refused: same |
+| 12025700 | WA | 103.6 | refused: same |
+| 08065925 | TX | 104.4 | ran, 44.5 km2 (-57 percent), **no warning at all** |
+
+**Causes found.** The delineation itself (D8 on a priority-flood-filled DEM) is sound: on larger windows the areas converge to the published values. What failed was the fixed window: too small for a basin of 100 km2, refused by the cell budget at 8 km, and the "basin touches the window edge" test missed the Texas case, because cells near the edge drain out of the window instead of touching it.
+
+## Run 2: after the window was made to grow until the basin closes. 5 of 6 pass.
+| Site | State | Published km2 | Computed km2 | Error | Basin closed | Verdict |
+|---|---|---|---|---|---|---|
+| 03441000 | NC | 104.64 | 104.60 | 0.0 percent | yes | pass |
+| 05388310 | IA | 112.92 | 113.72 | +0.7 percent | yes | pass |
+| 402114105350101 | CO | 103.08 | 105.51 | +2.4 percent | yes | pass |
+| 12025700 | WA | 103.60 | 102.97 | -0.6 percent | yes | pass |
+| 08065925 | TX | 104.38 | 102.45 | -1.9 percent | yes | pass |
+| 09502900 | AZ | 105.93 | 562.77 | +431 percent | **no** | flagged |
+
+**The change.** The window starts at 8 km and grows (12, 18, 27, 40 km) until two things hold: the basin does not touch the window edge AND the next larger window gives the same area within 2 percent. When the cell budget is exceeded the DEM is averaged to coarser cells, never coarser than 120 m, and the reply says so (the passing sites were analysed at 63 to 123 m cells). The reply now reports the window used, the resolution and whether the basin closed.
+
+## What is NOT solved
+- **Arizona (Del Rio Springs): flagged, not solved.** The basin never closed up to 40 km (area still growing: 76, 336, 517, 563 km2). It is a flat, spring-fed valley where D8 on a surface model is known to fail; USGS's 105.9 km2 may also be a contributing area that excludes ground that does not drain to the gauge. The tool did not give a silent wrong answer: it says the basin is NOT confirmed whole, and it now refuses to send such a basin on to a peak-flow calculation. The number it returns is not usable.
+- **Flat and internally drained ground in general** is the weak case of this method.
+- **Six sites, one country.** All are USGS gauges in the United States because that is where an independent published area is easy to get. Outside it, this has not been tested; the Copernicus DEM and the method are global, but only US sites have been checked here.
+- **Size only.** This checks the basin area. It says nothing about discharge, stage or flood depth: the hydraulic model (`calculate_water_surface_profile`) has not been validated against HEC-RAS or a gauge, and a surface model such as Copernicus GLO-30 shows the water surface, not the channel bed, so in-bank hydraulics cannot come from it.
+- **Resolution cost.** Larger basins are analysed on coarser cells (about 60 to 120 m). The five passes were within 2.4 percent at that resolution, but the boundary and the flow path are less precise, and the reply says so.
