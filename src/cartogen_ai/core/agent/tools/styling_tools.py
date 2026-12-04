@@ -131,7 +131,8 @@ def _is_geopackage_layer(layer):
         if layer.providerType() != "ogr":
             return False
         source = layer.source() or ""
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_is_geopackage_layer", error_class=type(_exc).__name__, error=True)
         return False
     base_path = source.split("|", 1)[0] if source else ""
     return base_path.lower().endswith(".gpkg")
@@ -151,7 +152,8 @@ def _derive_style_path(layer, output_path):
     source = ""
     try:
         source = layer.source() or ""
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_derive_style_path", error_class=type(_exc).__name__, error=True)
         source = ""
     base_path = source.split("|", 1)[0] if source else ""
     if base_path and os.path.isfile(base_path):
@@ -317,7 +319,8 @@ def _create_graduated_renderer(layer, field, num_classes, method_name, method_en
                     if color_ramp is not None:
                         renderer.setSourceColorRamp(color_ramp)
                     renderer.updateClasses(layer, num_classes)
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_create_graduated_renderer", error_class=type(_exc).__name__, error=True)
             renderer = None
 
     if renderer is None and QgsGraduatedSymbolRenderer is not None and hasattr(QgsGraduatedSymbolRenderer, "createRenderer"):
@@ -344,7 +347,8 @@ def _is_web_basemap(layer):
     """True for tile/web-service raster layers (the basemap), False for any other layer. Never raises."""
     try:
         return str(layer.providerType() or "").lower() in ("wms", "xyz", "arcgismapserver", "vectortile")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_is_web_basemap", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -1415,7 +1419,8 @@ def export_layer_sld(layer_name, output_path=None):
         source = ""
         try:
             source = layer.source() or ""
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="export_layer_sld", error_class=type(_exc).__name__, error=True)
             source = ""
         base_path = source.split("|", 1)[0] if source else ""
         if base_path and os.path.isfile(base_path):

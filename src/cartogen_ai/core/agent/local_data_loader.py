@@ -92,7 +92,8 @@ def ask_threshold_bytes(read_setting=None):
             return LARGE_DOWNLOAD_BYTES
         mb = float(value)
         return int(mb * 1000 * 1000) if mb >= 0 else LARGE_DOWNLOAD_BYTES
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="ask_threshold_bytes", error_class=type(_exc).__name__, error=True)
         return LARGE_DOWNLOAD_BYTES
 
 
@@ -125,7 +126,8 @@ def is_metered_connection(read_metered=None):
             QNetworkInformation.loadDefaultBackend()
         info = QNetworkInformation.instance()
         return bool(info is not None and info.isMetered())
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="is_metered_connection", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -218,7 +220,8 @@ def probe_connectivity():
         # stream=True (urllib): QGIS applies its own 60 s network timeout, and this probe must give up in a few seconds.
         with _qgis_urlopen(req, timeout=CONNECTIVITY_PROBE_TIMEOUT_S, stream=True):
             pass
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="probe_connectivity", error_class=type(_exc).__name__, error=True)
         return False
     return (time.monotonic() - start) < CONNECTIVITY_PROBE_TIMEOUT_S
 
@@ -414,7 +417,8 @@ def canvas_center_wgs84(canvas):
         if src.isValid() and src != wgs:
             center = QgsCoordinateTransform(src, wgs, QgsProject.instance()).transform(center)
         return center.x(), center.y()
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="canvas_center_wgs84", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -453,5 +457,6 @@ def query_point_wgs84(text):
         if src.isValid() and src != wgs:
             point = QgsCoordinateTransform(src, wgs, QgsProject.instance()).transform(point)
         return point.x(), point.y()
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="query_point_wgs84", error_class=type(_exc).__name__, error=True)
         return None

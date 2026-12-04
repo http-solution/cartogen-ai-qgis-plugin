@@ -87,7 +87,8 @@ def current_profile(layout):
     stored = profile_of(layout)
     try:
         name = layout.customProperty(PROFILE_NAME_PROPERTY)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="current_profile", error_class=type(_exc).__name__, error=True)
         name = None
     if not name:
         return stored, None
@@ -372,7 +373,8 @@ def layout_export_report(layout, extra_layers=()):
         drawn = _with_extra(layers_drawn(layout), extra_layers)
         return export_report(drawn, ids, layout_geometry_problems(layout), profile.get("required_elements"),
                              pcode_results(drawn) if profile.get("cod_boundaries") else ())
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="layout_export_report", error_class=type(_exc).__name__, error=True)
         return {}
 
 

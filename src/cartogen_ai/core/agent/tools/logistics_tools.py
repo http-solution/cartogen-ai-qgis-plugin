@@ -139,7 +139,8 @@ def feature_label(feature):
     names = [fields.at(i).name() for i in range(count)]
     try:
         type_names = [fields.at(i).typeName() for i in range(count)]
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="feature_label", error_class=type(_exc).__name__, error=True)
         type_names = None
     return feature.attribute(label_field_index(names, type_names))
 
@@ -330,7 +331,8 @@ def _field_values(layer, field):
         request = QgsFeatureRequest()
         request.setSubsetOfAttributes([field], layer.fields())
         features = layer.getFeatures(request)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_field_values", error_class=type(_exc).__name__, error=True)
         features = layer.getFeatures()
     for feature in features:
         try:
@@ -463,7 +465,8 @@ def _max_speed_in_field(network, speed_field):
     try:
         value = network.maximumValue(network.fields().indexOf(speed_field))
         return float(value) if value is not None and float(value) > 0 else None
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_max_speed_in_field", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -480,7 +483,8 @@ def _clip_network_to_reach(network, centre_xy, reach_m):
     info = {"applied": False, "roads_full": None, "roads_used": None}
     try:
         total = int(network.featureCount())
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_clip_network_to_reach", error_class=type(_exc).__name__, error=True)
         return network, info
     info["roads_full"] = info["roads_used"] = total
     radius = reach_m * _CLIP_MARGIN_FACTOR + _CLIP_MARGIN_METRES
@@ -551,7 +555,8 @@ def _intersects_tester(geom):
         engine = QgsGeometry.createGeometryEngine(geom.constGet())
         engine.prepareGeometry()
         return lambda other: bool(engine.intersects(other.constGet()))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_intersects_tester", error_class=type(_exc).__name__, error=True)
         return geom.intersects
 
 
@@ -593,7 +598,8 @@ def _run_network_algorithm(algorithm_id, params, context, network, label):
     failure and carry on with the next facility)."""
     try:
         use_background = int(network.featureCount()) >= BACKGROUND_MIN_FEATURES
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_run_network_algorithm", error_class=type(_exc).__name__, error=True)
         use_background = True
     return _bg.run_algorithm(
         algorithm_id, params, context,
@@ -752,7 +758,8 @@ def is_plugin_result(layer):
     """True when the plugin created `layer` as a replaceable result (owner marker, or the parameter record older builds wrote)."""
     try:
         return bool(layer.customProperty(_RESULT_OWNER_KEY)) or bool(layer.customProperty(_RESULT_PARAMS_KEY))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="is_plugin_result", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -850,7 +857,8 @@ def _replace_named_layer(name, new_layer, to_tree=True, params=None):
                 import json as _json
                 raw = stale.customProperty(_RESULT_PARAMS_KEY)
                 old = _json.loads(raw) if raw else None
-            except Exception:
+            except Exception as _exc:
+                log_event("swallowed_exception", tag="Tools", tool="_replace_named_layer", error_class=type(_exc).__name__, error=True)
                 old = None
             if old is not None:
                 changes = describe_param_changes(old, params)
@@ -1868,7 +1876,8 @@ def _degenerate_hull_fallback(lines_layer, travel_cost):
         provider.addFeatures([feat])
         layer.updateExtents()
         return layer
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_degenerate_hull_fallback", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -2927,7 +2936,8 @@ def _matrix_destination_count(layer):
     try:
         n = layer.featureCount()
         return n if isinstance(n, int) and n > 0 else 0
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_matrix_destination_count", error_class=type(_exc).__name__, error=True)
         return 0
 
 

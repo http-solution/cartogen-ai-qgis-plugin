@@ -137,7 +137,8 @@ def tag_layer(layer, record):
             return False
         layer.setCustomProperty(PROPERTY_KEY, json.dumps(merge(parse(layer.customProperty(PROPERTY_KEY, "[]")), record)))
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="tag_layer", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -150,13 +151,15 @@ def collect(layer, lookup=None, _depth=0, _seen=None):
     _seen.add(id(layer))
     try:
         found = parse(layer.customProperty(PROPERTY_KEY, "[]"))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="collect", error_class=type(_exc).__name__, error=True)
         found = []
     if lookup is not None:
         try:
             from .lineage import get_layer_lineage
             names = [n for entry in get_layer_lineage(layer) for n in (entry.get("sources") or []) if isinstance(n, str)]
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="collect", error_class=type(_exc).__name__, error=True)
             names = []
         for name in dict.fromkeys(names):
             found.extend(collect(lookup(name), lookup, _depth + 1, _seen))

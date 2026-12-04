@@ -500,7 +500,8 @@ class _AgentStop:
         try:
             from ...core import cancel_signal
             return cancel_signal.is_cancelled()
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="is_set", error_class=type(_exc).__name__, error=True)
             return False
 
 

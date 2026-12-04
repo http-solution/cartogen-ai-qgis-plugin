@@ -79,7 +79,8 @@ def _user_stopped():
     try:
         from ...core import cancel_signal
         return cancel_signal.is_cancelled()
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_user_stopped", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -160,7 +161,8 @@ def _qgis_network_enabled():
         from qgis.core import QgsSettings
         from ..settings_keys import SETTINGS_HOSTED_VIA_QGIS_NETWORK
         return bool(QgsSettings().value(SETTINGS_HOSTED_VIA_QGIS_NETWORK, True, type=bool))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_qgis_network_enabled", error_class=type(_exc).__name__, error=True)
         return True
 
 
@@ -222,7 +224,8 @@ def _auth_reason_codes(response):
     import json as _json
     try:
         error = _json.loads(response.text).get("error")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_auth_reason_codes", error_class=type(_exc).__name__, error=True)
         return []
     if not isinstance(error, dict):
         return []
@@ -241,7 +244,8 @@ def _header_value(response, name):
     """A response header as short printable ASCII, or ''. Headers such as Server and Via name software, never a credential."""
     try:
         value = response.headers.get(name)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_header_value", error_class=type(_exc).__name__, error=True)
         return ""
     return "".join(c for c in str(value or "") if " " <= c <= "~")[:60].strip()
 
@@ -252,7 +256,8 @@ def _unrecognised_reply_note(response):
     firewall, and these three facts say so without showing the body. Added after a 2026-10-11 report where a 403 gave nothing to go on."""
     try:
         size = len(response.content if response.content is not None else b"")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_unrecognised_reply_note", error_class=type(_exc).__name__, error=True)
         size = -1
     facts = [f"{label}: {value}" for label, value in
              (("server", _header_value(response, "Server")), ("via", _header_value(response, "Via")),
@@ -278,7 +283,8 @@ def key_in_use_note(provider, api_key):
     try:
         from ..auth import CredentialManager
         source = CredentialManager.last_credential_source(provider)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="key_in_use_note", error_class=type(_exc).__name__, error=True)
         source = ""
     note = f" Key sent: {len(key)} characters, ending {key[-4:]}, from {_KEY_SOURCE_LABELS.get(source, 'an unknown source')}."
     if any(c.isspace() for c in key) or not key.isascii():
@@ -295,7 +301,8 @@ def _quota_summary(response):
         data = _json.loads(response.text)
         error = (data[0] if isinstance(data, list) else data).get("error", {})
         details = error.get("details", [])
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_quota_summary", error_class=type(_exc).__name__, error=True)
         return ""
     if not isinstance(error, dict) or error.get("status") != "RESOURCE_EXHAUSTED" or not isinstance(details, list):
         return ""
@@ -332,7 +339,8 @@ def reply_summary(response):
         data = _json.loads(response.text)
         error = (data[0] if isinstance(data, list) else data).get("error", {})
         text = f"{error.get('status', '')} {str(error.get('message', '')).splitlines()[0] if error.get('message') else ''}".strip()
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="reply_summary", error_class=type(_exc).__name__, error=True)
         text = ""
     if text:
         text = re.sub(r"[A-Za-z0-9_\-]{30,}", "[redacted]", text)[:140]

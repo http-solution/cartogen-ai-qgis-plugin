@@ -181,13 +181,15 @@ def startup_state_fields(read_setting):
         try:
             v = read_setting(key, default)
             return "ON" if str(v).lower() in ("true", "1", "yes") else "OFF"
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="flag", error_class=type(_exc).__name__, error=True)
             return "unknown"
 
     def text(key, default):
         try:
             return str(read_setting(key, default))
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="text", error_class=type(_exc).__name__, error=True)
             return "unknown"
 
     return {
@@ -237,7 +239,8 @@ def _diagnostic_logging_enabled() -> bool:
     try:
         expiry = QgsSettings().value(_DIAGNOSTIC_SETTING, 0.0, type=float)
         return bool(expiry) and time.time() < expiry
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_diagnostic_logging_enabled", error_class=type(_exc).__name__, error=True)
         return False
 
 

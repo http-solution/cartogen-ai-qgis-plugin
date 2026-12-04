@@ -217,7 +217,8 @@ class CredentialManager:
         try:
             auth_mgr = QgsApplication.authManager()
             disabled = bool(auth_mgr is None or auth_mgr.isDisabled())
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="auth_system_status", error_class=type(_exc).__name__, error=True)
             return {"disabled": None}
         if not disabled:
             return {"disabled": False}
@@ -382,7 +383,8 @@ class CredentialManager:
                 return None  # no key to be missing: an endpoint URL with a default, or a local CLI on its own login
             if CredentialManager.get_credential(provider):
                 return None
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="missing_credential_message", error_class=type(_exc).__name__, error=True)
             return None
         return cls._MISSING_KEY_MESSAGE
 

@@ -1256,7 +1256,8 @@ class ChatTabWidget(QWidget):
         try:
             from ..agent.map_context import get_map_context_summary
             request_context = get_map_context_summary()
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="send_message", error_class=type(_exc).__name__, error=True)
             request_context = {}
         analysis = analyze_request(text, request_context, self._attached_paths)
 
@@ -1504,7 +1505,8 @@ class ChatTabWidget(QWidget):
             from qgis.utils import iface
             from ..agent import local_data_loader
             return local_data_loader.canvas_center_wgs84(iface.mapCanvas() if iface else None)
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_canvas_center", error_class=type(_exc).__name__, error=True)
             return None
 
     def _on_connectivity_and_region_resolved(self, result, error):
@@ -1531,7 +1533,8 @@ class ChatTabWidget(QWidget):
         from ..agent import local_data_loader
         try:
             cached = local_data_loader.extract_is_cached(region, local_data_loader.data_dir())
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_on_connectivity_and_region_resolved", error_class=type(_exc).__name__, error=True)
             cached = False
         if local_data_loader.should_ask_before_download(
                 region, online_ok, cached, local_data_loader.ask_threshold_bytes(),
@@ -2118,15 +2121,18 @@ class ChatTabWidget(QWidget):
             return
         try:
             text = agent.get_session_usage_text()
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_refresh_usage_label", error_class=type(_exc).__name__, error=True)
             return
         try:
             turn = agent.get_turn_usage_text() if hasattr(agent, "get_turn_usage_text") else None
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_refresh_usage_label", error_class=type(_exc).__name__, error=True)
             turn = None
         try:     # observed, provider-reported breakdown (fresh vs cached input, output, last call) when the provider reports it
             detail = agent.get_turn_usage_detail_text() if hasattr(agent, "get_turn_usage_detail_text") else None
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_refresh_usage_label", error_class=type(_exc).__name__, error=True)
             detail = None
         lead = detail or turn          # the observed breakdown replaces the older one-number turn text, never duplicates it
         if text and lead:

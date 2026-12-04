@@ -65,7 +65,8 @@ def _required_elements(layout_name):
     try:
         from .layout_tools import _find_layout_by_name
         return current_profile(_find_layout_by_name(layout_name))[0].get("required_elements")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_required_elements", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -144,7 +145,8 @@ def generate_map_product_qa_checklist(layer_name, layout_name=None, output_path=
         from ..protection import effective_sensitivity
         try:
             pool = list(QgsProject.instance().mapLayers().values())
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="generate_map_product_qa_checklist", error_class=type(_exc).__name__, error=True)
             pool = [layer]
         sensitivity_record = effective_sensitivity(layer, pool)
     level = sensitivity_record.get("level")
@@ -207,7 +209,8 @@ def generate_map_product_qa_checklist(layer_name, layout_name=None, output_path=
     renderer = layer.renderer() if hasattr(layer, "renderer") else None
     try:
         is_default_shaped_renderer = isinstance(renderer, QgsSingleSymbolRenderer) if renderer is not None else False
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="generate_map_product_qa_checklist", error_class=type(_exc).__name__, error=True)
         # Never let this informational-only check break the whole
         # checklist -- e.g. QgsSingleSymbolRenderer unavailable for any
         # reason degrades to "no concern found" rather than a crash.

@@ -88,7 +88,8 @@ def _auto_box(layout, x_mm, y_mm, width_mm, height_mm):
             size = layout.convertToLayoutUnits(existing.sizeWithUnits())
             taken.append((where.x(), where.y(), size.width(), size.height()))
         spot = fit_free_box(taken, page_w, page_h, float(width_mm), float(height_mm))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_auto_box", error_class=type(_exc).__name__, error=True)
         spot = None
     if spot is None:
         # rc9 Windows run, row E3 (2026-11-29): a chart and a profile on the standard page left no free spot for the profile, so it sat at 10, 10 over the header and map and the reply could only
@@ -206,7 +207,8 @@ def _render_check(layout, item):
     try:
         coloured = _coloured_pixels(layout, item)
         return None if coloured is None else ink_verdict(coloured)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_render_check", error_class=type(_exc).__name__, error=True)
         return None
 
 

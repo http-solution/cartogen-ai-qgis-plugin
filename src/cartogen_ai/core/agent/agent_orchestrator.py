@@ -439,7 +439,8 @@ class CartogenAi:
                 trace = api_trace.ApiTrace(resolve_output_path(api_trace.relative_folder()))
                 self._api_trace_obj = trace
             return trace
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_api_trace", error_class=type(_exc).__name__, error=True)
             return None
 
     def _get_usage_tracker(self):
@@ -514,7 +515,8 @@ class CartogenAi:
                 cap = min(max(int(raw_cap), 1), 100)
             if raw_budget not in (None, ""):
                 budget = max(int(raw_budget), 0)
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_turn_limits", error_class=type(_exc).__name__, error=True)
             cap, budget = MAX_ITERATIONS, DEFAULT_TURN_TOKEN_BUDGET
         return cap, budget
 
@@ -565,7 +567,8 @@ class CartogenAi:
             return False
         try:
             return bool(QgsSettings().value(SETTINGS_PROJECT_INSPECTOR_ENABLED, False, type=bool))
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_is_project_inspector_enabled", error_class=type(_exc).__name__, error=True)
             return False
 
     def _model_view_policy(self):
@@ -609,7 +612,8 @@ class CartogenAi:
                 strict=egress_gate.read_strict(),
                 visible_layer_names=self._visible_layer_names(project) if name in egress_gate.VISIBLE_LAYER_TOOLS else None,
             )
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_egress_gate_decision", error_class=type(_exc).__name__, error=True)
             if mode == egress_gate.MODE_ENFORCE:
                 return egress_gate.check_failed_decision(name)
             return None
@@ -642,7 +646,8 @@ class CartogenAi:
             return False
         try:
             return bool(QgsSettings().value(SETTINGS_PLAN_VALIDATION_GATE_ENABLED, False, type=bool))
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_is_plan_gate_enabled", error_class=type(_exc).__name__, error=True)
             return False
 
     def _register_preview_task(self, name, args, res):
@@ -698,7 +703,8 @@ class CartogenAi:
                     previous = message["content"]
                     break
             return task_matcher.is_stray_fragment(user_query, previous)
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_is_stray_fragment_turn", error_class=type(_exc).__name__, error=True)
             return False
 
     def _egress_precheck(self, name, args, filtered_args, user_confirmed):
@@ -830,7 +836,8 @@ class CartogenAi:
         the main Qt thread)."""
         try:
             return QThread.currentThread() == self.dispatcher.thread()
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_on_dispatcher_thread", error_class=type(_exc).__name__, error=True)
             return False
 
     def _live_layer_ids(self):
@@ -844,7 +851,8 @@ class CartogenAi:
             return set()
         try:
             return set(QgsProject.instance().mapLayers().keys())
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_live_layer_ids", error_class=type(_exc).__name__, error=True)
             return set()
 
     @staticmethod
@@ -1402,7 +1410,8 @@ class CartogenAi:
             try:
                 from .tools.humanitarian_tools import worldpop_cache_dir
                 wp_cache_dir = self._run_current_turn_on_main_thread(worldpop_cache_dir, None)
-            except Exception:
+            except Exception as _exc:
+                log_event("swallowed_exception", tag="Tools", tool="_run_two_phase_tool", error_class=type(_exc).__name__, error=True)
                 wp_cache_dir = None
             fetch_result = fetch_worldpop_population_network_phase(
                 filtered_args.get("iso3", ""), filtered_args.get("year"), wp_bbox,
@@ -1754,7 +1763,8 @@ class CartogenAi:
         try:
             from qgis.core import QgsProject
             return frozenset(QgsProject.instance().mapLayers().keys())
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_loaded_layer_ids", error_class=type(_exc).__name__, error=True)
             return None
 
     def _tag_created_layers(self, name, args, res, layers_before=None):
