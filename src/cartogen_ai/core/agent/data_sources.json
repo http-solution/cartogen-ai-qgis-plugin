@@ -24,7 +24,8 @@
    "tools": [
     "search_hdx_datasets",
     "fetch_hdx_admin_boundaries",
-    "load_hdx_resource"
+    "load_hdx_resource",
+    "find_hdx_official_datasets"
    ]
   },
   {

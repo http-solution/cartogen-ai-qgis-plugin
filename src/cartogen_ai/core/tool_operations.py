@@ -139,6 +139,7 @@ TOOL_OPERATION_TYPES = {
     "ingest_osm_features": CREATE,
     "fetch_hdx_admin_boundaries": CREATE,
     "load_hdx_resource": CREATE,
+    "find_hdx_official_datasets": READ,     # one read-only HDX search; adds no layer
     "fetch_building_footprints": CREATE,
     "fetch_geoboundaries": CREATE,
     "fetch_worldpop_population": CREATE,

@@ -14,6 +14,7 @@
    "id": "hum.overview",
    "title": "Situation overview of an area",
    "tools": [
+    "find_hdx_official_datasets",
     "fetch_hdx_admin_boundaries",
     "search_hdx_datasets",
     "load_hdx_resource",

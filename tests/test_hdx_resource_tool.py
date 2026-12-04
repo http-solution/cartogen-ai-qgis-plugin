@@ -177,5 +177,95 @@ class TestRegistration(unittest.TestCase):
         self.assertIn("load_hdx_resource", TWO_PHASE_TOOLS)
 
 
+def cod(name, level, last="2026-01-26T00:00:00", licence="Creative Commons Attribution for Intergovernmental Organisations", resources=None):
+    return {"name": name, "title": name, "cod_level": level, "last_modified": last, "license_title": licence,
+            "resources": resources if resources is not None else [res("r", name + ".csv", "CSV")]}
+
+
+class TestOfficialFinder(unittest.TestCase):
+    def test_a_country_with_both_official_datasets_has_nothing_missing(self):
+        out = hr.summarize_official("SDN", [cod("cod-ab-sdn", "cod-ab"), cod("cod-ps-sdn", "cod-ps")])
+        self.assertEqual([o["name"] for o in out["official"]], ["cod-ab-sdn", "cod-ps-sdn"])
+        self.assertEqual(out["missing"], [])
+        self.assertEqual(out["official"][0]["use"], "fetch_hdx_admin_boundaries('SDN')")
+        self.assertEqual(out["official"][1]["use"], "load_hdx_resource(dataset='cod-ps-sdn')")
+
+    def test_a_missing_official_dataset_names_what_to_use_instead_and_never_calls_it_official(self):
+        out = hr.summarize_official("YEM", [cod("cod-ab-yem", "cod-ab")])
+        self.assertEqual([m["level"] for m in out["missing"]], ["cod-ps"])
+        self.assertIn("ESTIMATE", out["missing"][0]["instead"])
+        none = hr.summarize_official("JOR", [])
+        self.assertEqual([m["level"] for m in none["missing"]], ["cod-ab", "cod-ps"])
+        self.assertIn("no P-codes", none["missing"][0]["instead"])
+
+    def test_a_global_dataset_is_flagged_and_does_not_count_as_the_countrys_own(self):
+        out = hr.summarize_official("AFG", [cod("cod-ps-global", "cod-ps"), cod("cod-ab-afg", "cod-ab")])
+        glob = next(o for o in out["official"] if o["name"] == "cod-ps-global")
+        self.assertTrue(glob["covers_many_countries"])
+        self.assertEqual([m["level"] for m in out["missing"]], ["cod-ps"])          # the global set does not stand in for a national one
+        self.assertEqual(out["official"][-1]["name"], "cod-ps-global")               # country sets list before the global one
+
+    def test_only_datasets_hdx_marks_as_cod_count_and_duplicates_are_dropped(self):
+        out = hr.summarize_official("YEM", [cod("a", "something-else"), cod("b", ""), cod("cod-ab-yem", "cod-ab"), cod("cod-ab-yem", "cod-ab")])
+        self.assertEqual([o["name"] for o in out["official"]], ["cod-ab-yem"])
+
+    def test_age_is_counted_from_the_data_change_date_not_the_record_edit(self):
+        from datetime import date
+        item = cod("cod-ab-yem", "cod-ab")
+        item["metadata_modified"] = "2026-11-30T00:00:00"                         # a recent edit of the record must not make old data look fresh
+        out = hr.summarize_official("YEM", [item], today=date(2026, 12, 4))
+        self.assertEqual(out["official"][0]["months_since_data_change"], 11)
+
+    def test_a_dataset_with_no_dates_or_files_still_lists(self):
+        out = hr.summarize_official("SYR", [cod("cod-ps-syr", "cod-ps", last=None, licence="", resources=[])])
+        self.assertIsNone(out["official"][0]["months_since_data_change"])
+        self.assertEqual(out["official"][0]["formats"], [])
+
+
+class _Search(BaseHTTPRequestHandler):
+    seen: ClassVar[list] = []
+    results: ClassVar[list] = []
+
+    def do_GET(self):
+        _Search.seen.append(self.path)
+        body = json.dumps({"success": True, "result": {"results": _Search.results}}).encode()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+class TestOfficialFinderOverHttp(unittest.TestCase):
+    def _call(self, iso3, results):
+        _Search.seen, _Search.results = [], results
+        server = HTTPServer(("127.0.0.1", 0), _Search)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        self.addCleanup(server.server_close)
+        hr.ht._LOOKUP_CACHE.clear() if hasattr(hr.ht._LOOKUP_CACHE, "clear") else None
+        with patch.object(hr, "HDX_SEARCH_API", f"http://127.0.0.1:{server.server_port}/package_search"):
+            return hr.find_hdx_official_datasets(iso3)
+
+    def test_the_query_asks_only_for_cod_datasets_of_that_country_code(self):
+        out = self._call("ZZA", [cod("cod-ab-zza", "cod-ab")])
+        self.assertTrue(out["success"])
+        self.assertIn("q=cod_level:*", _Search.seen[0])
+        self.assertIn("fq=groups:zza", _Search.seen[0])
+        self.assertIn("not proof", out["note"])
+
+    def test_a_bad_country_code_is_refused_before_any_request(self):
+        for bad in ("", "YE", "YEMEN", "Y3M", "../x"):
+            self.assertIn("3-letter", hr.find_hdx_official_datasets(bad)["error"])
+
+    def test_the_tool_is_registered_read_only_and_reachable(self):
+        from cartogen_ai.core.agent.prompts import TOOLS_SCHEMA
+        from cartogen_ai.core.tool_operations import READ, TOOL_OPERATION_TYPES
+        self.assertIn("find_hdx_official_datasets", {t["function"]["name"] for t in TOOLS_SCHEMA})
+        self.assertEqual(TOOL_OPERATION_TYPES["find_hdx_official_datasets"], READ)
+
+
 if __name__ == "__main__":
     unittest.main()
