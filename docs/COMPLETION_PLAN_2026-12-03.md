@@ -49,10 +49,10 @@ About 25 rows are yours: credentials, decisions, hand tests on Windows/macOS, up
 
 ### Added outside the original plan (each at the owner's request)
 - AR-6 and LEAD-7 broad-exception burn-down: 201 to 1 swallowed-error handlers (PRs 761, 762).
-- HDX data path, three slices under RM-E: ranked search with resource ids (earlier), `load_hdx_resource` (PR 764), `find_hdx_official_datasets` (PR 765). They ship in 1.20.1, after 1.20.0; hand row C30 covers them.
+- HDX data path, three slices under RM-E: ranked search with resource ids (earlier), `load_hdx_resource` (PR 764), `find_hdx_official_datasets` (PR 765). They are part of 1.20.0 (merged before it is published; the 1.20.0 notes were updated on 2026-12-04); hand row C30 covers them.
 - The owner pack (docs/OWNER_PACK_2026-12-04.md): everything left that only the owner can do.
 
 ### What is next, in plan order
 1. Owner: run the 16 hand rows plus C30 on Windows and send the Pass/Fail list (Stages 1 and 2).
-2. Claude: fix what failed, then cut 1.20.1 (includes the HDX tools).
+2. Claude: fix what failed in a follow-up 1.20.1 if the stable 1.20.0 has already been published by then; if not, the fixes go into 1.20.0 itself.
 3. Owner: keys and data (Stage 5), and the Stage 6 actions the sandbox cannot do.
