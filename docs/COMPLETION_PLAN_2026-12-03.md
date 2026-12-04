@@ -35,3 +35,24 @@ Test gate 6: the full smoke list by hand, once, on the release zip.
 
 ## What "no exception" cannot mean
 About 25 rows are yours: credentials, decisions, hand tests on Windows/macOS, uploads. Claude will prepare each one (script, checklist, exact click path) so it takes minutes, but cannot do it for you. Those rows close only on your result.
+
+## Where we are (status, 2026-12-04)
+
+| Stage | What it was | State |
+|---|---|---|
+| 1 Defects and small fixes | DEF-7 to DEF-38, HU-5, TR-1, HT-7, LR-25 | Built and merged (PR 753). DEF-17 and LR-25 closed by the owner. The other defects are fixed on CI evidence; they close only on the hand checks (docs/STAGE1_HAND_CHECKS_2026-12-03.md, 11 rows). |
+| 2 Trust layer | RM-A to RM-F, HU-4, LR-24, HT-3 | Built and merged (PR 754). Open: hand rows (docs/STAGE2_HAND_CHECKS_2026-12-03.md, 5 rows). |
+| 3 Features needing no outside input | PR-R2, R3, R4, R9, R10, R11 and more | Already built; the one gap that needed no input, the RAS Mapper depth comparison, merged (PR 755). The rest needs an engineer or hand rows. |
+| 4 Decisions | RT-1, ML-1, BUD-1, LEAD-1, LEAD-10, AR-6, LR-27 | Decided by the owner on 2026-12-04 ("accept all recommendations"). LEAD-5 benchmark built (PR 758). |
+| 5 Keys, data, material | OWN-9, OWN-10, OWN-14 and the rows they block | NOT STARTED: waits on the owner. |
+| 6 Release and housekeeping | 1.20.0, upload, clean install, branches | Stable 1.20.0 cut and merged (PR 760, on the owner's instruction, before the hand rows). The draft GitHub release, the upload, the clean-install test, the alert dismissal and the branch pruning wait on the owner (cloud session blocked). |
+
+### Added outside the original plan (each at the owner's request)
+- AR-6 and LEAD-7 broad-exception burn-down: 201 to 1 swallowed-error handlers (PRs 761, 762).
+- HDX data path, three slices under RM-E: ranked search with resource ids (earlier), `load_hdx_resource` (PR 764), `find_hdx_official_datasets` (PR 765). They ship in 1.20.1, after 1.20.0; hand row C30 covers them.
+- The owner pack (docs/OWNER_PACK_2026-12-04.md): everything left that only the owner can do.
+
+### What is next, in plan order
+1. Owner: run the 16 hand rows plus C30 on Windows and send the Pass/Fail list (Stages 1 and 2).
+2. Claude: fix what failed, then cut 1.20.1 (includes the HDX tools).
+3. Owner: keys and data (Stage 5), and the Stage 6 actions the sandbox cannot do.
