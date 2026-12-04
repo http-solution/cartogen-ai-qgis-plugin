@@ -1,0 +1,203 @@
+"""load_hdx_resource: put one file of a Humanitarian Data Exchange (HDX) dataset on the map, with its source, licence and date kept on the result.
+
+search_hdx_datasets finds and ranks datasets; this is the step after it. The model names the dataset (the `name` from the search) and, if it wants one, a resource. The plugin asks HDX's own API
+for the dataset, chooses the file, downloads it and loads it through the loader every other file goes through (add_layer_from_path), so geometry, encoding and sublayer handling are not duplicated.
+
+What it will and will not do, and why:
+  * The file URL is NEVER taken from the model. It is read from HDX's record of the dataset, and only a file HDX itself hosts (host data.humdata.org) is fetched. A resource that is only a link to
+    another organisation's site is refused with the link, so the person can open it or load it on purpose. The earlier web prototype (deleted 2026-08-27) applied the same HDX-host rule.
+  * A dataset HDX marks as available on request only is refused; an archived one is flagged. Nothing is guessed about either.
+  * Files above the person's size setting wait for their Apply card (the model cannot send the confirmation); the download is size-capped and every redirect hop is re-checked (vector_tools).
+  * Formats it opens: GeoJSON, GeoPackage, shapefile (zipped), KML/KMZ, CSV, XLSX and GeoTIFF. Anything else is listed, not fetched.
+  * The licence is whatever HDX lists for the dataset, passed on as read (open, none stated, not open: dataset_ranking.licence_part); the plugin does not check the licence text or the data.
+Honest status: tested against a local stand-in for HDX and against the real API's response shape; the load into QGIS runs in the live job, not yet in a person's QGIS."""
+import contextlib
+import json
+import os
+import re
+from urllib.parse import urlparse
+
+from .. import dataset_ranking
+from . import humanitarian_tools as ht
+from .registry import register_tool
+from .vector_tools import _prefetch_url_to_temp, add_layer_from_path
+
+HDX_API = "https://data.humdata.org/api/3/action/package_show?id="
+HDX_FILE_HOST = "data.humdata.org"
+_DATASET_NAME = re.compile(r"^[a-z0-9][a-z0-9_.-]{1,100}$")
+# preference when the model names no resource: the format QGIS reads most faithfully first. Our own order, not a standard.
+FORMAT_RANK = {"geojson": 6, "geopackage": 5, "gpkg": 5, "geotiff": 4, "shp": 4, "zipped shapefile": 4, "zipped shp": 4, "shapefile": 4,
+               "kml": 2, "kmz": 2, "zip": 2, "csv": 1, "xlsx": 1}
+_EXT_FORMAT = {".geojson": "geojson", ".json": "geojson", ".gpkg": "geopackage", ".tif": "geotiff", ".tiff": "geotiff", ".shp": "shp", ".kml": "kml", ".kmz": "kmz",
+               ".zip": "zip", ".csv": "csv", ".xlsx": "xlsx"}
+
+
+def resource_format(resource):
+    """The lower-case format of one HDX resource record, from its format field or, failing that, the file extension. '' when unknown. Pure."""
+    fmt = str((resource or {}).get("format") or "").strip().lower()
+    if fmt:
+        return fmt
+    path = urlparse(str((resource or {}).get("url") or "")).path.lower()
+    return _EXT_FORMAT.get(os.path.splitext(path)[1], "")
+
+
+def hdx_hosted(resource):
+    """True when the file is hosted by HDX itself (the URL's host is data.humdata.org), False for a link to another site. Pure."""
+    try:
+        parsed = urlparse(str((resource or {}).get("url") or ""))
+    except ValueError:
+        return False
+    return parsed.scheme == "https" and (parsed.hostname or "").lower() == HDX_FILE_HOST
+
+
+def loadable_resources(resources):
+    """The resources this tool can open, best first, as small plain records. Ties keep HDX's own order. Pure."""
+    rows = []
+    for position, r in enumerate(resources or []):
+        if not isinstance(r, dict) or r.get("url") in (None, ""):
+            continue
+        fmt = resource_format(r)
+        if fmt not in FORMAT_RANK:
+            continue
+        rows.append((-FORMAT_RANK[fmt], position, {"id": r.get("id"), "name": r.get("name"), "format": fmt.upper() if fmt else "", "size_bytes": r.get("size"),
+                                                    "last_modified": r.get("last_modified"), "hdx_hosted": hdx_hosted(r), "url": r.get("url")}))
+    return [row[2] for row in sorted(rows, key=lambda t: (t[0], t[1]))]
+
+
+def choose_resource(resources, wanted=None):
+    """(chosen record, the other loadable records, error text). `wanted` matches a resource id, exactly or as part of its name (case-blind); with no `wanted` the best format is chosen. Pure."""
+    options = loadable_resources(resources)
+    if not options:
+        listed = sorted({resource_format(r) or "unknown" for r in resources or [] if isinstance(r, dict)})
+        return None, [], ("This dataset has no file this tool can open (it opens GeoJSON, GeoPackage, zipped shapefile, KML/KMZ, CSV, XLSX and GeoTIFF). "
+                          f"Its files are: {', '.join(listed) or 'none listed'}.")
+    if wanted:
+        w = str(wanted).strip().lower()
+        hits = [o for o in options if str(o["id"] or "").lower() == w] or [o for o in options if w in str(o["name"] or "").lower()]
+        if not hits:
+            return None, options, f"No openable resource matches '{wanted}'. Choose one of: {', '.join(str(o['name']) for o in options)}."
+        if len(hits) > 1 and not any(str(o["id"] or "").lower() == w for o in hits):
+            return None, options, f"'{wanted}' matches {len(hits)} resources ({', '.join(str(o['name']) for o in hits)}); name one more exactly or pass its id."
+        chosen = hits[0]
+    else:
+        chosen = options[0]
+    return chosen, [o for o in options if o is not chosen], None
+
+
+def dataset_facts(package):
+    """The dataset-level facts worth keeping beside a layer: title, publisher, licence as HDX lists it (with the plain-words reading), dates, update frequency, source and caveats. Pure."""
+    package = package if isinstance(package, dict) else {}
+    _score, licence_label, licence_reading = dataset_ranking.licence_part(package)
+    caveats = str(package.get("caveats") or "").strip()
+    return {"title": package.get("title"), "name": package.get("name"), "organization": (package.get("organization") or {}).get("title"),
+            "licence": licence_label, "licence_reading": licence_reading, "dataset_date": package.get("dataset_date"), "last_modified": package.get("last_modified"),
+            "update_frequency": package.get("data_update_frequency"), "dataset_source": package.get("dataset_source"), "methodology": package.get("methodology"),
+            "caveats": caveats[:600] + (" ..." if len(caveats) > 600 else "") if caveats else None, "archived": bool(package.get("archived")),
+            "page_url": f"https://data.humdata.org/dataset/{package.get('name')}" if package.get("name") else None}
+
+
+def load_hdx_resource_network_phase(dataset, resource=None, allow_large_download=False):
+    """Background-thread phase: asks HDX for the dataset, chooses and checks the file, downloads it to a temp file. No QGIS object is touched."""
+    name = str(dataset or "").strip().lower()
+    if not _DATASET_NAME.match(name):
+        return {"error": "dataset must be the HDX dataset name, the 'name' field from search_hdx_datasets (for example 'cod-ab-yem'), not a title or a link."}
+    show_url = HDX_API + name
+    try:
+        req = ht._net_build_request(show_url, headers={"User-Agent": "QGIS-AI-Assistant"})
+        with ht._qgis_urlopen(req, timeout=20) as response:
+            data = json.loads(ht._read_capped(response).decode())
+    except Exception as e:
+        code = getattr(e, "code", None)
+        if code == 404:
+            return {"error": f"No dataset named '{name}' on HDX. Use search_hdx_datasets to find the exact name."}
+        return {"error": "HDX lookup failed: " + ht._net.describe_download_failure(e, show_url)}
+    package = data.get("result") if isinstance(data, dict) else None
+    if not isinstance(package, dict) or data.get("success") is False:
+        return {"error": "HDX returned an unexpected answer for that dataset, so nothing was loaded."}
+    if package.get("is_requestdata_type"):
+        return {"error": f"'{name}' is on HDX by request only: the owner must approve access, so there is no file to download. Open https://data.humdata.org/dataset/{name} to request it."}
+    chosen, others, problem = choose_resource(package.get("resources"), resource)
+    if problem:
+        return {"error": problem, "dataset": dataset_facts(package), "other_resources": [_public(o) for o in others]}
+    if not chosen["hdx_hosted"]:
+        return {"error": (f"The resource '{chosen['name']}' is a link to another website, not a file hosted by HDX, so it was not downloaded: {chosen['url']}. "
+                          "Open it yourself, or load it deliberately with add_layer_from_path if you trust that site."),
+                "dataset": dataset_facts(package), "other_resources": [_public(o) for o in others]}
+    url = chosen["url"]
+    unsafe = ht._is_safe_url(url)
+    if unsafe:
+        return {"error": f"Refusing to fetch the HDX file: {unsafe}"}
+    label, args = f"The HDX file '{chosen['name']}'", {"dataset": name, "resource": chosen["id"] or chosen["name"]}
+    # HDX refuses the HEAD request the generic size check uses (checked live 2026-12-04: the probe fails and the file would pass unchecked), so the size HDX itself lists
+    # for the resource is used when it gives one; the generic Content-Length probe is the fallback.
+    listed = chosen.get("size_bytes")
+    if isinstance(listed, (int, float)) and not isinstance(listed, bool) and listed > 0:
+        too_big = ht.large_download_gate(label, int(listed), ht._ask_threshold_bytes(), allow_large_download, "load_hdx_resource", args)
+    else:
+        too_big = ht.check_download_size(label, [url], allow_large_download, "load_hdx_resource", args)
+    if too_big:
+        return too_big
+    try:
+        local_path, _is_temp = _prefetch_url_to_temp(url)
+    except Exception as e:
+        return {"error": f"The HDX file '{chosen['name']}' could not be downloaded: {ht._net.describe_download_failure(e, url)}"}
+    return {"success": True, "local_path": local_path, "resource": _public(chosen), "other_resources": [_public(o) for o in others], "dataset": dataset_facts(package),
+            "source_url": url}
+
+
+def _public(option):
+    """A resource record without its URL, for the reply: the model is never handed a file URL to pass on. Pure."""
+    return {k: v for k, v in option.items() if k != "url"}
+
+
+def add_hdx_resource_layer_main_thread_phase(fetch_result, layer_name=None):
+    """Main-thread phase: loads the downloaded file through add_layer_from_path (local disk only) and adds the dataset's source facts to its result."""
+    if not isinstance(fetch_result, dict) or "error" in fetch_result or fetch_result.get("status") == "PREVIEW_REQUIRED":
+        return fetch_result
+    local_path = fetch_result.get("local_path")
+    if not local_path:
+        return {"error": "The HDX file was not downloaded, so no layer was added."}
+    facts = fetch_result["dataset"]
+    resource = fetch_result["resource"]
+    label = layer_name or (str(resource.get("name") or facts.get("name") or "hdx_resource").rsplit(".", 1)[0])
+    result = add_layer_from_path(local_path, label, fetch_result.get("source_url"), None)
+    if not isinstance(result, dict) or "error" in result:
+        return result
+    note = facts.get("licence_reading")
+    result.update({"success": True, "dataset": facts, "resource": resource, "other_resources": fetch_result.get("other_resources"),
+                   "licence_note": note, "source_record_override": {"name": f"HDX dataset: {facts.get('title')}" + (f" ({facts['organization']})" if facts.get("organization") else ""),
+                                                                    "url": facts.get("page_url") or "https://data.humdata.org",
+                                                                    "licence": facts.get("licence") or "not stated on HDX",
+                                                                    "attribution": f"{facts.get('organization') or 'The data owner'}, through the Humanitarian Data Exchange"}})
+    if facts.get("archived"):
+        result["archived_note"] = "HDX lists this dataset as archived: it may be out of date."
+    return result
+
+
+@register_tool(
+    "load_hdx_resource",
+    "Load one file of a Humanitarian Data Exchange (HDX) dataset onto the map. Use it after search_hdx_datasets: pass the dataset's `name` and, if you want a particular file, its resource id or part of its name "
+    "(otherwise the best openable format is chosen, GeoJSON first). Opens GeoJSON, GeoPackage, zipped shapefile, KML/KMZ, CSV, XLSX and GeoTIFF files that HDX itself hosts; a link to another website is refused, a dataset "
+    "available only on request is refused, and a large file waits for the person's Apply. The reply carries the dataset's publisher, licence as HDX lists it, dates, caveats and the other files of the dataset, and the layer "
+    "keeps its source for reports. For national admin boundaries with P-codes use fetch_hdx_admin_boundaries instead.",
+    {
+        "type": "object",
+        "properties": {
+            "dataset": {"type": "string", "description": "The HDX dataset name (the 'name' field from search_hdx_datasets), e.g. 'cod-ab-yem'."},
+            "resource": {"type": "string", "description": "Optional: a resource id, or part of a resource name, from the search result. Omit to take the best openable format."},
+            "layer_name": {"type": "string", "description": "Optional name for the new layer."},
+        },
+        "required": ["dataset"],
+    },
+    keywords=["load hdx", "hdx resource", "hdx dataset file", "download from hdx", "open the hdx file", "add the hdx data", "load the dataset from hdx", "humanitarian data exchange file"],
+)
+def load_hdx_resource(dataset: str, resource: str | None = None, layer_name: str | None = None, confirmed: bool = False):
+    """Both phases inline for direct callers; the agent's two-phase dispatch calls the phase functions separately to keep the download off the GUI thread."""
+    fetched = load_hdx_resource_network_phase(dataset, resource, confirmed)
+    try:
+        return add_hdx_resource_layer_main_thread_phase(fetched, layer_name)
+    finally:
+        local_path = fetched.get("local_path") if isinstance(fetched, dict) else None
+        if local_path:
+            with contextlib.suppress(OSError):
+                os.remove(local_path)

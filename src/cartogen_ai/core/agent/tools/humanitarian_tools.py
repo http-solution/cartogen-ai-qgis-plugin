@@ -113,9 +113,10 @@ def search_hdx_datasets(query: str, limit: int = 5, country: str | None = None):
             output = []
             for item in dataset_ranking.rank(results, country=country, query=query)[:want]:
                 resources = [
-                    {"name": r.get("name"), "format": r.get("format"), "url": r.get("url")}
+                    {"id": r.get("id"), "name": r.get("name"), "format": r.get("format"), "size_bytes": r.get("size"), "last_modified": r.get("last_modified"),
+                     "hdx_hosted": str(r.get("url") or "").startswith("https://data.humdata.org/"), "url": r.get("url")}
                     for r in item.get("resources", [])
-                    if r.get("format", "").lower() in ("geojson", "csv", "shp", "zip", "kml", "gpkg")
+                    if r.get("format", "").lower() in ("geojson", "csv", "shp", "zip", "kml", "gpkg", "geotiff", "xlsx", "zipped shapefile", "geopackage")
                 ]
                 output.append({
                     "title": item.get("title"),
@@ -129,7 +130,8 @@ def search_hdx_datasets(query: str, limit: int = 5, country: str | None = None):
                     "why": item["ranking"]["why"],
                 })
             result = {"success": True, "query": query, "datasets": output,
-                      "ranking_note": "Ranked by licence, recency and coverage from the data set's own HDX record; the file was not opened and the licence was not checked beyond what HDX lists."}
+                      "ranking_note": "Ranked by licence, recency and coverage from the data set's own HDX record; the file was not opened and the licence was not checked beyond what HDX lists.",
+                      "next_step": "To put one of these on the map call load_hdx_resource with the dataset's name (and a resource id or name if you want a particular file); do not pass file URLs."}
             _LOOKUP_CACHE.set(cache_key, result)
             return result
     except Exception as e:

@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (349 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (350 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2397,6 +2397,18 @@ Fetch live hazard data (NASA active fires, NASA EONET natural events, GDACS disa
 | `include_fires` | boolean | no | Include NASA FIRMS active fires. Defaults to true. |
 | `include_eonet` | boolean | no | Include NASA EONET natural events. Defaults to true. |
 | `include_disasters` | boolean | no | Include GDACS disaster alerts. Defaults to true. |
+
+## hdx_resource_tool
+
+### `load_hdx_resource` _(two-phase)_
+
+Load one file of a Humanitarian Data Exchange (HDX) dataset onto the map. Use it after search_hdx_datasets: pass the dataset's `name` and, if you want a particular file, its resource id or part of its name (otherwise the best openable format is chosen, GeoJSON first). Opens GeoJSON, GeoPackage, zipped shapefile, KML/KMZ, CSV, XLSX and GeoTIFF files that HDX itself hosts; a link to another website is refused, a dataset available only on request is refused, and a large file waits for the person's Apply. The reply carries the dataset's publisher, licence as HDX lists it, dates, caveats and the other files of the dataset, and the layer keeps its source for reports. For national admin boundaries with P-codes use fetch_hdx_admin_boundaries instead.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `dataset` | string | yes | The HDX dataset name (the 'name' field from search_hdx_datasets), e.g. 'cod-ab-yem'. |
+| `resource` | string | no | Optional: a resource id, or part of a resource name, from the search result. Omit to take the best openable format. |
+| `layer_name` | string | no | Optional name for the new layer. |
 
 ## health_rates_tool
 

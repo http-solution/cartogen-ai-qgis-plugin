@@ -101,7 +101,7 @@ MAX_FOUND_TOOLS_PER_CALL = 5
 MAX_FOUND_TOOLS_PER_TURN = 12
 
 TWO_PHASE_TOOLS = frozenset({
-    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints",
+    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource",
     "fetch_worldpop_population", "gemini_grounded_search", "openai_grounded_search",
     "fetch_nasa_active_fires", "fetch_nasa_eonet_events", "fetch_gdacs_disaster_alerts",
     "fetch_usgs_earthquakes", "fetch_ucdp_conflict_events", "find_incident_reports", "generate_situation_dashboard",
@@ -1300,6 +1300,23 @@ class CartogenAi:
         self._log_tool_success(name, filtered_args, res)
         return res
 
+    def _execute_load_hdx_resource(self, dataset="", resource=None, layer_name=None):
+        """load_hdx_resource: the HDX lookup and download on this (background) thread, the layer on the main thread, the temp file removed either way. `confirmed` is
+        always False here: a large file gets an Apply card and only the person's Apply reaches the registered function with confirmed=True (same rule as the boundary fetches)."""
+        from .tools import hdx_resource_tool as hr
+        filtered_args = {"dataset": dataset, "resource": resource, "layer_name": layer_name}
+        fetch_result = hr.load_hdx_resource_network_phase(dataset, resource, False)
+        try:
+            res = self._run_current_turn_on_main_thread(lambda r: hr.add_hdx_resource_layer_main_thread_phase(r, layer_name), fetch_result)
+        finally:
+            local_path = fetch_result.get("local_path") if isinstance(fetch_result, dict) else None
+            if local_path:
+                import os
+                with contextlib.suppress(OSError):
+                    os.remove(local_path)
+        self._log_tool_success("load_hdx_resource", filtered_args, res)
+        return res
+
     def _execute_two_phase_tool(self, name, arguments):
         """TWO_PHASE_TOOLS dispatch with the egress gate in front (PLAN-051, hand-test row W11: this path used to skip the gate, so a fetch over a
         RESTRICTED layer went out with no card). The check is marshalled to the main thread because it reads the project; a check that fails
@@ -1392,6 +1409,8 @@ class CartogenAi:
 
         if name in ("fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints"):
             return self._execute_two_phase_with_cleanup(name, filtered_args)
+        if name == "load_hdx_resource":
+            return self._execute_load_hdx_resource(**filtered_args)
 
 
         if name == "fetch_worldpop_population":

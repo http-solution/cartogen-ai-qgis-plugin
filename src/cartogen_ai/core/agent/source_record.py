@@ -22,6 +22,8 @@ SOURCES: dict[str, dict[str, str]] = {
                             "attribution": "geoBoundaries, William & Mary geoLab"},
     "fetch_hdx_admin_boundaries": {"name": "Humanitarian Data Exchange (HDX) administrative boundaries", "url": "https://data.humdata.org",
                                    "licence": _PER_DATASET, "attribution": "Humanitarian Data Exchange, UN OCHA, and the dataset's contributor"},
+    "load_hdx_resource": {"name": "Humanitarian Data Exchange (HDX) dataset file", "url": "https://data.humdata.org", "licence": _PER_DATASET,
+                          "attribution": "Humanitarian Data Exchange, UN OCHA, and the dataset's contributor"},
     "fetch_building_footprints": {"name": "Microsoft Global ML Building Footprints", "url": "https://github.com/microsoft/GlobalMLBuildingFootprints",
                                   "licence": "CDLA Permissive 2.0", "attribution": "Microsoft Global ML Building Footprints"},
     "fetch_worldpop_population": {"name": "WorldPop population rasters", "url": "https://www.worldpop.org", "licence": "CC BY 4.0 (WorldPop)",
@@ -99,6 +101,10 @@ def build(tool, arguments, result, now=None):
     spec = SOURCES.get(tool)
     if spec is None or not isinstance(result, dict) or "error" in result or result.get("success") is False:
         return None
+    # A tool that reads the real licence and publisher of the one dataset it fetched (load_hdx_resource) may replace the generic text with them.
+    override = result.get("source_record_override")
+    if isinstance(override, dict):
+        spec = {**spec, **{k: v for k, v in override.items() if k in ("name", "url", "licence", "attribution") and isinstance(v, str) and v.strip()}}
     return {"tool": tool, **spec, "retrieved_at": now or time.strftime("%Y-%m-%d", time.gmtime()), "coverage": coverage_for(arguments, result, tool),
             "licence_checked": False}
 

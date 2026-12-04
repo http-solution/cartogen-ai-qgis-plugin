@@ -23,6 +23,7 @@ from . import terrain_flood_tools
 from . import design_flood_tool
 from . import flood_study_data
 from . import hecras_depth_compare
+from . import hdx_resource_tool
 from . import hecras_exchange_tool
 from . import hydraulic_profile_tool
 from . import raster_calculator_tool
@@ -142,6 +143,7 @@ __all__ = [
     "get_tool_registry",
     "get_tools_schema",
     "hazard_monitoring_tools",
+    "hdx_resource_tool",
     "health_rates_tool",
     "hecras_depth_compare",
     "hecras_exchange_tool",
