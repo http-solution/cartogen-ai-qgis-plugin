@@ -1,0 +1,28 @@
+# Draft GitHub release for 1.20.0 (ready to publish)
+
+GitHub refused to let the cloud session create releases (HTTP 403, "not permitted for this session type"), so this file holds everything needed. From a clone of `main` on a machine where you are signed in to `gh`:
+
+```
+python plugin_upload.py
+gh release create cartogen-ai-v1.20.0 dist/cartogen_ai_v1.20.0.zip --repo http-solution/cartogen-ai-qgis-plugin --target main --title "Cartogen AI 1.20.0" --notes-file docs/RELEASE_1.20.0_DRAFT.md --draft
+```
+
+Remove `--draft` to publish. Before publishing, install the zip in a clean QGIS profile and run the hand rows (docs/STAGE1_HAND_CHECKS_2026-12-03.md, docs/STAGE2_HAND_CHECKS_2026-12-03.md): the notes below say plainly that they have not been run.
+
+---
+
+## [1.20.0] — 2026-12-04 — Stable release 1.20.0. No breaking changes -- requires QGIS 4.2+. The sum of 1.20.0 release candidates 1 to 11 since 1.18.5: field personas, spatial statistics, indices and satellite scenes, terrain, flood and engineering tools with a HEC-RAS exchange (screening models, never opened in HEC-RAS), many more QGIS actions by plain request, a faster switch to backup OpenStreetMap servers, a population-raster unit check that reads values, and a way to measure which tool a model picks first. Released on the owner's decision before the full hand test: see the caveats below.
+
+No breaking changes; QGIS 4.2+. Everything since 1.20.0-rc11, which carried the same changes as a pre-release:
+
+- Flood and engineering tools: New engineering tools (cut and fill, HAND, bathtub flood footprint with depth classes, stream network, viewshed, sub-basin delineation, an engineering sheet layout) and a flood hydraulics chain: a water surface profile with hazard-to-people classes (rating from depth and velocity, Defra/EA FD2321/TR2) and an ensemble over two DEMs. Screening models, not engineering sign-off: nothing here has been validated against HEC-RAS, HEC-HMS or a gauge.
+- HEC-RAS exchange: export_hecras_geometry writes the documented HEC-RAS GIS import file and a results file of the plugin's own water levels; compare_with_hecras_results reads a HEC-RAS profile table and judges per-station water level against a pass band fixed beforehand; compare_flood_depth_rasters compares the plugin's flood-depth raster with a RAS Mapper depth export (wet-area fit and depth differences). The import file has NOT been opened in HEC-RAS and no parser has read a real HEC-RAS output; the pass bands are this plugin's own convention.
+- Backup OpenStreetMap servers: When the main Overpass server fails, the OSM download tries two backup servers (overpass.kumi.systems, overpass.private.coffee) after two attempts on the main one instead of four, so the first backup is tried after about 73 seconds, not about 158. A checkbox in Settings turns the backups off (then the main server gets four attempts). Whether the two backup servers actually answer has not been seen: the developer's sandbox cannot reach any Overpass host.
+- Fixes from the test runs: A lost API key after a restart (the read-back failed and the session copy was not kept) is fixed; HDX dataset ranking now penalises results unrelated to the request; the workflow-file dialog explains which numbers a file uses; the JIAF write card shows the statement and open validation items; a worldwide event-feed request without an area now warns, and an unnamed Processing result says it is scratch and how to remove it; a zero-feature extract now names the field that really holds a quoted value and offers near spellings; the access-gap result says what its speed rests on; tests that never ran now run.
+- Population raster units: estimate_population_exposure also reads the raster's largest cell value: a density raster read as head-counts (or the reverse) now adds raster_unit_warning to the result. The bound is this plugin's own and it warns, it does not refuse.
+- Measuring the model: tools/eval_tool_choice.py measures which tool a model reaches for first on ten fixed prompts, through a signed-in Claude Code CLI with no API key; docs/BENCHMARK.md fixes the scoring before any number and docs/BENCHMARK_RESULTS.md is derived from the result files. First run (CLI bridge only): 17 of 30 first moves called a needed tool; every miss was a look at the project first, never a wrong analysis tool. No native API provider has been measured.
+- Known limits: Neither this release nor any release candidate since rc8 has passed a full hand test on the Windows machine. The Stage 1 and Stage 2 hand-check sheets (docs/STAGE1_HAND_CHECKS_2026-12-03.md, docs/STAGE2_HAND_CHECKS_2026-12-03.md) list 16 rows to run. Still open: whether a model re-calls less after the access-gap speed note, whether the layout fixes pass row E3 on Windows, the real availability of the backup servers, and all keys-and-data items (ACLED, ReliefWeb, Kobo/ODK, GloFAS/CHIRPS, JIAF validation, a case-count file).
+- Not hand-tested: Everything above is checked by the offline suite and by CI on QGIS 4.2.2; some of it was run in a real QGIS 4.2.2 on Linux with no screen; none of it has been seen in desktop QGIS 4.2.3 on Windows. This is the stable 1.20.0, the sum of release candidates 1 to 11: it was released on the owner's decision before the 16 hand rows in the two Stage sheets were run, so treat the caveats above as open until they are. Everything listed under 1.20.0-rc11 to rc1 still applies.
+
+---
+This is a draft. The zip `cartogen_ai_v1.20.0.zip` is built with `python plugin_upload.py` from this commit. It has not been installed in a clean QGIS profile and the 16 hand-check rows in `docs/STAGE1_HAND_CHECKS_2026-12-03.md` and `docs/STAGE2_HAND_CHECKS_2026-12-03.md` have not been run.
