@@ -4236,6 +4236,23 @@
     ],
     "hand_verified": "CI only, the statistics. The raster reading and resampling (GDAL) was not run on a real RAS Mapper export: HEC-RAS is not available to the developer.",
     "hand_row": null
+  },
+  {
+    "id": "tool-choice-benchmark",
+    "feature": "docs/BENCHMARK.md defines, before any number, how a tool-choice reply is scored (pass, asked-ok on S5 only, asked, wrong, error excluded), the cases, the reporting rules and what a number does not mean; tools/benchmark_report.py derives docs/BENCHMARK_RESULTS.md from the result files of tools/eval_tool_choice.py, never typed by hand, with the first move and the second move reported separately and providers never pooled",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "tools/benchmark_report.py",
+      "docs/BENCHMARK.md"
+    ],
+    "guards": [
+      "tests/test_benchmark_report.py::TestBenchmarkReport::test_errors_are_excluded_from_the_score_and_counted",
+      "tests/test_benchmark_report.py::TestBenchmarkReport::test_the_second_move_is_reported_separately_never_added",
+      "tests/test_benchmark_report.py::TestBenchmarkReport::test_the_committed_table_is_what_the_files_give"
+    ],
+    "hand_verified": "CI only. The one table so far is the Claude CLI bridge run of 2026-12-03; no native-API provider has been measured (no key).",
+    "hand_row": null
   }
 ]
 }

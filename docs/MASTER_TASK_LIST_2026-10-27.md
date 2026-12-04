@@ -176,9 +176,9 @@ Source: the owner's analysis document of nine flagship QGIS AI plugins, checked 
 | LEAD-2 | Decide whether to support QGIS 3.x (stay 4.2+; current 3.x LTR only; 3.28 upward) after reading the PLAN-036 study. | The listing's audience; the cost is large and unknown until LEAD-3 reports. | You | LEAD-3 | XS | P1 | Closed | codebase analysis 2026-10-28 |
 | LEAD-3 | Run the QGIS 3.x feasibility study: Qt5/Qt6 and PyQGIS differences counted by a script kept in tools/, CI cost, three options with a size each. No plugin change. | Replaces a guess with a number; can start before LEAD-2. | Claude | - | M | P2 | Closed | codebase analysis 2026-10-28 |
 | LEAD-4 | Tool-argument drift (PLAN-033): fix the dropped sublayer, extend the drift test to every special-cased branch and to composite tools, build new tools' schemas from the signature. | Three dropped arguments in two days; the registry layer itself is consistent (measured), the orchestrator branches are not. | Claude | - | M | P1 | Closed | codebase analysis 2026-10-28 |
-| LEAD-5 | Public, reproducible benchmark from the smoke fixtures: machine-checkable cases, a headless runner, a scoring definition written first, a per-provider table on a public page. Extends HT-3. | A number beats an adjective in a directory listing; the fixtures and expected answers already exist. | Claude | LEAD-1, HT-3 | L | P2 | Blocked | codebase analysis 2026-10-28 |
+| LEAD-5 | Public, reproducible benchmark from the smoke fixtures: machine-checkable cases, a headless runner, a scoring definition written first, a per-provider table on a public page. Extends HT-3. | A number beats an adjective in a directory listing; the fixtures and expected answers already exist. | Claude | LEAD-1, HT-3 | L | P2 | In progress | codebase analysis 2026-10-28 |
 | LEAD-6 | Directory listing pack and adoption material: metadata and tags checked against the directory rules, screenshots from the fixtures, a two-minute demo, worked examples per tool family, a fair comparison page, monthly download/rating record, two pilot teams. | Visibility, not features, is the current limit (OWN-12 still open; fewer than ten stars). | Both | LEAD-1, OWN-12 | M | P1 | Blocked | codebase analysis 2026-10-28 |
-| LEAD-7 | Structural debt after LEAD-4: split the largest modules (agent_orchestrator, analysis_tools, vector_tools, layout_tools), burn down the 504 broad-except baseline with a ratchet test, typed result shapes for one tool family. Plan to be written when LEAD-4 lands. | Reviewers notice size and broad excepts first; it does not cause wrong answers the way dropped arguments do, so it follows LEAD-4. | Claude | LEAD-4 | XL | P3 | Blocked | codebase analysis 2026-10-28 |
+| LEAD-7 | Structural debt after LEAD-4: split the largest modules (agent_orchestrator, analysis_tools, vector_tools, layout_tools), burn down the 504 broad-except baseline with a ratchet test, typed result shapes for one tool family. Plan to be written when LEAD-4 lands. | Reviewers notice size and broad excepts first; it does not cause wrong answers the way dropped arguments do, so it follows LEAD-4. | Claude | LEAD-4 | XL | P3 | Not started | codebase analysis 2026-10-28 |
 | LEAD-8 | CLI bridge providers (PLAN-038): run the plugin on a local Claude Code, Codex or Gemini CLI login with no API key, tools and gates stay in the plugin. Starts with a spike on the Claude Code adapter. | Closes the no-key gap and widens who can try the plugin; priority raised by the owner 2026-10-28. | Claude | LEAD-1 | L | P1 | In progress | owner request 2026-10-28 |
 | LEAD-9 | Settings connection redesign and CLI panel (PLAN-039): group connections by where the prompts go, an in-dialog acknowledgement for the CLI group, and Check connection / Sign in buttons per CLI. | The CLI providers need setup, a test and sign-in help to be usable by someone who is not a developer. | Claude | LEAD-8 | M | P1 | In progress | owner request 2026-10-28 |
 | LEAD-10 | Decide whether to build an Antigravity CLI (agy) provider to replace the removed Gemini CLI one. Needs a real signed-in agy run first: third-party reports say `agy -p` prints nothing or hangs when its output is not a terminal (v1.0.6), which is how the bridge runs a CLI, and its flags are not from official documentation. | Google ended personal-account use of Gemini CLI on 2026-06-18 and moved those users to the Antigravity CLI; the plugin now has no Google-account CLI route (the Gemini API key connection stays). | You | OWN-16 | M | P2 | Closed | PLAN-041 |
@@ -223,11 +223,11 @@ Source: the results of the first long computer-use run (seven result parts, 2026
 | Status | Rows |
 |---|---|
 | Closed | 65 |
-| In progress | 47 |
-| Blocked | 12 |
+| In progress | 48 |
 | Waiting on you | 12 |
+| Blocked | 10 |
 | Closed (record) | 2 |
-| Not started | 1 |
+| Not started | 2 |
 | **Total** | **139** |
 
 ## How to keep it current
@@ -674,3 +674,5 @@ Newest last. One line per status change; written by `tools/master_list.py set`.
 - 2026-12-04: AR-6 Waiting on you -> Not started. 2026-12-04 owner: accept all recommendations (owner pack Part A). Decision: YES, as its own XL stage after the 1.20.0 release (PLAN-040): import cycle of 30 tool modules, duplicated code, staged reorganisation. Starts after LR-27.
 - 2026-12-04: HY-2 In progress -> Closed. 2026-12-04 owner: accept all recommendations (owner pack Part A). Decision: the tracker sweep is enough (top status block fixed, duplicate sections numbered, rest not re-read line by line).
 - 2026-12-04: LEAD-1 In progress -> Closed. 2026-12-04 owner: accept all recommendations (owner pack Part A). Order of PLAN-030 confirmed 2026-11-01; positioning stays working wording until stated publicly.
+- 2026-12-04: LEAD-5 Blocked -> In progress. 2026-12-04 built: docs/BENCHMARK.md (scoring written first), tools/benchmark_report.py, docs/BENCHMARK_RESULTS.md derived from the two Claude CLI runs; tests/test_benchmark_report.py. One provider only (CLI bridge); a per-provider table needs keys. Public page not published.
+- 2026-12-04: LEAD-7 Blocked -> Not started. 2026-12-04 plan written (PLAN-076), measurements recorded; runs with AR-6 as one stage after the 1.20.0 cut (owner decision 2026-12-04). No code yet by design.
