@@ -32,6 +32,26 @@ def _write_dem(path, rows=100, cols=80):
     ds = None
 
 
+def _write_closed_dem(path, rows=240, cols=240):
+    """A V valley closed by a ridge at 40 cells either side and 60 cells above the outlet, inside the raster: the basin of the outlet (cell row 120, col 120) is 81 x 61
+    cells and touches no edge, so the window logic can confirm it whole. The sideways slope is far steeper than the one along the axis so D8 sends water straight to the axis."""
+    import numpy as np
+    from osgeo import gdal, osr
+    r, c = np.indices((rows, cols))
+    y, x = (rows // 2) - r, np.abs(c - cols // 2)
+    lateral = np.where(x <= 40, 0.5 * x, 0.5 * 40 - 0.5 * (x - 40))
+    along = np.where(y <= 60, 0.01 * y, 0.01 * 60 - 0.1 * (y - 60))
+    dem = (500.0 + lateral + along).astype(np.float32)
+    ds = gdal.GetDriverByName("GTiff").Create(path, cols, rows, 1, gdal.GDT_Float32)
+    ds.SetGeoTransform((LON - (cols // 2 + 0.5) * PX, PX, 0, LAT + (rows // 2 + 0.5) * PX, 0, -PX))
+    srs = osr.SpatialReference()
+    srs.ImportFromEPSG(4326)
+    ds.SetProjection(srs.ExportToWkt())
+    ds.GetRasterBand(1).WriteArray(dem)
+    ds.GetRasterBand(1).SetNoDataValue(-9999)
+    ds = None
+
+
 @unittest.skipUnless(LIVE, "requires real QGIS")
 class TestDelineateWatershedLive(unittest.TestCase):
     def setUp(self):
@@ -72,10 +92,39 @@ class TestDelineateWatershedLive(unittest.TestCase):
         self.assertFalse(basin.geometry().isEmpty())
         self.assertTrue(basin.geometry().isGeosValid())
 
+    def _add_closed_dem(self):
+        path = os.path.join(tempfile.mkdtemp(), "closed.tif")
+        _write_closed_dem(path)
+        layer = QgsRasterLayer(path, "DEM_closed")
+        self.assertTrue(layer.isValid())
+        QgsProject.instance().addMapLayer(layer)
+        return layer
+
+    def test_a_basin_that_closes_inside_the_dem_is_confirmed_whole(self):
+        from cartogen_ai.core.agent.tools.watershed_tools import delineate_watershed
+        self._add_closed_dem()
+        res = delineate_watershed(lat=LAT, lon=LON, snap_distance_m=0)
+        self.assertTrue(res.get("success"), res)
+        self.assertTrue(res["window"]["basin_closed"], res["window"])
+        self.assertNotIn("measurements_status", res)
+        self.assertFalse(any("NOT confirmed whole" in w for w in res["warnings"]))
+
+    def test_a_basin_cut_by_the_dem_edge_is_not_sent_on_to_a_peak_flow(self):
+        from cartogen_ai.core.agent.tools.watershed_tools import delineate_watershed
+        self._add_dem()                                       # this valley runs off the raster: the basin touches the DEM edge
+        res = delineate_watershed(lat=LAT, lon=LON, return_period_years=20)
+        self.assertTrue(res.get("success"), res)
+        self.assertFalse(res["window"]["basin_closed"])
+        self.assertIn("NOT CONFIRMED WHOLE", res["measurements_status"])
+        self.assertNotIn("design_inputs_needed", res)
+        self.assertIn("do NOT compute a peak flow", res["next_step"])
+        self.assertNotIn("calculate_rational_watershed_peak_flow", res["next_step"])
+
     def test_the_reply_asks_for_the_design_inputs_instead_of_inventing_them(self):
         from cartogen_ai.core.agent.tools.watershed_tools import delineate_watershed
-        self._add_dem()
-        res = delineate_watershed(lat=LAT, lon=LON, return_period_years=20)
+        self._add_closed_dem()
+        res = delineate_watershed(lat=LAT, lon=LON, return_period_years=20, snap_distance_m=0)
+        self.assertTrue(res.get("success"), res)
         needed = res["design_inputs_needed"]
         self.assertIn("20-year", needed["rainfall_intensity"])
         self.assertIn("runoff_coefficient", needed)

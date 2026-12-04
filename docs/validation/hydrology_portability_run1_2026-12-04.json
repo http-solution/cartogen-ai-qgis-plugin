@@ -1,0 +1,77 @@
+{
+ "build": "main af189f54 (1.20.0)",
+ "note": "run 1, before any fix; default settings, no per-site tuning",
+ "results": [
+  {
+   "site_no": "03441000",
+   "state": "NC",
+   "name": "DAVIDSON RIVER NEAR BREVARD, NC",
+   "published_km2": 104.64,
+   "computed_km2": null,
+   "error_percent": null,
+   "outcome": "refused: That window is 403,225 cells at 25 m per cell; the limit is 400,000. Call delineate_watershed again with radius_km=7.9 or smaller (the largest that fits this DE",
+   "warnings": null
+  },
+  {
+   "site_no": "05388310",
+   "state": "IA",
+   "name": "Waterloo Creek near Dorchester, IA",
+   "published_km2": 112.92,
+   "computed_km2": null,
+   "error_percent": null,
+   "outcome": "refused: That window is 508,369 cells at 22 m per cell; the limit is 400,000. Call delineate_watershed again with radius_km=7 or smaller (the largest that fits this DEM)",
+   "warnings": null
+  },
+  {
+   "site_no": "09502900",
+   "state": "AZ",
+   "name": "DEL RIO SPRINGS NEAR CHINO VALLEY, AZ",
+   "published_km2": 105.93,
+   "computed_km2": 60.4575,
+   "error_percent": -42.9,
+   "outcome": "ran",
+   "warnings": [
+    "The basin reaches the edge of the DEM window, so it may be cut off: the area, flow length and H are minimums. Fetch a larger DEM (radius_km) and run again.",
+    "The outlet was moved 284 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 60.46 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 28 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey."
+   ]
+  },
+  {
+   "site_no": "402114105350101",
+   "state": "CO",
+   "name": "BIG THOMPSON BL MORAINE PARK NR ESTES PARK, CO",
+   "published_km2": 103.08,
+   "computed_km2": null,
+   "error_percent": null,
+   "outcome": "refused: That window is 461,041 cells at 24 m per cell; the limit is 400,000. Call delineate_watershed again with radius_km=7.4 or smaller (the largest that fits this DE",
+   "warnings": null
+  },
+  {
+   "site_no": "12025700",
+   "state": "WA",
+   "name": "SKOOKUMCHUCK RIVER NEAR VAIL, WA",
+   "published_km2": 103.6,
+   "computed_km2": null,
+   "error_percent": null,
+   "outcome": "refused: That window is 573,049 cells at 21 m per cell; the limit is 400,000. Call delineate_watershed again with radius_km=6.6 or smaller (the largest that fits this DE",
+   "warnings": null
+  },
+  {
+   "site_no": "08065925",
+   "state": "TX",
+   "name": "Nelson Ck at FM 247 nr Huntsville, TX",
+   "published_km2": 104.38,
+   "computed_km2": 44.4992,
+   "error_percent": -57.4,
+   "outcome": "ran",
+   "warnings": [
+    "The outlet was moved 287 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 44.50 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 29 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "rule": "per state: active USGS stream site with instantaneous data, published drainage area 10-80 sq mi, closest to 40 sq mi, ties by lowest site number; chosen BEFORE any run",
+ "pass_band": "computed area within 10 percent of the published drainage area",
+ "sites": [
+  {
+   "state": "NC",
+   "climate": "humid hills",
+   "site_no": "03441000",
+   "name": "DAVIDSON RIVER NEAR BREVARD, NC",
+   "lat": 35.27305556,
+   "lon": -82.7058333,
+   "published_area_sqmi": 40.4,
+   "published_area_km2": 104.64,
+   "coord_datum": "NAD83",
+   "n_candidates": 94
+  },
+  {
+   "state": "IA",
+   "climate": "flat plains",
+   "site_no": "05388310",
+   "name": "Waterloo Creek near Dorchester, IA",
+   "lat": 43.45108357,
+   "lon": -91.5051407,
+   "published_area_sqmi": 43.6,
+   "published_area_km2": 112.92,
+   "coord_datum": "NAD83",
+   "n_candidates": 37
+  },
+  {
+   "state": "AZ",
+   "climate": "arid",
+   "site_no": "09502900",
+   "name": "DEL RIO SPRINGS NEAR CHINO VALLEY, AZ",
+   "lat": 34.823614,
+   "lon": -112.445253,
+   "published_area_sqmi": 40.9,
+   "published_area_km2": 105.93,
+   "coord_datum": "NAD83",
+   "n_candidates": 27
+  },
+  {
+   "state": "CO",
+   "climate": "mountains",
+   "site_no": "402114105350101",
+   "name": "BIG THOMPSON BL MORAINE PARK NR ESTES PARK, CO",
+   "lat": 40.3538611,
+   "lon": -105.5841389,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.08,
+   "coord_datum": "NAD83",
+   "n_candidates": 96
+  },
+  {
+   "state": "WA",
+   "climate": "maritime humid",
+   "site_no": "12025700",
+   "name": "SKOOKUMCHUCK RIVER NEAR VAIL, WA",
+   "lat": 46.77260276,
+   "lon": -122.5940086,
+   "published_area_sqmi": 40.0,
+   "published_area_km2": 103.6,
+   "coord_datum": "NAD83",
+   "n_candidates": 76
+  },
+  {
+   "state": "TX",
+   "climate": "subhumid",
+   "site_no": "08065925",
+   "name": "Nelson Ck at FM 247 nr Huntsville, TX",
+   "lat": 30.8222611,
+   "lon": -95.5946306,
+   "published_area_sqmi": 40.3,
+   "published_area_km2": 104.38,
+   "coord_datum": "NAD83",
+   "n_candidates": 134
+  }
+ ]
+}

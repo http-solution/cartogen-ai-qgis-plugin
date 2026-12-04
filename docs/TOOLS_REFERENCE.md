@@ -4119,7 +4119,7 @@ Delineate the watershed upstream of an outlet point on a DEM in the project and 
 | `lon` | number | no |  |
 | `dem_layer` | string | no | Name of the DEM raster; default: a raster in the project that covers the point. |
 | `return_period_years` | number | no | Design return period, used to word the design-input request. |
-| `radius_km` | number | no | Half-width of the window read around the outlet (default 8, at most 15). |
+| `radius_km` | number | no | Half-width of the FIRST window read around the outlet (default 8, at most 15). The window then grows by itself (up to 40 km, coarsening the cells but never beyond 120 m) until the basin is whole; the reply says whether it closed. |
 | `snap_distance_m` | number | no | How far the outlet may move onto the derived channel (default 300). |
 | `layer_prefix` | string | no | Prefix for the new layers (default 'Watershed'). |
 
