@@ -8,8 +8,8 @@ metadata changelog, CHANGELOG.md, README and this module agree). Checklist: CONT
 releases listed in NEW_MARK_VERSIONS.
 """
 
-WHATS_NEW_VERSION = "1.20.0-rc11"
-NEW_MARK_VERSIONS = ("1.20.0-rc10", "1.20.0-rc11")
+WHATS_NEW_VERSION = "1.20.0"
+NEW_MARK_VERSIONS = ("1.20.0-rc11", "1.20.0")
 
 # Headline items of the current version (the full list is the metadata.txt changelog block and CHANGELOG.md).
 WHATS_NEW_ITEMS = [
@@ -19,8 +19,8 @@ WHATS_NEW_ITEMS = [
     ('Fixes from the test runs', 'A lost API key after a restart (the read-back failed and the session copy was not kept) is fixed; HDX dataset ranking now penalises results unrelated to the request; the workflow-file dialog explains which numbers a file uses; the JIAF write card shows the statement and open validation items; a worldwide event-feed request without an area now warns, and an unnamed Processing result says it is scratch and how to remove it; a zero-feature extract now names the field that really holds a quoted value and offers near spellings; the access-gap result says what its speed rests on; tests that never ran now run.'),
     ('Population raster units', "estimate_population_exposure also reads the raster's largest cell value: a density raster read as head-counts (or the reverse) now adds raster_unit_warning to the result. The bound is this plugin's own and it warns, it does not refuse."),
     ('Measuring the model', 'tools/eval_tool_choice.py measures which tool a model reaches for first on ten fixed prompts, through a signed-in Claude Code CLI with no API key; docs/BENCHMARK.md fixes the scoring before any number and docs/BENCHMARK_RESULTS.md is derived from the result files. First run (CLI bridge only): 17 of 30 first moves called a needed tool; every miss was a look at the project first, never a wrong analysis tool. No native API provider has been measured.'),
-    ('Known limits', 'Nothing in this build has been hand-tested on the Windows machine. The Stage 1 and Stage 2 hand-check sheets (docs/STAGE1_HAND_CHECKS_2026-12-03.md, docs/STAGE2_HAND_CHECKS_2026-12-03.md) list 16 rows to run. Still open: whether a model re-calls less after the access-gap speed note, whether the layout fixes pass row E3 on Windows, the real availability of the backup servers, and all keys-and-data items (ACLED, ReliefWeb, Kobo/ODK, GloFAS/CHIRPS, JIAF validation, a case-count file).'),
-    ('Not hand-tested', 'Everything above is checked by the offline suite and by CI on QGIS 4.2.2; some of it was run in a real QGIS 4.2.2 on Linux with no screen; none of it has been seen in desktop QGIS 4.2.3 on Windows. This is a pre-release for hand testing; 1.20.0 stable follows only after the named hand rows pass. Everything listed under 1.20.0-rc10, rc9, rc8, rc7, rc6, rc5, rc4, rc3, rc2 and rc1 still applies.'),
+    ('Known limits', 'Neither this release nor any release candidate since rc8 has passed a full hand test on the Windows machine. The Stage 1 and Stage 2 hand-check sheets (docs/STAGE1_HAND_CHECKS_2026-12-03.md, docs/STAGE2_HAND_CHECKS_2026-12-03.md) list 16 rows to run. Still open: whether a model re-calls less after the access-gap speed note, whether the layout fixes pass row E3 on Windows, the real availability of the backup servers, and all keys-and-data items (ACLED, ReliefWeb, Kobo/ODK, GloFAS/CHIRPS, JIAF validation, a case-count file).'),
+    ('Not hand-tested', "Everything above is checked by the offline suite and by CI on QGIS 4.2.2; some of it was run in a real QGIS 4.2.2 on Linux with no screen; none of it has been seen in desktop QGIS 4.2.3 on Windows. This is the stable 1.20.0, the sum of release candidates 1 to 11: it was released on the owner's decision before the 16 hand rows in the two Stage sheets were run, so treat the caveats above as open until they are. Everything listed under 1.20.0-rc11 to rc1 still applies."),
 ]
 
 HUMANITARIAN_WORKFLOWS = [('1. Rapid crisis and base mapping',
