@@ -282,3 +282,78 @@ def cell_size_metres(geotransform, latitude, geographic):
     if geographic:
         return px * 111320.0 * math.cos(math.radians(latitude)), py * 110574.0
     return px, py
+
+# --- a window that grows until the basin closes -------------------------------------------------------------------------------------------------------------------
+GROWTH_RADII_KM = (8.0, 12.0, 18.0, 27.0, 40.0)    # successive half-widths tried; the caller's first radius replaces the first entry
+MAX_ANALYSIS_CELL_M = 120.0                        # cells are coarsened (never beyond this) only to stay inside the cell budget; below ~100 m a D8 basin of tens of km2 is still resolved
+CLOSURE_TOLERANCE = 0.02                           # the basin is closed when it does not touch the window edge AND the next larger window changes its area by at most this share
+
+
+def block_mean(array, factor):
+    """The NaN-aware mean of `factor` x `factor` blocks of a 2-D array (a remainder row or column is dropped), so a big window fits the cell budget. Pure."""
+    np = _np()
+    a = np.asarray(array, dtype=np.float64)
+    if factor <= 1:
+        return a
+    h, w = (a.shape[0] // factor) * factor, (a.shape[1] // factor) * factor
+    blocks = a[:h, :w].reshape(h // factor, factor, w // factor, factor)
+    valid = np.isfinite(blocks)
+    count = valid.sum(axis=(1, 3))
+    total = np.where(valid, blocks, 0.0).sum(axis=(1, 3))
+    return np.where(count > 0, total / np.maximum(count, 1), np.nan)
+
+
+def growth_radii(first_km, max_km):
+    """The half-widths to try, from the caller's first radius up to max_km. Pure."""
+    radii = [float(first_km)]
+    radii += [r for r in GROWTH_RADII_KM if r > radii[0] * 1.1 and r <= max_km]
+    return radii
+
+
+def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, snap_radius_m=300.0):
+    """Delineate with a window that grows until the basin is closed, instead of one fixed window.
+
+    Why (2026-12-04 portability study on six USGS gauges, areas published by USGS): with a fixed 8 km window, four of six sites were refused by the cell limit and the other two came out
+    43 and 57 percent too small; the basin-touches-the-edge flag alone missed the Texas case (cells near the edge drain out of the window instead of touching it). A basin is therefore called
+    closed only when it does not touch the window edge AND the next larger window gives the same area (within CLOSURE_TOLERANCE).
+
+    `read(x0, y0, x1, y1)` returns the DEM window (NaN = no data) from the raster of size `extent` = (width, height); (row, col) is the outlet cell; dx_m, dy_m the cell size. A window above
+    `max_cells` is coarsened by block means, never beyond MAX_ANALYSIS_CELL_M. Returns the last delineation (see `delineate`) plus window metadata and a `growth` record, or {"error": ...}. Pure given `read`."""
+    width, height = extent
+    attempts, last, previous_area = [], None, None
+    closed, limit = False, "the largest window tried still changed the area, or the basin still touches the window edge"
+    for radius_km in radii_km:
+        half_x, half_y = max(5, round(radius_km * 1000.0 / dx_m)), max(5, round(radius_km * 1000.0 / dy_m))
+        x0, y0, x1, y1 = max(0, col - half_x), max(0, row - half_y), min(width, col + half_x + 1), min(height, row + half_y + 1)
+        cells = (x1 - x0) * (y1 - y0)
+        factor = 1 if cells <= max_cells else math.ceil(math.sqrt(cells / max_cells))
+        if min(dx_m, dy_m) * factor > MAX_ANALYSIS_CELL_M:
+            attempts.append({"radius_km": radius_km, "stopped": f"the cell budget would need {min(dx_m, dy_m) * factor:.0f} m cells, coarser than the {MAX_ANALYSIS_CELL_M:.0f} m allowed"})
+            if last is not None:
+                limit = f"a larger window would need cells coarser than {MAX_ANALYSIS_CELL_M:.0f} m"
+                break
+            return {"error": f"A {radius_km:g} km window needs {min(dx_m, dy_m) * factor:.0f} m cells to fit the {max_cells:,}-cell limit, coarser than the {MAX_ANALYSIS_CELL_M:.0f} m allowed; use a smaller radius_km."}
+        array = block_mean(read(x0, y0, x1, y1), factor)
+        result = delineate(array, dx_m * factor, dy_m * factor, (row - y0) // factor, (col - x0) // factor, snap_radius_m=snap_radius_m)
+        if "error" in result:
+            if last is not None:
+                attempts.append({"radius_km": radius_km, "stopped": result["error"]})
+                limit = "a larger window could not be analysed: " + result["error"]
+                break
+            return result
+        full_window = (x0, y0, x1, y1) == (0, 0, width, height)
+        change = None if previous_area is None else abs(result["area_km2"] - previous_area) / max(result["area_km2"], 1e-9)
+        attempts.append({"radius_km": radius_km, "cells": int(array.size), "resample_factor": factor, "area_km2": round(result["area_km2"], 3), "touches_edge": result["touches_dem_edge"],
+                         "change_from_previous": None if change is None else round(change, 4)})
+        result.update({"window_origin": (x0, y0), "resample_factor": factor, "analysis_cell_m": (dx_m * factor, dy_m * factor), "window_km": radius_km})
+        last, previous_area = result, result["area_km2"]
+        if not result["touches_dem_edge"] and change is not None and change <= CLOSURE_TOLERANCE:
+            closed, limit = True, None
+            break
+        if full_window:                                     # the raster is used up: it cannot grow further
+            closed = not result["touches_dem_edge"]
+            limit = "the DEM layer is not larger than this window: fetch a larger DEM to check the basin is whole"
+            break
+    last["growth"] = {"closed": bool(closed), "limit": limit, "attempts": attempts}
+    return last
+

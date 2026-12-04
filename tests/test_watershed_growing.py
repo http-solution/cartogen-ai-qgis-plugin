@@ -1,0 +1,96 @@
+"""The watershed window grows until the basin is closed (2026-12-04 portability study): block means, the growth radii, the closure rule and the cell budget, on a synthetic valley with a known basin."""
+import unittest
+
+try:
+    import numpy as np
+except ImportError:                      # the plain offline job has no numpy; the live QGIS job does
+    np = None
+
+from cartogen_ai.core.agent.tools import watershed_delineation as wd
+
+
+def valley(rows=240, cols=240, cell=10.0):
+    """A V valley draining to an outlet at the bottom of the axis, closed by a ridge at |x| = 40 cells and at y = 60 cells above the outlet. Rows count down from y = +rows/2.
+    The sideways slope (0.5 per cell) is far steeper than the slope along the axis (0.01 per cell), so D8 sends every cell straight sideways to the axis and then down it: the basin of the
+    outlet is exactly the cells with |x| <= 40 and 0 <= y <= 60, 81 x 61 cells (a gentler sideways slope would send water diagonally and shrink it)."""
+    ys, xs = np.mgrid[0:rows, 0:cols]
+    y = (rows // 2) - ys
+    x = xs - cols // 2
+    ax = np.abs(x)
+    lateral = np.where(ax <= 40, 0.5 * ax, 0.5 * 40 - 0.5 * (ax - 40))
+    along = np.where(y <= 60, 0.01 * y, 0.01 * 60 - 0.1 * (y - 60))
+    return 100.0 + lateral + along, (rows // 2, cols // 2), cell
+
+
+@unittest.skipIf(np is None, "numpy is not installed here")
+class TestBlockMean(unittest.TestCase):
+    def test_a_block_mean_averages_and_drops_the_remainder(self):
+        a = np.arange(25, dtype=float).reshape(5, 5)
+        out = wd.block_mean(a, 2)
+        self.assertEqual(out.shape, (2, 2))
+        self.assertAlmostEqual(out[0, 0], (0 + 1 + 5 + 6) / 4)
+
+    def test_no_data_is_ignored_inside_a_block_and_a_empty_block_stays_no_data(self):
+        a = np.array([[1.0, np.nan], [3.0, np.nan]])
+        self.assertAlmostEqual(wd.block_mean(a, 2)[0, 0], 2.0)
+        self.assertTrue(np.isnan(wd.block_mean(np.full((2, 2), np.nan), 2)[0, 0]))
+
+    def test_a_factor_of_one_changes_nothing(self):
+        a = np.arange(9, dtype=float).reshape(3, 3)
+        self.assertTrue((wd.block_mean(a, 1) == a).all())
+
+
+class TestRadii(unittest.TestCase):
+    def test_the_first_radius_leads_and_larger_ones_follow_up_to_the_maximum(self):
+        self.assertEqual(wd.growth_radii(8, 40), [8.0, 12.0, 18.0, 27.0, 40.0])
+        self.assertEqual(wd.growth_radii(15, 40), [15.0, 18.0, 27.0, 40.0])
+        self.assertEqual(wd.growth_radii(5, 12), [5.0, 8.0, 12.0])
+        self.assertEqual(wd.growth_radii(8, 8), [8.0])
+
+
+@unittest.skipIf(np is None, "numpy is not installed here")
+class TestGrowing(unittest.TestCase):
+    def setUp(self):
+        self.dem, (self.row, self.col), self.cell = valley()
+        self.extent = (self.dem.shape[1], self.dem.shape[0])
+        self.read = lambda x0, y0, x1, y1: self.dem[y0:y1, x0:x1].copy()
+        self.true_km2 = 81 * 61 * (self.cell ** 2) / 1e6
+
+    def run_growing(self, radii, max_cells=400_000, snap=0.0):               # snap 0: the outlet stays on the axis cell, so the known basin applies
+        return wd.delineate_growing(self.read, self.extent, self.row, self.col, self.cell, self.cell, radii, max_cells, snap_radius_m=snap)
+
+    def test_a_small_first_window_cuts_the_basin_and_growth_recovers_it(self):
+        small = wd.delineate(self.dem[self.row - 30:self.row + 31, self.col - 30:self.col + 31], self.cell, self.cell, 30, 30, snap_radius_m=100.0)
+        self.assertLess(small["area_km2"], 0.8 * self.true_km2)                          # one fixed small window loses a large share
+        grown = self.run_growing([0.3, 0.5, 0.7, 1.0])
+        self.assertTrue(grown["growth"]["closed"], grown["growth"])
+        self.assertAlmostEqual(grown["area_km2"] / self.true_km2, 1.0, delta=0.06)
+        self.assertGreater(len(grown["growth"]["attempts"]), 2)                          # it had to grow, and one more window confirmed the area
+
+    def test_a_basin_is_not_called_closed_until_a_larger_window_agrees(self):
+        grown = self.run_growing([0.7])                                                  # one window only: closed cannot be confirmed
+        self.assertFalse(grown["growth"]["closed"])
+
+    def test_the_cell_budget_coarsens_the_window_and_says_so(self):
+        grown = self.run_growing([0.7, 1.0], max_cells=40_000)
+        self.assertGreater(grown["resample_factor"], 1)
+        self.assertEqual(grown["analysis_cell_m"][0], self.cell * grown["resample_factor"])
+        self.assertAlmostEqual(grown["area_km2"] / self.true_km2, 1.0, delta=0.15)
+
+    def test_a_window_that_would_need_cells_coarser_than_the_limit_stops_growth_and_says_why(self):
+        grown = self.run_growing([0.5, 1.0], max_cells=1_500)      # 1 km window = 40,000 cells -> factor 6 -> 60 m; limit is 120 m, so push it further
+        wd_limit = wd.MAX_ANALYSIS_CELL_M
+        self.assertLessEqual(max(grown["analysis_cell_m"]), wd_limit)
+        err = wd.delineate_growing(self.read, self.extent, self.row, self.col, 40.0, 40.0, [3.0], 400, snap_radius_m=100.0)
+        self.assertIn("error", err)
+        self.assertIn("coarser", err["error"])
+
+    def test_a_dem_that_is_used_up_is_reported_as_the_limit_not_as_closed(self):
+        tiny = self.dem[self.row - 70:self.row + 71, self.col - 20:self.col + 21].copy()    # narrower than the basin: the basin touches the layer edge
+        res = wd.delineate_growing(lambda x0, y0, x1, y1: tiny[y0:y1, x0:x1].copy(), (tiny.shape[1], tiny.shape[0]), 70, 20, self.cell, self.cell, [0.3, 0.5, 0.7], 400_000, snap_radius_m=100.0)
+        self.assertFalse(res["growth"]["closed"])
+        self.assertIn("DEM layer", res["growth"]["limit"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -26,7 +26,8 @@ except ImportError:
     QGIS_AVAILABLE = False
 
 MAX_CELLS = 400_000          # the pure-Python depression fill takes a few seconds at this size; larger windows are refused, not attempted
-MAX_RADIUS_KM = 15.0
+MAX_RADIUS_KM = 15.0           # the largest FIRST window the caller may ask for; the window then grows by itself up to GROWTH_MAX_KM
+GROWTH_MAX_KM = 40.0
 
 # Textbook ranges for the Rational Method runoff coefficient (ASCE / FHWA HDS-2 style tables). Shown to help the user CHOOSE; never applied.
 REFERENCE_C_RANGES = {
@@ -84,6 +85,18 @@ def design_inputs_needed(tc_minutes, return_period_years):
         "reference_c_ranges_not_applied": REFERENCE_C_RANGES,
         "reference_note": "General textbook ranges, shown only to help you choose; confirm against the governing local drainage standard.",
     }
+
+
+def window_warnings(result):
+    """Plain statements about how the window was chosen: whether the basin closed, and whether the cells were coarsened to fit. Pure."""
+    growth, out = result.get("growth") or {}, []
+    if not growth.get("closed"):
+        out.append("The basin was NOT confirmed whole: " + str(growth.get("limit") or "the window could not be grown further") + ". Treat the area, flow length and H as minimums.")
+    if result.get("resample_factor", 1) > 1:
+        cell = result["analysis_cell_m"]
+        out.append(f"To keep the window inside the {MAX_CELLS:,}-cell limit the DEM was averaged to {min(cell):.0f} m cells (coarsened {result['resample_factor']} times); "
+                   "the boundary and the flow path are less precise than at the DEM's own resolution.")
+    return out
 
 
 def hydrology_warnings(result, dem_resolution_m):
@@ -158,7 +171,7 @@ def _find_dem(name, lon, lat):
         "lat": {"type": "number"}, "lon": {"type": "number"},
         "dem_layer": {"type": "string", "description": "Name of the DEM raster; default: a raster in the project that covers the point."},
         "return_period_years": {"type": "number", "description": "Design return period, used to word the design-input request."},
-        "radius_km": {"type": "number", "description": "Half-width of the window read around the outlet (default 8, at most 15)."},
+        "radius_km": {"type": "number", "description": "Half-width of the FIRST window read around the outlet (default 8, at most 15). The window then grows by itself (up to 40 km, coarsening the cells but never beyond 120 m) until the basin is whole; the reply says whether it closed."},
         "snap_distance_m": {"type": "number", "description": "How far the outlet may move onto the derived channel (default 300)."},
         "layer_prefix": {"type": "string", "description": "Prefix for the new layers (default 'Watershed')."}},
      "required": []},
@@ -203,30 +216,30 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
     if not (0 <= col < dataset.RasterXSize and 0 <= row < dataset.RasterYSize):
         return {"error": f"The outlet lies outside the DEM '{layer.name()}'."}
     dx_m, dy_m = wd.cell_size_metres(gt, lat_, layer.crs().isGeographic())
-    half = max(5, round(radius_km * 1000.0 / min(dx_m, dy_m)))
-    x0, y0 = max(0, col - half), max(0, row - half)
-    x1, y1 = min(dataset.RasterXSize, col + half + 1), min(dataset.RasterYSize, row + half + 1)
-    if (x1 - x0) * (y1 - y0) > MAX_CELLS:
-        fits = largest_radius_km(dx_m, dy_m)
-        return {"error": f"That window is {(x1 - x0) * (y1 - y0):,} cells at {min(dx_m, dy_m):.0f} m per cell; the limit is {MAX_CELLS:,}. "
-                         f"Call delineate_watershed again with radius_km={fits:g} or smaller (the largest that fits this DEM).",
-                "largest_radius_km": fits}
     import numpy as np
-    array = band.ReadAsArray(x0, y0, x1 - x0, y1 - y0).astype(np.float64)
-    if nodata is not None:
-        array[array == nodata] = np.nan
-    result = wd.delineate(array, dx_m, dy_m, row - y0, col - x0, snap_radius_m=snap_distance_m)
+
+    def read(x0_, y0_, x1_, y1_):
+        arr = band.ReadAsArray(x0_, y0_, x1_ - x0_, y1_ - y0_).astype(np.float64)
+        if nodata is not None:
+            arr[arr == nodata] = np.nan
+        return arr
+
+    result = wd.delineate_growing(read, (dataset.RasterXSize, dataset.RasterYSize), row, col, dx_m, dy_m, wd.growth_radii(radius_km, GROWTH_MAX_KM), MAX_CELLS,
+                                  snap_radius_m=snap_distance_m)
     if "error" in result:
         return result
 
+    x0, y0 = result["window_origin"]
+    f = result["resample_factor"]                  # the analysis grid may be coarser than the DEM by this factor
+
     def xy(r, c):                                  # cell centre in the DEM's CRS
-        return gt[0] + (c + x0 + 0.5) * gt[1], gt[3] + (r + y0 + 0.5) * gt[5]
+        return gt[0] + ((c + 0.5) * f + x0) * gt[1], gt[3] + ((r + 0.5) * f + y0) * gt[5]
 
     runs = wd.mask_to_row_runs(result["mask"])
     rects = []
     for r, c0, c1 in runs:
-        left, top = gt[0] + (c0 + x0) * gt[1], gt[3] + (r + y0) * gt[5]
-        rects.append(QgsGeometry.fromRect(_rect(left, top + gt[5], left + (c1 - c0 + 1) * gt[1], top)))
+        left, top = gt[0] + (c0 * f + x0) * gt[1], gt[3] + (r * f + y0) * gt[5]
+        rects.append(QgsGeometry.fromRect(_rect(left, top + f * gt[5], left + (c1 - c0 + 1) * f * gt[1], top)))
     basin_geom = QgsGeometry.unaryUnion(rects)
     crs_id = layer.crs().authid()
     prefix = str(layer_prefix or "Watershed")
@@ -270,10 +283,12 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
     out = {"success": True, "layers_added": made, "measurements": measurements,
            "outlet": {"requested_lon": round(lon_, 6), "requested_lat": round(lat_, 6), "snapped_distance_m": round(result["snap_moved_m"], 1),
                       "snapped_to_channel": result["snapped_to_channel"]},
-           "dem": {"layer": layer.name(), "crs": crs_id, "cell_size_m": [round(dx_m, 1), round(dy_m, 1)], "window_cells": int(array.size)},
+           "dem": {"layer": layer.name(), "crs": crs_id, "cell_size_m": [round(dx_m, 1), round(dy_m, 1)], "window_cells": int(result["mask"].size)},
+           "window": {"half_width_km": result["window_km"], "analysis_cell_m": [round(result["analysis_cell_m"][0], 1), round(result["analysis_cell_m"][1], 1)],
+                      "coarsened_by": result["resample_factor"], "basin_closed": result["growth"]["closed"], "limit": result["growth"]["limit"], "attempts": result["growth"]["attempts"]},
            "method": "D8 flow directions after priority-flood depression filling; outlet snapped to the highest-accumulation cell within the snap distance; "
                      "longest path = greatest D8 flow distance to the outlet; H from the unfilled DEM.",
-           "warnings": hydrology_warnings(result, (dx_m + dy_m) / 2)}
+           "warnings": hydrology_warnings(result, (dx_m + dy_m) / 2) + window_warnings(result)}
     if slope:
         tc = kirpich_tc_minutes(length_m, slope)
         out["time_of_concentration_kirpich_min"] = round(tc, 2)
