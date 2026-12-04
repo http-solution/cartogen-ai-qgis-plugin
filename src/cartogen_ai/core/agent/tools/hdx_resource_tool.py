@@ -15,6 +15,7 @@ import contextlib
 import json
 import os
 import re
+from datetime import date
 from urllib.parse import urlparse
 
 from .. import dataset_ranking
@@ -23,6 +24,10 @@ from .registry import register_tool
 from .vector_tools import _prefetch_url_to_temp, add_layer_from_path
 
 HDX_API = "https://data.humdata.org/api/3/action/package_show?id="
+HDX_SEARCH_API = "https://data.humdata.org/api/3/action/package_search"
+# HDX's own marker for the official OCHA Common Operational Datasets is the dataset field `cod_level`; on 2026-12-04 it held exactly two values (cod-ab 165, cod-ps 149).
+COD_LEVELS = {"cod-ab": ("administrative boundaries", "fetch_hdx_admin_boundaries"), "cod-ps": ("population statistics", "load_hdx_resource")}
+_ISO3 = re.compile(r"^[A-Za-z]{3}$")
 HDX_FILE_HOST = "data.humdata.org"
 _DATASET_NAME = re.compile(r"^[a-z0-9][a-z0-9_.-]{1,100}$")
 # preference when the model names no resource: the format QGIS reads most faithfully first. Our own order, not a standard.
@@ -201,3 +206,69 @@ def load_hdx_resource(dataset: str, resource: str | None = None, layer_name: str
         if local_path:
             with contextlib.suppress(OSError):
                 os.remove(local_path)
+
+
+def summarize_official(iso3, packages, today=None):
+    """What official (OCHA COD) data HDX lists for one country, what is missing, and what to use instead. Pure over the CKAN `results` list.
+
+    A dataset counts as official only when HDX itself marks it with a cod_level; nothing here judges the data. A `*-global` dataset is flagged because it covers many countries and may not
+    include this one (cod-ps-global is listed under Sudan, Syria, Afghanistan and South Sudan but not under Yemen or Jordan on 2026-12-04)."""
+    found, seen = [], set()
+    for item in packages or []:
+        if not isinstance(item, dict):
+            continue
+        level = str(item.get("cod_level") or "").strip().lower()
+        if level not in COD_LEVELS or item.get("name") in seen:
+            continue
+        seen.add(item.get("name"))
+        facts = dataset_facts(item)
+        changed = dataset_ranking.parse_date(item.get("last_modified"))          # the DATA's change date, not metadata_modified (an edit of the record)
+        months = dataset_ranking.months_between(changed, today or date.today()) if changed else None
+        kind, tool = COD_LEVELS[level]
+        formats = sorted({resource_format(r).upper() for r in item.get("resources") or [] if isinstance(r, dict) and resource_format(r) in FORMAT_RANK})
+        found.append({"name": item.get("name"), "level": level, "kind": kind, "title": facts["title"], "licence": facts["licence"], "licence_reading": facts["licence_reading"],
+                      "last_modified": facts["last_modified"], "dataset_date": facts["dataset_date"], "months_since_data_change": months,
+                      "formats": formats, "covers_many_countries": str(item.get("name") or "").endswith("-global"), "use": f"{tool}('{iso3}')" if tool == "fetch_hdx_admin_boundaries" else f"{tool}(dataset='{item.get('name')}')"})
+    found.sort(key=lambda f: (f["level"], f["covers_many_countries"], str(f["name"])))
+    have = {f["level"] for f in found if not f["covers_many_countries"]}
+    missing = []
+    if "cod-ab" not in have:
+        missing.append({"level": "cod-ab", "kind": "administrative boundaries", "instead": "fetch_geoboundaries (broad coverage, but no P-codes), or a boundary file the person already has with add_layer_from_path"})
+    if "cod-ps" not in have:
+        missing.append({"level": "cod-ps", "kind": "population statistics", "instead": "fetch_worldpop_population, an ESTIMATE from a gridded model, never to be called official; or ask the person for the national statistics"})
+    return {"iso3": iso3.upper(), "official": found, "missing": missing}
+
+
+@register_tool(
+    "find_hdx_official_datasets",
+    "List the official OCHA Common Operational Datasets (COD) that HDX has for a country: administrative boundaries (cod-ab, with P-codes) and population statistics (cod-ps), each with its licence as HDX "
+    "lists it, how recently it changed, its file formats and the tool to load it. Also says which official dataset is MISSING for that country and what to use instead (coverage is uneven: for example HDX "
+    "has no COD boundaries for Jordan). Use it before downloading boundaries or population figures for a country so the answer rests on an official source or says plainly that none exists. Read-only.",
+    {"type": "object", "properties": {"iso3": {"type": "string", "description": "3-letter ISO country code, e.g. 'YEM'."}}, "required": ["iso3"]},
+    keywords=["official dataset", "official data", "cod dataset", "common operational dataset", "ocha cod", "official boundaries", "official population", "cod-ab", "cod-ps", "what data does hdx have",
+              "is there official data"],
+)
+def find_hdx_official_datasets(iso3: str):
+    code = str(iso3 or "").strip()
+    if not _ISO3.match(code):
+        return {"error": "iso3 must be a 3-letter ISO country code, for example 'YEM'."}
+    code = code.lower()
+    cache_key = ("hdx_official", code)
+    cached = ht._LOOKUP_CACHE.get(cache_key)
+    if cached is not None:
+        return {**cached, "cached": True}
+    url = f"{HDX_SEARCH_API}?q=cod_level:*&fq=groups:{code}&rows=20"
+    try:
+        req = ht._net_build_request(url, headers={"User-Agent": "QGIS-AI-Assistant"})
+        with ht._qgis_urlopen(req, timeout=15) as response:
+            data = json.loads(ht._read_capped(response).decode())
+    except Exception as e:
+        return {"error": "HDX lookup failed: " + ht._net.describe_download_failure(e, url)}
+    results = (data.get("result") or {}).get("results") if isinstance(data, dict) else None
+    if not isinstance(results, list):
+        return {"error": "HDX returned an unexpected answer, so nothing is known about this country's official datasets."}
+    out = summarize_official(code, results)
+    out.update({"success": True, "note": "Official means HDX marks the dataset as an OCHA Common Operational Dataset (cod_level); the files were not opened and the licence was not checked beyond what HDX lists. "
+                                         "If HDX has no group for this country code the list is empty: that is not proof that no official data exists elsewhere."})
+    ht._LOOKUP_CACHE.set(cache_key, out)
+    return out

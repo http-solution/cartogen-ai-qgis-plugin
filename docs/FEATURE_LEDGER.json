@@ -4271,6 +4271,23 @@
     ],
     "hand_verified": "CI only, plus one real call on 2026-12-04: the real HDX API answered for cod-ab-yem, the GeoJSON was chosen and 4.98 MB downloaded across HDX's redirect to its file store (the QGIS load was not run). Hand row C30-hdx-resource.",
     "hand_row": "C30-hdx-resource"
+  },
+  {
+    "id": "hdx-official-dataset-finder",
+    "feature": "find_hdx_official_datasets(iso3) asks HDX for the datasets it marks with a cod_level (the official OCHA Common Operational Datasets) in that country's group and returns, per dataset, its kind (administrative boundaries or population statistics), licence as HDX lists it with the plain-words reading, the data's last change and its age in months (from the data's own date, not an edit of the record), its openable formats and the call that loads it; a global dataset is flagged and never stands in for a national one; each missing official dataset is named with what to use instead (geoBoundaries without P-codes, a WorldPop ESTIMATE never called official). It is read-only and says an empty list is not proof that no data exists",
+    "issues": [],
+    "since": "1.20.1",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/hdx_resource_tool.py"
+    ],
+    "guards": [
+      "tests/test_hdx_resource_tool.py::TestOfficialFinder::test_a_missing_official_dataset_names_what_to_use_instead_and_never_calls_it_official",
+      "tests/test_hdx_resource_tool.py::TestOfficialFinder::test_a_global_dataset_is_flagged_and_does_not_count_as_the_countrys_own",
+      "tests/test_hdx_resource_tool.py::TestOfficialFinder::test_age_is_counted_from_the_data_change_date_not_the_record_edit",
+      "tests/test_hdx_resource_tool.py::TestOfficialFinderOverHttp::test_the_query_asks_only_for_cod_datasets_of_that_country_code"
+    ],
+    "hand_verified": "CI only, plus real calls on 2026-12-04 against the live HDX API: Yemen (boundaries only, no national population statistics), Sudan, Syria and Afghanistan (both), Jordan (none). Hand row C30-hdx-resource step 0.",
+    "hand_row": "C30-hdx-resource"
   }
 ]
 }

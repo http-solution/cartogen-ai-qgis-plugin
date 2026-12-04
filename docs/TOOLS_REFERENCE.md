@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (350 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (351 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2399,6 +2399,14 @@ Fetch live hazard data (NASA active fires, NASA EONET natural events, GDACS disa
 | `include_disasters` | boolean | no | Include GDACS disaster alerts. Defaults to true. |
 
 ## hdx_resource_tool
+
+### `find_hdx_official_datasets` _(network-only)_
+
+List the official OCHA Common Operational Datasets (COD) that HDX has for a country: administrative boundaries (cod-ab, with P-codes) and population statistics (cod-ps), each with its licence as HDX lists it, how recently it changed, its file formats and the tool to load it. Also says which official dataset is MISSING for that country and what to use instead (coverage is uneven: for example HDX has no COD boundaries for Jordan). Use it before downloading boundaries or population figures for a country so the answer rests on an official source or says plainly that none exists. Read-only.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `iso3` | string | yes | 3-letter ISO country code, e.g. 'YEM'. |
 
 ### `load_hdx_resource` _(two-phase)_
 
