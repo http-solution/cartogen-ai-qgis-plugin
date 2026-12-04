@@ -2,6 +2,7 @@
 """Does delineate_watershed work anywhere, or only where it was tuned? A site-independent check against drainage areas that USGS publishes for its stream gauges.
 
     python tools/hydrology_portability.py select > sites.json      (needs the internet; USGS NWIS site service)
+    python tools/hydrology_portability.py select --target 25 --states GA,VT,OR,NM,MT,KY > holdout.json   (a second, different set: new states and a smaller target size)
     python tools/hydrology_portability.py run sites.json out.json  (inside real QGIS: runs the plugin's own fetch_dem and delineate_watershed)
     python tools/hydrology_portability.py report sites.json out.json   (a plain table)
 
@@ -53,17 +54,17 @@ def verdict(record):
     return "flagged" if record.get("basin_closed") is False else "fail"
 
 
-def select():
+def select(states=None, target=TARGET_SQMI):
     sites = []
-    for state, climate in STATES.items():
+    for state, climate in (states or STATES).items():
         url = f"https://nwis.waterservices.usgs.gov/nwis/site/?format=rdb&stateCd={state}&siteType=ST&hasDataTypeCd=iv&siteOutput=expanded&siteStatus=active"
         with urllib.request.urlopen(url, timeout=60) as response:
             lines = [ln for ln in response.read().decode().split("\n") if ln and not ln.startswith("#")]
         header = lines[0].split("\t")
-        site = choose_site([dict(zip(header, ln.split("\t"), strict=False)) for ln in lines[2:]])
+        site = choose_site([dict(zip(header, ln.split("\t"), strict=False)) for ln in lines[2:]], target=target)
         if site:
             sites.append({"state": state, "climate": climate, **site})
-    return {"rule": "per state: active USGS stream site with instantaneous data, published drainage area 10-80 sq mi, closest to 40 sq mi, ties by lowest site number; chosen BEFORE any run",
+    return {"rule": f"per state: active USGS stream site with instantaneous data, published drainage area 10-80 sq mi, closest to {target:g} sq mi, ties by lowest site number; chosen BEFORE any run",
             "pass_band": f"computed area within {PASS_PERCENT:g} percent of the published drainage area", "sites": sites}
 
 
@@ -112,7 +113,9 @@ def main(argv=None):
         print(__doc__, file=sys.stderr)
         return 2
     if argv[0] == "select":
-        print(json.dumps(select(), indent=1))
+        opts = dict(zip(argv[1::2], argv[2::2], strict=False))
+        states = dict.fromkeys(opts["--states"].split(","), "holdout") if "--states" in opts else None
+        print(json.dumps(select(states, float(opts.get("--target", TARGET_SQMI))), indent=1))
     elif argv[0] == "run" and len(argv) == 3:
         run(argv[1], argv[2])
     elif argv[0] == "report" and len(argv) == 3:
