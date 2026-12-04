@@ -25,6 +25,7 @@ from ._layer_checks import degrees_value_problem
 from ... import _background_processing as _bg
 from ._processing_allowlist import (ALLOWED_ALGORITHM_IDS, FILE_VECTOR_ALGORITHM_IDS, GRASS_ALGORITHM_IDS, INFO_REPORT_ALGORITHM_IDS, MUTATES_INPUT_ALGORITHM_IDS,
                                     RASTER_OUTPUT_ALGORITHM_IDS, parameter_violation)
+from ...logger import log_event
 
 try:
     from qgis.core import QgsApplication, QgsMeshLayer, QgsProcessingContext, QgsProject, QgsRasterLayer, QgsVectorLayer, QgsWkbTypes  # noqa: F401 -- QgsMeshLayer is looked up by name in layer_kind_violation
@@ -106,7 +107,8 @@ def _algorithm_definition(alg_id):
         # a report (HTML) destination is a FILE, not a sink: "memory:" is not valid for it (PLAN-005 wave E1)
         file_destinations = {p.name() for p in params if p.isDestination() and str(p.type()) == "fileDestination"}
         return names, destinations, raster_destinations, list(algorithm.outputDefinitions()), layer_lists, _expected_layer_kinds(params), file_destinations, folder_destinations
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_algorithm_definition", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -1083,7 +1085,8 @@ def find_processing_algorithm(query="", algorithm_id=None, family=None):
                 {"name": p.name(), "type": str(p.type()), "default": _plain(p.defaultValue())}
                 for p in algorithm.parameterDefinitions() if not p.isDestination()]
             entry["outputs_are_kept_in_memory"] = True
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="find_processing_algorithm", error_class=type(_exc).__name__, error=True)
             entry["parameters"] = "not available in this QGIS session"
         results.append(entry)
     if not results:

@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from .registry import register_tool, TOOLS_SCHEMA
+from ...logger import log_event
 
 MAX_RESULTS = 8
 PHRASE_SCORE = 12   # above a name-word hit (4) so a curated phrase outranks incidental word overlap
@@ -45,12 +46,14 @@ def rank_tools(query, schemas, limit=MAX_RESULTS):
     try:
         from ..capabilities import required_tools
         preferred = required_tools(query)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="rank_tools", error_class=type(_exc).__name__, error=True)
         preferred = []
     query_lower = (query or "").lower()
     try:
         from ...services.tool_router import routing_phrases
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="rank_tools", error_class=type(_exc).__name__, error=True)
         routing_phrases = None
     scored = []
     for schema in schemas:

@@ -15,6 +15,7 @@ import os
 from ._paths import resolve_output_path
 from .data_layer_options import (identifier_violation, layer_definition_path_violation, package_path_violation, virtual_sql_violation)
 from .registry import register_tool
+from ...logger import log_event
 
 try:
     from qgis.core import (QgsDataSourceUri, QgsLayerDefinition, QgsProject, QgsSettings, QgsVectorLayer,
@@ -123,7 +124,8 @@ def create_virtual_layer(layer_name, sql, geometry_column=None):
         detail = ""
         try:
             detail = f" ({layer.error().summary()})"
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="create_virtual_layer", error_class=type(_exc).__name__, error=True)
             detail = ""
         return {"error": f"QGIS could not build the virtual layer{detail}. Check the layer names (they must match the project) and the SQL."}
     QgsProject.instance().addMapLayer(layer)

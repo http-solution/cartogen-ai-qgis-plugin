@@ -17,6 +17,7 @@ assembled document serves both."""
 
 import json
 import datetime
+from ..logger import log_event
 
 
 def build_export_document(project_notes, global_notes, chat_history, chat_digest=None, chat_info=None):
@@ -52,5 +53,6 @@ def write_export_document(document, output_path):
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(document, f, indent=2, ensure_ascii=False, default=str)
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="write_export_document", error_class=type(_exc).__name__, error=True)
         return False

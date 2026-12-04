@@ -11,6 +11,7 @@ provider-reported and are None when the provider did not report them (never fill
 import json
 import time
 from collections import deque
+from ..logger import log_event
 
 CHARS_PER_TOKEN = 4          # the usual rough ratio; an ESTIMATE, only ever shown as est_*
 MAX_RECORDS = 400
@@ -21,7 +22,8 @@ def estimate_tokens(obj):
     try:
         text = obj if isinstance(obj, str) else json.dumps(obj, default=str, ensure_ascii=False)
         return int(len(text) / CHARS_PER_TOKEN)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="estimate_tokens", error_class=type(_exc).__name__, error=True)
         return 0
 
 

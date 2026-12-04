@@ -14,6 +14,7 @@ import re
 
 from .layout_options import EXPORT_PRESETS, export_file_name  # noqa: F401  (export_file_name re-exported for callers building a name)
 from .layout_page_scale import PAGE_SIZE_KEYS
+from ...logger import log_event
 
 PROFILE_VERSION = 1
 KNOWN_ELEMENTS = ("MAP_MAIN", "TITLE", "LEGEND", "SCALEBAR", "NORTH_ARROW", "MAP_INFO", "FOOTER", "BODY_TEXT", "INSET_MAP")
@@ -273,7 +274,8 @@ def profile_dirs():
         if home:
             out.append(os.path.join(home, "cartogen_profiles"))
         out.append(os.path.join(QgsApplication.qgisSettingsDirPath(), "cartogen_ai", "profiles"))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="profile_dirs", error_class=type(_exc).__name__, error=True)
         return []
     return out
 

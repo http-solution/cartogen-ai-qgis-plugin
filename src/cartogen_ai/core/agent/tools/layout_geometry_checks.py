@@ -1,3 +1,4 @@
+from ...logger import log_event
 """PLAN-014 phase 1: geometry problems of a print layout, found from the layout's own item rectangles.
 
 The QA checklist only asked "is the id there" (title, legend, scale bar, north arrow). It could not see a label whose text is taller than its box,
@@ -86,5 +87,6 @@ def layout_geometry_problems(layout):
                     needed = body_text_height_mm(item.text(), item.rect().width(), size or TYPE_SCALE["panel"], margin_mm=0.5, minimum_mm=1.0)
                 labels[item_id] = (needed, item.rect().height())
         return all_problems(items, (page.width(), page.height()), labels)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="layout_geometry_problems", error_class=type(_exc).__name__, error=True)
         return []

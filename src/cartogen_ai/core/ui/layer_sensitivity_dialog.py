@@ -35,6 +35,7 @@ from ..models.sensitivity import SENSITIVITY_LEVELS
 from ..models import egress_gate as _egress
 from ..models.model_view import SCHEMA_DISCLOSURE
 from .dialog_messages import push_dialog_message
+from ..logger import log_event
 
 
 class LayerSensitivityDialog(QDialog):
@@ -101,7 +102,8 @@ class LayerSensitivityDialog(QDialog):
         self.layer_combo.clear()
         try:
             names = sorted(layer.name() for layer in QgsProject.instance().mapLayers().values())
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="refresh_layers", error_class=type(_exc).__name__, error=True)
             names = []
         self.layer_combo.addItems(names)
         self.layer_combo.blockSignals(False)
@@ -125,7 +127,8 @@ class LayerSensitivityDialog(QDialog):
                 if len(layers) == 1:
                     inherited = effective_sensitivity(layers[0], list(QgsProject.instance().mapLayers().values()))
                     level, reason, derived_from = inherited.get("level"), None, inherited.get("derived_from")
-            except Exception:
+            except Exception as _exc:
+                log_event("swallowed_exception", tag="Tools", tool="_on_layer_changed", error_class=type(_exc).__name__, error=True)
                 level, derived_from = None, None
         from ..agent.protection import sensitivity_label
         text = sensitivity_label(level, reason, derived_from)

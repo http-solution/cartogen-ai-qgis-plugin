@@ -12,6 +12,7 @@ restyled (only layers these tools create).
 import math
 
 from ... import _chunked as _ck
+from ...logger import log_event
 
 try:
     from qgis.core import (QgsCategorizedSymbolRenderer, QgsColorRampShader, QgsFillSymbol, QgsGraduatedSymbolRenderer, QgsLineSymbol,
@@ -397,7 +398,8 @@ def style_task_grid(layer):
             from .vector_tools import apply_labels
             apply_labels(layer.name(), target_field="task_id", font_size=8)
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_task_grid", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -411,7 +413,8 @@ def style_barrier_segments(layer, mode="block"):
         layer.setRenderer(QgsSingleSymbolRenderer(symbol))
         layer.triggerRepaint()
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_barrier_segments", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -426,7 +429,8 @@ def style_sample_points(layer, field="stratum"):
             return QgsMarkerSymbol.createSimple({"name": "circle", "color": colour, "outline_color": "#ffffff",
                                                   "outline_width": "0.3", "size": "2.2"})
         return _categorized(layer, field, [(v, c, v) for v, c in colours.items()], marker)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_sample_points", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -450,7 +454,8 @@ def style_hazard_layer(layer, kind):
             layer.triggerRepaint()
             return True
         return False
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_hazard_layer", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -480,7 +485,8 @@ def style_diverging_raster(layer, band=1):
         from .output_style import send_under_vectors
         send_under_vectors(layer)
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_diverging_raster", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -657,7 +663,8 @@ def style_footprints(layer):
         layer.setOpacity(FOOTPRINT_STYLE["opacity"])
         layer.triggerRepaint()
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_footprints", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -680,7 +687,8 @@ def style_osm_layer(layer):
             return style_points_default(layer)
         layer.triggerRepaint()
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_osm_layer", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -723,7 +731,8 @@ def style_detected_features(layer, field="confidence"):
         layer.setOpacity(0.75)
         layer.triggerRepaint()
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_detected_features", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -742,7 +751,8 @@ def style_classified_raster(layer, k):
         layer.setRenderer(QgsPalettedRasterRenderer(layer.dataProvider(), 1, classes))
         layer.triggerRepaint()
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_classified_raster", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -755,7 +765,8 @@ def style_obfuscated_points(layer):
             {"name": "circle", "color": "255,255,255,0", "outline_color": "#6a3d9a", "outline_width": "0.7", "size": "3.6"})))
         layer.triggerRepaint()
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="style_obfuscated_points", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -768,7 +779,8 @@ def refresh_legend(layer):
         from qgis.utils import iface
         iface.layerTreeView().refreshLayerSymbology(layer.id())
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="refresh_legend", error_class=type(_exc).__name__, error=True)
         return False
 
 
@@ -798,7 +810,8 @@ def raise_above_polygons(layer):
         new.setItemVisibilityChecked(visible)
         root.removeChildNode(node)
         return [c.name() for c in over]
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="raise_above_polygons", error_class=type(_exc).__name__, error=True)
         return []
 
 
@@ -826,5 +839,6 @@ def raise_above_rasters(layer):
         new.setItemVisibilityChecked(visible)
         root.removeChildNode(node)
         return [c.name() for c in over]
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="raise_above_rasters", error_class=type(_exc).__name__, error=True)
         return []

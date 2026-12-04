@@ -25,6 +25,7 @@ live QGIS install (see tests/test_provenance.py).
 """
 
 import time
+from ..logger import log_event
 
 try:
     from qgis.core import Qgis
@@ -40,7 +41,8 @@ def _qgis_version():
         return None
     try:
         return Qgis.QGIS_VERSION
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_qgis_version", error_class=type(_exc).__name__, error=True)
         return None
 
 
@@ -52,7 +54,8 @@ def _stored_result_checks(layer):
     import json
     try:
         runs = json.loads(layer.customProperty(CHECKS_PROPERTY_KEY, "[]") or "[]")
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_stored_result_checks", error_class=type(_exc).__name__, error=True)
         return []
     return [r for r in runs if isinstance(r, dict)] if isinstance(runs, list) else []
 

@@ -12,6 +12,7 @@ import datetime
 
 from ... import _chunked as _ck
 from .registry import register_tool
+from ...logger import log_event
 
 try:
     from qgis.core import QgsProject
@@ -46,7 +47,8 @@ def to_date(value):
         if callable(fn):
             try:
                 return to_date(fn())
-            except Exception:
+            except Exception as _exc:
+                log_event("swallowed_exception", tag="Tools", tool="to_date", error_class=type(_exc).__name__, error=True)
                 return None
     text = str(value).strip()
     if not text or text.upper() == "NULL":

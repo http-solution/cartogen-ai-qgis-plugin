@@ -33,6 +33,7 @@ except ImportError:
 
 
 from ...infrastructure.settings_keys import SETTINGS_ONBOARDING_COMPLETED as ONBOARDING_COMPLETED_KEY
+from ..logger import log_event
 
 
 # value -> label. Keys are what gets stored/parsed; labels are what the dialog shows and what
@@ -102,7 +103,8 @@ def is_onboarding_completed() -> bool:
         return False
     try:
         return bool(QgsSettings().value(ONBOARDING_COMPLETED_KEY, False, type=bool))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="is_onboarding_completed", error_class=type(_exc).__name__, error=True)
         return False
 
 

@@ -14,6 +14,7 @@ import datetime
 import hashlib
 import json
 import os
+from ..logger import log_event
 
 MAX_MESSAGE_CHARS = 30000
 MAX_FILE_BYTES = 100 * 1024 * 1024
@@ -136,7 +137,8 @@ class ApiTrace:
             with open(path, "a", encoding="utf-8") as fh:
                 fh.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
             return True
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="record", error_class=type(_exc).__name__, error=True)
             return False
 
 

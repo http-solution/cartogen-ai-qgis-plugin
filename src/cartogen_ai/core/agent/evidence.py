@@ -15,6 +15,7 @@ import json
 import os
 import shutil
 import contextlib
+from ..logger import log_event
 
 MAX_RESULT_CHARS = 20000
 MAX_COPY_BYTES = 50 * 1024 * 1024
@@ -26,7 +27,8 @@ def _redact(text):
     try:
         from ..logger import _redact as redact
         return redact(text)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_redact", error_class=type(_exc).__name__, error=True)
         return text
 
 

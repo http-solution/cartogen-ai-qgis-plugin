@@ -1,5 +1,6 @@
 import contextlib
 import time
+from .logger import log_event
 """How a long-running tool learns that the user pressed Stop, and how it reports progress.
 
 Why this exists (2026-09-25): agent.run() is given a `should_stop` callable (the running QgsTask's
@@ -55,7 +56,8 @@ def is_cancelled():
         return False
     try:
         return bool(fn())
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="is_cancelled", error_class=type(_exc).__name__, error=True)
         return False
 
 

@@ -13,6 +13,7 @@ import json
 import time
 
 from . import source_record
+from ..logger import log_event
 
 MAX_DEPTH = 6
 _MAX_PARAM_CHARS = 200
@@ -24,7 +25,8 @@ def _prop(layer, key):
     try:
         raw = layer.customProperty(key, "[]")
         data = json.loads(raw) if isinstance(raw, str) and raw.strip() else []
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_prop", error_class=type(_exc).__name__, error=True)
         return []
     return data if isinstance(data, list) else []
 
@@ -33,7 +35,8 @@ def _lineage_key():
     try:
         from .lineage import LINEAGE_PROPERTY_KEY
         return LINEAGE_PROPERTY_KEY
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_lineage_key", error_class=type(_exc).__name__, error=True)
         return LINEAGE_KEY
 
 

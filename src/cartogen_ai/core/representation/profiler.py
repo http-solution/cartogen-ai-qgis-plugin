@@ -8,6 +8,7 @@ metadata into a structured LayerSemanticProfile.
 from typing import Any
 from .models import LayerSemanticProfile, FieldSemanticProfile
 import contextlib
+from ..logger import log_event
 
 try:
     from qgis.core import (
@@ -159,7 +160,8 @@ def _estimate_spatial_density_and_overlap(layer: Any) -> tuple[str, float]:
                 bb = geom.boundingBox() if hasattr(geom, "boundingBox") else None
                 if bb is not None:
                     features.append(bb)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_estimate_spatial_density_and_overlap", error_class=type(_exc).__name__, error=True)
         return "medium", 0.0
 
     if len(features) < 2:

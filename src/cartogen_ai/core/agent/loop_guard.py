@@ -10,6 +10,7 @@ The thresholds are provisional guardrails, chosen to catch loops and not legitim
 normal, so only SIX progress-free rounds count as a stall, and a tool must fail three times IN A ROW (or eight times in a turn)."""
 import hashlib
 import json
+from ..logger import log_event
 
 # Bookkeeping tools are expected to repeat with the same arguments and are not progress either.
 EXEMPT_FROM_DUPLICATES = frozenset({"update_task", "create_plan", "set_task_preview", "get_layers", "get_attributes"})
@@ -36,7 +37,8 @@ def canonical_arguments(arguments):
     try:
         data = json.loads(arguments) if isinstance(arguments, str) else arguments
         return json.dumps(data, sort_keys=True, default=str, separators=(",", ":"))
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="canonical_arguments", error_class=type(_exc).__name__, error=True)
         return str(arguments)
 
 

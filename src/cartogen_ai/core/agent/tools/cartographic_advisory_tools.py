@@ -18,6 +18,7 @@ from ... import _chunked as _ck
 from .registry import register_tool
 from .styling_tools import _layer_geometry_kind, _classify_values, _find_layer_by_name
 from . import styling_tools as _styling_tools
+from ...logger import log_event
 
 # styling_tools.py's own QGIS_AVAILABLE flag is what actually gates every
 # QGIS-touching call in this file (via _find_layer_by_name/_layer_geometry_kind,
@@ -266,7 +267,8 @@ def recommend_visualization_method(layer_name, field=None, intended_message=None
     else:
         try:
             feature_count = layer.featureCount()
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="recommend_visualization_method", error_class=type(_exc).__name__, error=True)
             feature_count = None
 
     looks_like_rate = field_numeric and _looks_like_rate_or_percentage(field, numeric_values)

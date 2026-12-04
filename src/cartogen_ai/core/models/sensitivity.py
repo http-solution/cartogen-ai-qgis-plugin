@@ -20,6 +20,7 @@ in a layer custom property, survives project save/reload for free."""
 import json
 
 from ...infrastructure.settings_keys import PROJECT_PROPERTY_SENSITIVITY
+from ..logger import log_event
 
 SENSITIVITY_PROPERTY_KEY = PROJECT_PROPERTY_SENSITIVITY
 SENSITIVITY_LEVELS = ["PUBLIC", "INTERNAL", "RESTRICTED", "SENSITIVE", "HIGHLY_SENSITIVE"]
@@ -58,7 +59,8 @@ def get_layer_sensitivity(layer) -> dict:
         return _default_record()
     try:
         record = json.loads(raw)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="get_layer_sensitivity", error_class=type(_exc).__name__, error=True)
         return _unreadable_tag_record("invalid_json")
     if not isinstance(record, dict) or record.get("level") not in SENSITIVITY_LEVELS:
         return _unreadable_tag_record("not_a_record_or_unknown_level")
@@ -72,7 +74,8 @@ def set_layer_sensitivity(layer, level, reason=None) -> bool:
     try:
         layer.setCustomProperty(SENSITIVITY_PROPERTY_KEY, json.dumps({"level": level, "reason": reason}))
         return True
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="set_layer_sensitivity", error_class=type(_exc).__name__, error=True)
         return False
 
 

@@ -17,6 +17,7 @@ from .styling_tools import apply_categorized_style
 from ....infrastructure.settings_keys import PROJECT_PROPERTY_FETCHED_AT
 import contextlib
 from ._layer_checks import require_valid_layer
+from ...logger import log_event
 
 try:
     from qgis.core import (
@@ -157,7 +158,8 @@ def _write_vector(layer, output_path, driver_name, layer_options=None, only_sele
                 cnt = layer.selectedFeatureCount()
                 if isinstance(cnt, (int, float)) and cnt > 0:
                     has_selection = True
-            except Exception:
+            except Exception as _exc:
+                log_event("swallowed_exception", tag="Tools", tool="_write_vector", error_class=type(_exc).__name__, error=True)
                 selection_unreadable = True
         # DEF-8 (owner decision 2026-11-22): a selection that cannot be read is not "no selection". Unless the caller said only_selected=False, the export
         # could write the whole layer where a selection was meant, so it refuses instead. Offline test only.
@@ -208,7 +210,8 @@ def _write_vector(layer, output_path, driver_name, layer_options=None, only_sele
             cnt = layer.selectedFeatureCount() if (use_selection and has_selection) else layer.featureCount()
             if isinstance(cnt, (int, float)):
                 exported_count = cnt
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_write_vector", error_class=type(_exc).__name__, error=True)
             exported_count = 0
 
         result = {
@@ -393,7 +396,8 @@ def _fill_unset_boolean_options(algorithm_id, params):
             if isinstance(definition, QgsProcessingParameterBoolean) and definition.name() not in params:
                 default = definition.defaultValue()
                 params[definition.name()] = bool(default) if default is not None else False
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_fill_unset_boolean_options", error_class=type(_exc).__name__, error=True)
         return
 
 
@@ -613,14 +617,16 @@ def _default_export_dir(subdir="exports"):
     try:
         if QGIS_AVAILABLE:
             home = QgsProject.instance().homePath()
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_default_export_dir", error_class=type(_exc).__name__, error=True)
         home = ""
     if home:
         base = os.path.join(home, "data", "20_processed")
     else:
         try:
             profile_dir = QgsApplication.qgisSettingsDirPath() if QGIS_AVAILABLE else os.path.expanduser("~")
-        except Exception:
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_default_export_dir", error_class=type(_exc).__name__, error=True)
             profile_dir = os.path.expanduser("~")
         # subdir may be a "/"-joined caller convenience (e.g. "exports/geospatial") --
         # split it into separate os.path.join() components rather than passing it through
@@ -693,7 +699,8 @@ def export_to_csv(layer_name, output_path=None, only_selected=None, wkt_geometry
             return preview
     try:
         is_point = QGIS_AVAILABLE and layer.geometryType() == QgsWkbTypes.GeometryType.PointGeometry
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="export_to_csv", error_class=type(_exc).__name__, error=True)
         is_point = False
     result = _write_vector(
         layer,
@@ -2160,14 +2167,16 @@ def _prepare_dashboard_layer(layer, max_features=_DASHBOARD_MAX_FEATURES):
         diagonal = ((extent.width() ** 2) + (extent.height() ** 2)) ** 0.5
         tolerance = diagonal / 2000.0 if diagonal > 0 else 0
         needs_work = total > max_features or tolerance > 0
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_prepare_dashboard_layer", error_class=type(_exc).__name__, error=True)
         return layer, None
     if not needs_work:
         return layer, None
 
     try:
         return _build_capped_simplified_layer(layer, max_features, total, tolerance)
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_prepare_dashboard_layer", error_class=type(_exc).__name__, error=True)
         return layer, None
 
 
@@ -2440,7 +2449,8 @@ def _dashboard_output_path(title, now=None):
             path = os.path.join(folder, f"{stem}_{counter}.html")
             counter += 1
         return path
-    except Exception:
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_dashboard_output_path", error_class=type(_exc).__name__, error=True)
         return _temp_html_path()
 
 
