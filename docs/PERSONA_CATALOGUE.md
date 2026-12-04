@@ -127,7 +127,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - Basin and peak flow screening: `delineate_watershed` -> `extract_stream_network` -> `calculate_hand` -> `assess_watershed_hydrology_request` -> `calculate_rational_watershed_peak_flow`
 - Flood scenario and earthworks (screening): `flood_footprint_bathtub` -> `calculate_cut_fill` -> `viewshed_analysis`
 - Water surface along the main channel for a stated discharge (screening model): `fetch_dem` -> `delineate_watershed` -> `calculate_water_surface_profile`
-- Export the modelled sections to HEC-RAS and compare an engineer's run with the screening model: `calculate_water_surface_profile` -> `export_hecras_geometry` -> `compare_with_hecras_results`
+- Export the modelled sections to HEC-RAS and compare an engineer's run with the screening model: `calculate_water_surface_profile` -> `export_hecras_geometry` -> `compare_with_hecras_results` -> `compare_flood_depth_rasters`
 - Design flood from a stated storm, then the water depth it gives (screening chain): `delineate_watershed` -> `calculate_design_flood` -> `calculate_water_surface_profile`
 
 **Tasks in the register:**

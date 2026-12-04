@@ -63,7 +63,8 @@
    "tools": [
     "calculate_water_surface_profile",
     "export_hecras_geometry",
-    "compare_with_hecras_results"
+    "compare_with_hecras_results",
+    "compare_flood_depth_rasters"
    ]
   },
   {
