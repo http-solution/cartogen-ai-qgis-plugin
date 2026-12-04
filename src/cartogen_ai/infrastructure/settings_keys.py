@@ -12,7 +12,7 @@ SETTINGS_ACCOUNT_BASE_URL = "cartogen_ai/account_base_url"
 # Providers a build offers. Fixed at release time (change this tuple and publish a new version to
 # widen it). OpenAI and Claude clients stay in the code but are untested, so the plugin-directory
 # build neither lists them in Settings nor runs them; see normalize_provider().
-ENABLED_PROVIDERS = ("openrouter", "gemini", "ollama", "cartogen")
+ENABLED_PROVIDERS = ("openrouter", "gemini", "ollama")      # "cartogen" (hosted) is not offered: no gateway is deployed, so it could never work (release 1.20 rule: nothing half done is shown)
 DEFAULT_PROVIDER = "openrouter"
 
 

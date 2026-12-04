@@ -22,13 +22,24 @@ class TestSections(unittest.TestCase):
     def test_headings_come_in_a_fixed_order_and_empty_ones_are_left_out(self):
         persona = pp.get("public_health")
         headings = [h for h, _ in panel.sections(persona)]
-        self.assertEqual(headings, ["Available (checked by automatic tests)", "Not built yet"])
+        self.assertEqual(headings, ["Available (checked by automatic tests)"])          # "Not built yet" is roadmap data and is never shown (release 1.20 rule)
         self.assertNotIn("Built and seen working", headings)
 
-    def test_not_built_lines_name_the_release_and_out_of_scope_lines_name_the_reason(self):
-        text = panel.panel_text("public_health")
-        self.assertIn("epidemic bulletin layout (text box with its method and limits; the epidemic-curve chart is made separately) [create_print_layout]", text)
-        self.assertIn("DHIS2 connector - due in R7 (1.25.0) (needs the owner's credentials)", text)
+    def test_no_screen_text_promises_a_feature_that_is_not_built(self):
+        """Release 1.20 rule (owner, 2026-12-04): the readiness text never lists a 'not built' feature or a 'due in' release; that data stays in the persona files as roadmap."""
+        for pid in pp.ids():
+            text = panel.panel_text(pid)
+            self.assertNotIn("Not built yet", text, pid)
+            self.assertNotIn("due in", text, pid)
+            for item in pp.get(pid)["readiness"]:
+                if item["state"] == "not built":
+                    self.assertNotIn(item["capability"], text, f"{pid}: '{item['capability']}' is not built and must not be shown")
+
+    def test_the_formatter_still_words_a_not_built_line_for_the_roadmap_catalogue(self):
+        line = panel._line({"capability": "DHIS2 connector", "state": "not built", "since": "R7 (1.25.0)", "reason": "needs the owner's credentials"})
+        self.assertEqual(line, "DHIS2 connector - due in R7 (1.25.0) (needs the owner's credentials)")
+
+    def test_out_of_scope_lines_name_the_reason(self):
         text = panel.panel_text("utilities")
         self.assertIn("SCADA and live meters - live telemetry is outside what the plugin connects to", text)
 
@@ -40,8 +51,7 @@ class TestSections(unittest.TestCase):
         self.assertIn("Primary: Public Health / Epidemiology", text)
         self.assertIn("Secondary: Logistics / Supply Chain", text)
         self.assertLess(text.index("Primary:"), text.index("Secondary:"))
-        self.assertIn("Kulldorff spatial scan with Monte Carlo", text)                     # a not-built item of the primary
-        self.assertIn("vehicle routing with capacity and time windows - due in R5 (1.23.0)", text)   # a not-built item of the secondary
+        self.assertNotIn("vehicle routing with capacity and time windows", text)           # a not-built item of the secondary is not shown
         self.assertIn("hub siting and location-allocation [optimal_hub_siting]", text)       # an available item of the secondary
 
     def test_the_same_persona_twice_is_shown_once_and_an_unknown_id_is_ignored(self):
@@ -58,11 +68,12 @@ class TestSections(unittest.TestCase):
             has_built = any(i["state"] == "built" for i in persona["readiness"])
             self.assertEqual("Built and seen working" in panel.panel_text(pid), has_built, pid)
 
-    def test_every_capability_of_every_persona_appears_in_its_panel(self):
+    def test_every_shown_capability_of_every_persona_appears_in_its_panel(self):
         for pid in pp.ids():
             text = panel.panel_text(pid)
             for item in pp.get(pid)["readiness"]:
-                self.assertIn(item["capability"], text, f"{pid}: {item['capability']}")
+                if item["state"] != "not built":                    # 'not built' is roadmap data, never shown (release 1.20 rule)
+                    self.assertIn(item["capability"], text, f"{pid}: {item['capability']}")
 
     def test_persona_fifteen_shows_the_agreed_sentence(self):
         self.assertIn("Not built as written. Open-source conflict and access analysis is available under Humanitarian and Public Safety. Classified data must never be used with this plugin.", panel.panel_text("defense_intel"))

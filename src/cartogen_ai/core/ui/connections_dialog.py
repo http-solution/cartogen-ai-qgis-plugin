@@ -143,6 +143,7 @@ class CartogenAiConnectionsDialog(QDialog):
         self.account_button.setToolTip("Sign in to or manage your hosted Cartogen AI account.")
         self.account_button.clicked.connect(self._open_account_dialog)
         header_layout.addWidget(self.account_button)
+        self.account_button.setVisible(False)       # the hosted account has no deployed service behind it (release 1.20 rule: nothing half done is shown); the dialog stays in the code for when one exists
         outer_layout.addWidget(header)
 
         data_note = QLabel("Chat text and any layer or attribute data a tool surfaces go to the connection in use.")

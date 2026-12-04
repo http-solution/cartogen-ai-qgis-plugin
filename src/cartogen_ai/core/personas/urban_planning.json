@@ -121,8 +121,8 @@
   },
   {
    "capability": "line of sight",
-   "state": "not built",
-   "since": "R4 (1.22.0)"
+   "state": "CI-checked",
+   "tool": "viewshed_analysis"
   },
   {
    "capability": "urban heat island (needs land-surface temperature)",

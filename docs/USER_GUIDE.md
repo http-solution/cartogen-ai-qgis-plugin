@@ -4,9 +4,9 @@
 
 Open **Cartogen AI** from the toolbar icon or the `Plugins` menu. It's a dock
 panel (drag it to float, or dock it left/right) — one continuous scroll, not
-separate tabs: a sticky **plan strip** for any active multi-step task sits above
-the chat thread itself, so you never have to switch views mid-conversation to see
-what the agent is doing.
+separate tabs: the plan of any multi-step task appears inside the chat thread
+itself, so you never have to switch views mid-conversation to see what the agent
+is doing.
 
 The header has two buttons alongside the provider dropdown:
 - **🗂 Memory** — opens the stored-memory dialog (project notes, learned
@@ -40,8 +40,7 @@ what's new/available stays easy to find without having to go looking for it.
    it the one the assistant uses.
 2. Pick a connection: **OpenRouter**, **Gemini** or **Ollama**. (OpenAI and
    Claude were removed from the list in rc25 because they were never tested; a provider saved
-   by an older version falls back to OpenRouter. The Cartogen API entry in Settings is a stub
-   until a hosted gateway exists.)
+   by an older version falls back to OpenRouter.)
 3. Paste an API key (for Ollama, enter your local server's endpoint URL instead — no
    key needed). The key field auto-fetches that provider's live model list when you
    tab out of it. Get a key from the provider you picked:
@@ -110,27 +109,6 @@ doesn't remove what was already saved; use **Clear Saved Chat** in the Memory wi
 delete it (copies of the project file you already shared keep their own copy).
 
 **New chat.** The speech-bubble button at the left of the message box starts an empty conversation in the same project: the visible log and what the model remembers are cleared, and the welcome message comes back. The saved conversation is replaced when you send your next message. It is refused while a request is still running; press Stop first.
-
-### Hosted Cartogen AI account
-
-If you want to use the hosted **Cartogen AI** API rather than bring your own
-provider key:
-
-1. Open **Plugins → Cartogen AI → Connections...** and click **Manage account**.
-2. Enter the Cartogen account service URL supplied by your administrator.
-3. Use **Create account** for a new account, or **Sign in** for an existing one.
-4. If the service requires activation, follow its activation email before signing in.
-5. Paste the separately assigned **Cartogen AI API key** from the account portal.
-6. Select **Cartogen AI (Hosted)**, press **Use this connection** and click OK.
-
-The account session and hosted API key are stored separately in QGIS's encrypted
-credential store. The plugin never saves the password in QGIS settings, and the
-hosted API key is never shown in plain text after the dialog closes. Local/BYOK
-providers remain available and do not require a Cartogen account.
-
-The account service URL must be an absolute `http://` or `https://` URL. Use HTTPS
-for any non-local deployment. The current repository contains the client and UI
-flow, but live account creation requires a deployed/configured Cartogen service.
 
 ## What happens to your message before it is sent
 
@@ -258,10 +236,10 @@ manually — see the main [README](../README.md). If
 they're missing, attaching that file type gives a clear error telling you what to
 install rather than failing silently.
 
-## Multi-step requests and the plan strip
+## Multi-step requests and the plan
 
 For anything involving several distinct steps, the agent creates a visible **plan** in
-the sticky strip above the chat thread: a progress bar (e.g. *"3/4 steps complete"*, or
+the chat thread: a progress line (e.g. *"3/4 steps complete"*, or
 *"3/4 steps complete — 1 needs you"* when a step is waiting on your decision) and a list
 of tasks, each showing TODO → IN PROGRESS → DONE (or FAILED). Click a task row to open
 its inspector — result, rationale, any code it ran, and action buttons for that task's
@@ -274,10 +252,8 @@ current state:
   task's description so you can adjust it before resending (doesn't auto-send).
 - **📋 Copy Snippet** — copies the task's PyQGIS code (if any) to the clipboard.
 
-The strip's own **✕** button clears the currently visible plan. The dropdown next to
-the plan title lets you browse **plan history** (the last 5 plans this session) without
-losing the live one — selecting an older plan is read-only browsing; sending a new
-message automatically snaps back to the live plan.
+A new plan is added to the thread as a fresh block rather than replacing the old one, so
+plan history is just scrolling back up the conversation.
 
 ## Project memory
 

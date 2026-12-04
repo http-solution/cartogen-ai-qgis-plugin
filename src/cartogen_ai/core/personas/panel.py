@@ -3,12 +3,14 @@
 The Settings and onboarding pickers show this text under the two persona dropdowns. Headings, in this order, only when they have entries:
   Built and seen working        capabilities a live run saw working (none until docs/LIVE_RESULTS.json records one)
   Available (checked by tests)  the tool exists and an automatic test covers it; no person has necessarily seen it on real data
-  Not built yet                 with the release of docs/plans/PLAN-023 that will deliver it
   Out of scope / Declined       with the reason
+Not shown to users (release 1.20 rule, owner 2026-12-04: "no missing features or planned activities"): the "not built" entries. They stay in the persona files and in docs/PERSONA_CATALOGUE.md as the roadmap, so the screen says
+only what the product can do or deliberately does not do; it never promises a feature that does not exist.
 The secondary persona, when chosen, follows the primary under its own title. No persona hides or blocks a tool: the text says so once at the end."""
 from . import get
 
 HEADINGS = (("built", "Built and seen working"), ("CI-checked", "Available (checked by automatic tests)"), ("not built", "Not built yet"), ("out of scope", "Out of scope"), ("declined", "Declined"))
+USER_STATES = ("built", "CI-checked", "out of scope", "declined")      # the "not built" state is roadmap data, not shown on the screen
 NOTE = "Every tool stays available whichever persona is chosen; the choice only changes which tools are suggested first and how the assistant words its guidance."
 
 
@@ -33,6 +35,8 @@ def sections(persona):
     """[(heading, [line, ...])] for one persona dict, in HEADINGS order, empty groups left out. Pure."""
     out = []
     for state, heading in HEADINGS:
+        if state not in USER_STATES:
+            continue
         lines = [_line(item) for item in persona["readiness"] if item["state"] == state]
         if lines:
             out.append((heading, lines))
