@@ -4291,6 +4291,24 @@
     "hand_row": "C30-hdx-resource"
   },
   {
+    "id": "watershed-stream-burn",
+    "feature": "delineate_watershed takes an optional stream_layer (a LINE layer in the project: national hydrography, OpenStreetMap waterways, a digitised line) and burn_depth_m (default 5, 1 to 50): the lines are rasterised onto the analysis grid (a coarse cell is burned if any line crosses it, AFTER the DEM is averaged) and the cut is taken off the DEM before the depression fill, so water follows the supplied network; the reply carries stream_burn (layer, lines used, depth, cells burned) and a warning that the basin follows those lines; a missing layer, a non-line layer or a layer with no line inside the DEM is refused in plain words. Opt-in, never automatic. Measured on 24 USGS gauges with National Hydrography lines: with the burn, 20 of 24 within 10 percent (same as without) and 18 confirmed whole (16 without), Arizona's unusable +432 percent became -4.3, but four closed basins are wrong (two without it): burning is not a general improvement",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/watershed_delineation.py",
+      "src/cartogen_ai/core/agent/tools/watershed_tools.py"
+    ],
+    "guards": [
+      "tests/test_watershed_growing.py::TestStreamBurn::test_a_burned_line_collects_water_the_bare_terrain_sends_elsewhere",
+      "tests/test_watershed_growing.py::TestStreamBurn::test_the_burn_cuts_only_the_line_cells_and_leaves_no_data_alone",
+      "tests/test_watershed_tools_live.py::TestDelineateWatershedLive::test_a_supplied_stream_network_is_burned_in_and_the_reply_says_so",
+      "tests/test_watershed_tools_live.py::TestDelineateWatershedLive::test_a_bad_stream_layer_is_refused_in_plain_words"
+    ],
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) with real National Hydrography lines on 24 USGS gauges (docs/validation/hydrology_stream_burn_2026-12-05.json, report section in HYDROLOGY_PORTABILITY_2026-12-04.md). Not seen in desktop QGIS on Windows; only US lines tested; the depth is a fixed cut, not a hydraulic correction.",
+    "hand_row": null
+  },
+  {
     "id": "watershed-growing-window",
     "feature": "delineate_watershed starts at radius_km (default 8) and grows the window (12, 18, 27, 40 km) until the basin does not touch the window edge AND the next larger window gives the same area within 2 percent; a window above the 400,000-cell budget is averaged to coarser cells, never coarser than 120 m, and the reply says so; the reply reports the window used, the analysis cell size and whether the basin closed; a basin that did not close carries measurements_status 'NOT CONFIRMED WHOLE', is not asked for design inputs and is told not to be used for a peak flow. A later window starts from the outlet the previous window found (nearest main-channel cell, searched further out until it drains at least half the previous area). Checked against eighteen USGS gauges in eighteen states that the tool was never tuned on: 15 of 18 within 10 percent of USGS's published areas (three of the fifteen not confirmed whole by the tool), one (a flat spring-fed valley) flagged not closed, two (Montana +12.1, Pennsylvania -17.2 percent) recorded misses",
     "issues": [],

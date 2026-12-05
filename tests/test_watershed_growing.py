@@ -117,6 +117,55 @@ class TestGrowing(unittest.TestCase):
         self.assertIn("DEM layer", res["growth"]["limit"])
 
 
+@unittest.skipIf(np is None, "numpy is not installed here")
+class TestStreamBurn(unittest.TestCase):
+    @staticmethod
+    def _plane_and_line():
+        """A plane draining south (0.02 per cell) and a diagonal line from the north-west towards the outlet column."""
+        ys, _xs = np.mgrid[0:200, 0:200]
+        dem = 100.0 - 0.02 * ys
+        line = np.zeros((200, 200), dtype=bool)
+        for i in range(121):
+            line[40 + i // 2, 20 + int(i * 80 / 120)] = True
+        return dem, line
+
+    def test_the_burn_cuts_only_the_line_cells_and_leaves_no_data_alone(self):
+        dem = np.array([[5.0, 5.0], [np.nan, 5.0]])
+        out = wd.burn_streams(dem, np.array([[True, False], [True, False]]), 3.0)
+        self.assertEqual(out[0, 0], 2.0)
+        self.assertEqual(out[0, 1], 5.0)
+        self.assertTrue(np.isnan(out[1, 0]))
+        with self.assertRaises(ValueError):
+            wd.burn_streams(dem, np.zeros((3, 3), dtype=bool), 3.0)
+
+    def test_block_any_marks_a_coarse_cell_when_any_fine_cell_has_a_line(self):
+        m = np.zeros((4, 4), dtype=bool)
+        m[1, 3] = True
+        self.assertEqual(wd.block_any(m, 2).tolist(), [[False, True], [False, False]])
+        self.assertTrue((wd.block_any(m, 1) == m).all())
+
+    def test_a_burned_line_collects_water_the_bare_terrain_sends_elsewhere(self):
+        dem, line = self._plane_and_line()
+        read = lambda x0, y0, x1, y1: dem[y0:y1, x0:x1].copy()                                    # noqa: E731
+        streams = lambda x0, y0, x1, y1: line[y0:y1, x0:x1].copy()                                # noqa: E731
+        bare = wd.delineate_growing(read, (200, 200), 100, 100, 10.0, 10.0, [1.5], 10**6, snap_radius_m=0.0)
+        burned = wd.delineate_growing(read, (200, 200), 100, 100, 10.0, 10.0, [1.5], 10**6, snap_radius_m=0.0, read_streams=streams, burn_depth_m=10.0)
+        self.assertEqual(burned["window_origin"], (0, 0))
+        self.assertTrue(burned["mask"][41, 21])                  # the far end of the line, 60 rows up and 80 columns away, now drains to the outlet
+        self.assertFalse(bare["mask"][41, 21])                   # on the bare plane it drains straight south, away from it
+        self.assertGreater(burned["area_km2"], bare["area_km2"])
+        self.assertGreater(burned["burned_cells"], 50)
+        self.assertEqual(bare["burned_cells"], 0)
+
+    def test_no_depth_means_no_burn(self):
+        dem, line = self._plane_and_line()
+        read = lambda x0, y0, x1, y1: dem[y0:y1, x0:x1].copy()                                    # noqa: E731
+        streams = lambda x0, y0, x1, y1: line[y0:y1, x0:x1].copy()                                # noqa: E731
+        a = wd.delineate_growing(read, (200, 200), 100, 100, 10.0, 10.0, [1.5], 10**6, snap_radius_m=0.0)
+        b = wd.delineate_growing(read, (200, 200), 100, 100, 10.0, 10.0, [1.5], 10**6, snap_radius_m=0.0, read_streams=streams, burn_depth_m=0.0)
+        self.assertEqual(a["area_km2"], b["area_km2"])
+
+
 class TestNextStep(unittest.TestCase):
     def test_a_basin_that_did_not_close_is_never_sent_on_to_a_peak_flow(self):
         from cartogen_ai.core.agent.tools import watershed_tools as wt

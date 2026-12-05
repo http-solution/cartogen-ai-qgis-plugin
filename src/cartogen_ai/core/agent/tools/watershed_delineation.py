@@ -320,6 +320,30 @@ def block_mean(array, factor):
     return np.where(count > 0, total / np.maximum(count, 1), np.nan)
 
 
+def block_any(mask, factor):
+    """True where any cell of a `factor` x `factor` block of a boolean array is True (a remainder row or column is dropped); the line cells of a stream network on a coarser grid. Pure."""
+    np = _np()
+    a = np.asarray(mask, dtype=bool)
+    if factor <= 1:
+        return a
+    h, w = (a.shape[0] // factor) * factor, (a.shape[1] // factor) * factor
+    return a[:h, :w].reshape(h // factor, factor, w // factor, factor).any(axis=(1, 3))
+
+
+def burn_streams(array, line_cells, depth_m):
+    """The DEM with `depth_m` metres taken off wherever `line_cells` is True (no-data stays no-data), so that water follows a supplied stream network. Pure.
+
+    Why (2026-12-05, Pennsylvania gauge 01480617: the same gauge gave 106 km2 at the DEM's own cells and 118 to 170 km2 on coarser ones, USGS 143): in an urban, pond-rich valley a surface
+    model cannot see the culverts and channels that decide where water goes, and the answer depends on cell size and alignment. A supplied network (national hydrography, OpenStreetMap
+    waterways, a digitised line) is the missing information. This is the plain 'burn-in': a fixed cut, not a hydrologic correction, so the depth is reported with the result."""
+    np = _np()
+    a = np.asarray(array, dtype=np.float64)
+    lines = np.asarray(line_cells, dtype=bool)
+    if lines.shape != a.shape:
+        raise ValueError("the stream raster and the DEM window must have the same shape")
+    return np.where(lines & np.isfinite(a), a - float(depth_m), a)
+
+
 def growth_radii(first_km, max_km):
     """The half-widths to try, from the caller's first radius up to max_km. Pure."""
     radii = [float(first_km)]
@@ -327,7 +351,7 @@ def growth_radii(first_km, max_km):
     return radii
 
 
-def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, snap_radius_m=300.0):
+def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, snap_radius_m=300.0, read_streams=None, burn_depth_m=0.0):
     """Delineate with a window that grows until the basin is closed, instead of one fixed window.
 
     Why (2026-12-04 portability study on six USGS gauges, areas published by USGS): with a fixed 8 km window, four of six sites were refused by the cell limit and the other two came out
@@ -352,6 +376,11 @@ def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, s
                 break
             return {"error": f"A {radius_km:g} km window needs {min(dx_m, dy_m) * factor:.0f} m cells to fit the {max_cells:,}-cell limit, coarser than the {MAX_ANALYSIS_CELL_M:.0f} m allowed; use a smaller radius_km."}
         array = block_mean(read(x0, y0, x1, y1), factor)
+        burned = 0
+        if read_streams is not None and burn_depth_m:
+            lines = block_any(read_streams(x0, y0, x1, y1), factor)[:array.shape[0], :array.shape[1]]      # burned AFTER averaging: averaging first would dilute the cut over the block
+            array = burn_streams(array, lines, burn_depth_m)
+            burned = int(lines.sum())
         # The first window snaps the caller's coordinate with the caller's distance. Every later window snaps the PREVIOUS snapped outlet, with the same distance, to the NEAREST cell that
         # holds at least half the circle's largest accumulation. Why: re-snapping the original coordinate to the HIGHEST cell stepped downstream each window, and a radius of only a cell and
         # a half missed the channel altogether (Montana holdout, 2026-12-04: the averaged channel lay 5 coarse cells, 215 m, from the carried outlet, so the 12 km window put the outlet on a
@@ -374,6 +403,7 @@ def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, s
         change = None if previous_area is None else abs(result["area_km2"] - previous_area) / max(result["area_km2"], 1e-9)
         attempts.append({"radius_km": radius_km, "cells": int(array.size), "resample_factor": factor, "area_km2": round(result["area_km2"], 3), "touches_edge": result["touches_dem_edge"],
                          "change_from_previous": None if change is None else round(change, 4)})
+        result["burned_cells"] = burned
         result.update({"window_origin": (x0, y0), "resample_factor": factor, "analysis_cell_m": (dx_m * factor, dy_m * factor), "window_km": radius_km})
         last, previous_area = result, result["area_km2"]
         converged = change is not None and change <= CLOSURE_TOLERANCE

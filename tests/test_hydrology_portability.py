@@ -71,6 +71,18 @@ class TestTheCommittedStudy(unittest.TestCase):
             self.assertEqual(r["verdict"], hp.verdict(r), r["site"]["site_no"])
         self.assertEqual(sorted(r["verdict"] for r in run4["results"]), ["fail", "pass", "pass", "pass", "pass", "pass"])
 
+    def test_the_stream_burn_record_follows_the_rule_and_the_fourth_set_was_frozen_first(self):
+        base = ROOT / "docs/validation"
+        burn = json.loads((base / "hydrology_stream_burn_2026-12-05.json").read_text(encoding="utf-8"))
+        fourth = [s["site_no"] for s in json.loads((base / "hydrology_portability_fourth_sites_2026-12-05.json").read_text(encoding="utf-8"))["sites"]]
+        self.assertEqual([r["site_no"] for r in burn["fourth_burn_5m"]], fourth)
+        self.assertEqual([r["site_no"] for r in burn["fourth_baseline"]], fourth)
+        for key in ("baseline_18", "burn_10m_18", "burn_5m_18", "burn_3m_18", "fourth_baseline", "fourth_burn_5m"):
+            for r in burn[key]:
+                self.assertEqual(r["verdict"], hp.verdict(r), (key, r["site_no"]))
+        wrong = sum(1 for k in ("burn_5m_18", "fourth_burn_5m") for r in burn[k] if r["verdict"] == "fail")
+        self.assertEqual(wrong, 4)
+
 
 if __name__ == "__main__":
     unittest.main()

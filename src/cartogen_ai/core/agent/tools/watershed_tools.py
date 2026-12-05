@@ -150,6 +150,53 @@ def hydrology_warnings(result, dem_resolution_m):
     return out
 
 
+BURN_DEPTH_DEFAULT_M = 5.0      # about the stated vertical error of the Copernicus GLO-30 DEM (under 4 m, 90 percent): a cut smaller than the DEM noise does not hold a channel, a far larger one carves valleys that are not there
+BURN_DEPTH_MAX_M = 50.0
+
+
+def _stream_reader(stream_layer, dem_layer, gt, size, gdal, ogr):
+    """(read_streams, feature_count, error): a function that rasterises the project's stream lines onto any DEM window, or an error text.
+
+    Lines are reprojected to the DEM's CRS and rasterised with ALL_TOUCHED so a diagonal line leaves no gaps a D8 path could slip through."""
+    from qgis.core import QgsFeatureRequest, QgsWkbTypes
+    if QgsWkbTypes.geometryType(stream_layer.wkbType()) != QgsWkbTypes.GeometryType.LineGeometry:
+        return None, 0, f"The stream layer '{stream_layer.name()}' is not a line layer (it has {QgsWkbTypes.displayString(stream_layer.wkbType())} geometry)."
+    to_dem = QgsCoordinateTransform(stream_layer.crs(), dem_layer.crs(), QgsProject.instance())
+    to_lines = QgsCoordinateTransform(dem_layer.crs(), stream_layer.crs(), QgsProject.instance())
+    request = QgsFeatureRequest().setFilterRect(to_lines.transformBoundingBox(dem_layer.extent()))
+    mem = ogr.GetDriverByName("Memory").CreateDataSource("streams")
+    from osgeo import osr
+    srs = osr.SpatialReference()
+    srs.ImportFromWkt(dem_layer.crs().toWkt())
+    lyr = mem.CreateLayer("lines", srs=srs, geom_type=ogr.wkbUnknown)
+    count = 0
+    for feature in stream_layer.getFeatures(request):
+        geom = feature.geometry()
+        if geom is None or geom.isEmpty() or geom.transform(to_dem) != 0:
+            continue
+        ogr_geom = ogr.CreateGeometryFromWkt(geom.asWkt())
+        if ogr_geom is None:
+            continue
+        ft = ogr.Feature(lyr.GetLayerDefn())
+        ft.SetGeometry(ogr_geom)
+        lyr.CreateFeature(ft)
+        count += 1
+    if count == 0:
+        return None, 0, f"No line of the stream layer '{stream_layer.name()}' falls inside the DEM '{dem_layer.name()}'."
+
+    def read_streams(x0_, y0_, x1_, y1_):
+        import numpy as np
+        keep_alive = mem                      # an OGR layer is destroyed with its datasource: the closure must hold it, or RasterizeLayer gets a dead layer (found by the live test)
+        del keep_alive
+        w_, h_ = x1_ - x0_, y1_ - y0_
+        target = gdal.GetDriverByName("MEM").Create("", w_, h_, 1, gdal.GDT_Byte)
+        target.SetGeoTransform((gt[0] + x0_ * gt[1], gt[1], 0, gt[3] + y0_ * gt[5], 0, gt[5]))
+        gdal.RasterizeLayer(target, [1], lyr, burn_values=[1], options=["ALL_TOUCHED=TRUE"])
+        return target.ReadAsArray().astype(bool).reshape(h_, w_) if w_ and h_ else np.zeros((h_, w_), dtype=bool)
+
+    return read_streams, count, None
+
+
 def _find_dem(name, lon, lat):
     """(layer, error): the named raster, else a raster in the project that covers the point (names with 'dem' first)."""
     project = QgsProject.instance()
@@ -186,7 +233,9 @@ def _find_dem(name, lon, lat):
         "return_period_years": {"type": "number", "description": "Design return period, used to word the design-input request."},
         "radius_km": {"type": "number", "description": "Half-width of the FIRST window read around the outlet (default 8, at most 15). The window then grows by itself (up to 40 km, coarsening the cells but never beyond 120 m) until the basin is whole; the reply says whether it closed."},
         "snap_distance_m": {"type": "number", "description": "How far the outlet may move onto the derived channel (default 300)."},
-        "layer_prefix": {"type": "string", "description": "Prefix for the new layers (default 'Watershed')."}},
+        "layer_prefix": {"type": "string", "description": "Prefix for the new layers (default 'Watershed')."},
+        "stream_layer": {"type": "string", "description": "Optional: name of a LINE layer in the project holding the real stream network (national hydrography, or OpenStreetMap waterways from fetch_osm_features with key waterway). It is burned into the DEM before the flow directions are computed, so water follows the supplied lines. Use it where the DEM alone is unreliable (flat, urban or pond-rich ground, culverts) or a published area disagrees with the result. The reply states that it was used."},
+        "burn_depth_m": {"type": "number", "description": "How many metres are cut from the DEM along stream_layer (default 5, 1 to 50). A fixed cut, not a hydraulic correction."}},
      "required": []},
     keywords=[
         "watershed", "catchment", "drainage basin", "basin area", "delineate the basin", "flow path", "stream length",
@@ -195,7 +244,7 @@ def _find_dem(name, lon, lat):
     ],
 )
 def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, return_period_years=None, radius_km=8, snap_distance_m=300,
-                        layer_prefix="Watershed"):
+                        layer_prefix="Watershed", stream_layer=None, burn_depth_m=BURN_DEPTH_DEFAULT_M):
     if not QGIS_AVAILABLE:
         return {"error": "QGIS not available"}
     outlet, err = parse_outlet(location, lat, lon)
@@ -205,8 +254,15 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
     try:
         radius_km = min(max(float(radius_km), 1.0), MAX_RADIUS_KM)
         snap_distance_m = min(max(float(snap_distance_m), 0.0), 2000.0)
+        burn_depth_m = min(max(float(burn_depth_m), 1.0), BURN_DEPTH_MAX_M)
     except (TypeError, ValueError):
-        return {"error": "radius_km and snap_distance_m must be numbers."}
+        return {"error": "radius_km, snap_distance_m and burn_depth_m must be numbers."}
+    streams = None
+    if stream_layer:
+        found = QgsProject.instance().mapLayersByName(str(stream_layer))
+        if not found or not isinstance(found[0], QgsVectorLayer):
+            return {"error": f"Stream layer '{stream_layer}' was not found in the project (it must be a line vector layer)."}
+        streams = found[0]
     layer, err = _find_dem(dem_layer, lon_, lat_)
     if err:
         return {"error": err}
@@ -237,8 +293,14 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
             arr[arr == nodata] = np.nan
         return arr
 
+    read_streams, stream_count = None, 0
+    if streams is not None:
+        from osgeo import ogr
+        read_streams, stream_count, err = _stream_reader(streams, layer, gt, (dataset.RasterXSize, dataset.RasterYSize), gdal, ogr)
+        if err:
+            return {"error": err}
     result = wd.delineate_growing(read, (dataset.RasterXSize, dataset.RasterYSize), row, col, dx_m, dy_m, wd.growth_radii(radius_km, GROWTH_MAX_KM), MAX_CELLS,
-                                  snap_radius_m=snap_distance_m)
+                                  snap_radius_m=snap_distance_m, read_streams=read_streams, burn_depth_m=burn_depth_m if streams is not None else 0.0)
     if "error" in result:
         return result
 
@@ -302,6 +364,10 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
            "method": "D8 flow directions after priority-flood depression filling; outlet snapped to the highest-accumulation cell within the snap distance; "
                      "longest path = greatest D8 flow distance to the outlet; H from the unfilled DEM.",
            "warnings": hydrology_warnings(result, (dx_m + dy_m) / 2) + window_warnings(result)}
+    if streams is not None:
+        out["stream_burn"] = {"layer": streams.name(), "lines_used": stream_count, "depth_m": burn_depth_m, "cells_burned_in_last_window": result.get("burned_cells", 0)}
+        out["warnings"].append(f"The stream layer '{streams.name()}' ({stream_count} lines) was burned {burn_depth_m:g} m into the DEM before the flow directions were computed, so the basin follows "
+                               "those lines, not only the terrain. Its result is only as good as that network: check the lines against the area and the outlet you mean.")
     if slope:
         tc = kirpich_tc_minutes(length_m, slope)
         out["time_of_concentration_kirpich_min"] = round(tc, 2)
