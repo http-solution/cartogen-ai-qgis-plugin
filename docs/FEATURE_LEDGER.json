@@ -4292,7 +4292,7 @@
   },
   {
     "id": "watershed-growing-window",
-    "feature": "delineate_watershed starts at radius_km (default 8) and grows the window (12, 18, 27, 40 km) until the basin does not touch the window edge AND the next larger window gives the same area within 2 percent; a window above the 400,000-cell budget is averaged to coarser cells, never coarser than 120 m, and the reply says so; the reply reports the window used, the analysis cell size and whether the basin closed; a basin that did not close carries measurements_status 'NOT CONFIRMED WHOLE', is not asked for design inputs and is told not to be used for a peak flow. A later window starts from the outlet the previous window found (nearest main-channel cell, searched further out until it drains at least half the previous area). Checked against twelve USGS gauges in twelve states that the tool was never tuned on: 10 of 12 within 10 percent of USGS's published areas, one (a flat spring-fed valley) flagged not closed, one (Montana, +12.1 percent) a recorded miss",
+    "feature": "delineate_watershed starts at radius_km (default 8) and grows the window (12, 18, 27, 40 km) until the basin does not touch the window edge AND the next larger window gives the same area within 2 percent; a window above the 400,000-cell budget is averaged to coarser cells, never coarser than 120 m, and the reply says so; the reply reports the window used, the analysis cell size and whether the basin closed; a basin that did not close carries measurements_status 'NOT CONFIRMED WHOLE', is not asked for design inputs and is told not to be used for a peak flow. A later window starts from the outlet the previous window found (nearest main-channel cell, searched further out until it drains at least half the previous area). Checked against eighteen USGS gauges in eighteen states that the tool was never tuned on: 15 of 18 within 10 percent of USGS's published areas (three of the fifteen not confirmed whole by the tool), one (a flat spring-fed valley) flagged not closed, two (Montana +12.1, Pennsylvania -17.2 percent) recorded misses",
     "issues": [],
     "since": "1.20.0",
     "sources": [
@@ -4308,7 +4308,7 @@
       "tests/test_watershed_growing.py::TestGrowing::test_a_carried_outlet_searches_further_out_until_it_drains_the_area_the_last_window_gave",
       "tests/test_hydrology_portability.py::TestTheCommittedStudy::test_every_committed_verdict_follows_the_fixed_rule"
     ],
-    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) on real Copernicus DEM data for twelve USGS gauges (six frozen first, six frozen later as a blind holdout): 10 of 12 pass, Arizona flagged, Montana a miss at +12.1 percent (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md). Not seen in desktop QGIS on Windows; not tested outside the United States; basin size only, no discharge or depth validation.",
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) on real Copernicus DEM data for eighteen USGS gauges (three sets of six, each frozen before its run): 15 of 18 pass, Arizona flagged, Montana +12.1 and Pennsylvania -17.2 percent misses (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md). Not seen in desktop QGIS on Windows; not tested outside the United States; basin size only, no discharge or depth validation.",
     "hand_row": null
   }
 ]
