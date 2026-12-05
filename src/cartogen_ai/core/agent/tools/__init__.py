@@ -24,6 +24,7 @@ from . import design_flood_tool
 from . import flood_study_data
 from . import hecras_depth_compare
 from . import hdx_resource_tool
+from . import hdx_security_finder
 from . import hapi_tools
 from . import us_hydrology_data_tools
 from . import land_soil_data_tools
@@ -148,6 +149,7 @@ __all__ = [
     "hapi_tools",
     "hazard_monitoring_tools",
     "hdx_resource_tool",
+    "hdx_security_finder",
     "health_rates_tool",
     "hecras_depth_compare",
     "hecras_exchange_tool",

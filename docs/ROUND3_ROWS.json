@@ -75,6 +75,7 @@
   "C30-hdx-resource": "2 feature(s) never seen live (hdx-resource-loader, hdx-official-dataset-finder).",
   "C31-hapi": "1 feature(s) never seen live (hapi-humanitarian-data). Added 2026-12-05; not yet run.",
   "C32-us-hydrology": "1 feature(s) never seen live (us-hydrology-data-tools). Added 2026-12-05; not yet run.",
-  "C33-landcover-soil": "1 feature(s) never seen live (worldcover-soilgrids-tools). Added 2026-12-05; not yet run."
+  "C33-landcover-soil": "1 feature(s) never seen live (worldcover-soilgrids-tools). Added 2026-12-05; not yet run.",
+  "C34-security-finder": "1 feature(s) never seen live (hdx-security-finder). Added 2026-12-05; not yet run."
  }
 }

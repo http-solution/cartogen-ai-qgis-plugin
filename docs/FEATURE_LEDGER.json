@@ -4291,6 +4291,23 @@
     "hand_row": "C30-hdx-resource"
   },
   {
+    "id": "hdx-security-finder",
+    "feature": "find_hdx_security_datasets finds the published data on security, access and attacks on HDX by topic (aid worker incidents, attacks on health care, UNOSAT damage assessments, WFP road access, border crossings, OCHA security incidents, explosive ordnance), optionally for one country, newest first with the data's own change date, a stale flag after 24 months, the licence as HDX lists it, the formats and the load_hdx_resource call; every reply carries five handling rules (counts per area and period unless points are asked for and allowed; source, date and licence named; reported kept apart from verified; never say who was responsible and never call a count complete; say plainly when no source exists) and a topic-specific rule; a topic with nothing says so and forbids substitution; conflict events are redirected to fetch_hapi_data or fetch_ucdp_conflict_events. It loads nothing and does not tag layers as sensitive on its own",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/hdx_security_finder.py"
+    ],
+    "guards": [
+      "tests/test_hdx_security_finder.py::TestSummary::test_every_reply_carries_the_handling_rules_and_the_topic_handling",
+      "tests/test_hdx_security_finder.py::TestSummary::test_nothing_found_says_so_and_forbids_substitution",
+      "tests/test_hdx_security_finder.py::TestSummary::test_datasets_are_newest_first_archived_last_and_old_ones_are_flagged_stale",
+      "tests/test_hdx_security_finder.py::TestTool::test_conflict_events_are_redirected_not_searched"
+    ],
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image) against the live HDX service (2026-12-05): Sudan aid worker incidents (1 dataset, updated 2026-12-04), Ukraine attacks on health care (7), Palestine UNOSAT damage assessments (55), Somalia road access (1), border crossings (62), South Sudan security incidents (13), and a plain 'nothing found' for explosive ordnance and for Iceland. Not seen in desktop QGIS on Windows.",
+    "hand_row": "C34-security-finder"
+  },
+  {
     "id": "worldcover-soilgrids-tools",
     "feature": "fetch_worldcover adds a window of ESA WorldCover 2021 (10 m, global 60 S to 84 N, at most 20 km, ranged read of the public tile) in the official class colours and returns the share and area of each class over the window or inside a named polygon layer (a delineated basin), with the attribution, the licence to confirm and the accuracy caveat; fetch_soilgrids_texture returns sand, silt and clay by depth at a point in percent (SoilGrids' g/kg converted with the layer's own factor), SoilGrids' uncertainty and the USDA texture class (twelve classes, refusing three percentages that do not make one whole). Neither gives a curve number or a hydrologic soil group, and both replies say so and where those come from",
     "issues": [],

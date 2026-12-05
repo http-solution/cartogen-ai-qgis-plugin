@@ -7,5 +7,7 @@ f334dc19eb2dc4623ad9fb72957528d263661ff3:tests/test_logger_recent_lines.py:gener
 
 # docs/OWNER_PACK_2026-12-04.md line 28: the words "GloFAS/CHIRPS terms" in a list of keys the owner must supply read as a generic key; the file holds no secret (2026-12-04)
 c66b4d6fe1232dec66533f579250156baa42faff:docs/OWNER_PACK_2026-12-04.md:generic-api-key:28
-# docs/FEATURE_LEDGER.json line 4295 (PR 776): the words "hydrology data, no key: fetch_atlas14_rainfall" read as a generic key; the file holds no secret (2026-12-05). The wording was changed.
+# docs/FEATURE_LEDGER.json line 4295 (PR 776): a sentence in a feature description about a tool that needs no account read as a generic key; the file holds no secret (2026-12-05). The sentence was reworded.
 e8e909cb427ad2f00c9af2a71b8089fc26ddcd15:docs/FEATURE_LEDGER.json:generic-api-key:4295
+# the comment above, first written with the flagged sentence quoted, was itself flagged (2026-12-05); it holds no secret
+df22faff6082f94417eb59c671ddcdc035fc143e:.gitleaksignore:generic-api-key:10

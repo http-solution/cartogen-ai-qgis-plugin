@@ -7,7 +7,7 @@ The CSV is the data; this page is generated from it (`python tools/release_track
 **How to read it.** *Gate*: MUST blocks publishing; DEFER is not in 1.20 and is not claimed in the product; INFO does not block. *State* says exactly where a row is. `python tools/release_tracker.py gate` is the release gate: the release may be published when it prints nothing.
 
 ## What the audit found (2026-12-04)
-- **Code:** 359 tools, every one named by at least one test; ruff and mypy clean; broad swallowed-error handlers 201 to 1; the only unfinished-code marker is the Cartogen API provider stub (R-01). Four UI modules have no test naming them (R-09).
+- **Code:** 360 tools, every one named by at least one test; ruff and mypy clean; broad swallowed-error handlers 201 to 1; the only unfinished-code marker is the Cartogen API provider stub (R-01). Four UI modules have no test naming them (R-09).
 - **Verification is the real gap:** of 253 ledger features only 9 are hand-verified; 226 rest on CI evidence only; 12 are offline by design. Only 4 issues are open on GitHub, all of them hand verification (R-08).
 - **Planned features shown to users:** 40 persona readiness lines say "not built" (R-03); 2 are wrong because viewshed_analysis exists (R-02).
 - **History:** no tool was ever removed; removed code is listed in R-12.
@@ -19,14 +19,14 @@ The CSV is the data; this page is generated from it (`python tools/release_track
 | MUST | Done | 7 |
 | MUST | To do | 7 |
 | MUST | Fix built (awaiting hand check) | 18 |
-| MUST | Built (awaiting hand check) | 28 |
+| MUST | Built (awaiting hand check) | 29 |
 | DEFER | Not built | 8 |
 | DEFER | Blocked (external) | 9 |
 | INFO | Done | 2 |
 | INFO | Built (awaiting hand check) | 1 |
 | INFO | In progress | 11 |
 
-**Release gate: 7 of 60 MUST rows are Done.**
+**Release gate: 7 of 61 MUST rows are Done.**
 
 ## A. Release blockers (code changes before stable)
 
@@ -95,6 +95,7 @@ The CSV is the data; this page is generated from it (`python tools/release_track
 | R-18 | Hand-check the new OCHA HAPI tool (fetch_hapi_data): smoke row C31-hapi (a state map of IPC 3+, displacement, conflict counts and wheat prices for Sudan; a refusal for a country with no data). | MUST | Built (awaiting hand check) | Owner | Run row C31-hapi on Windows QGIS 4.2.3 with the 1.20.0 zip and tell me what it shows. | 2026-12-05: built; 25 pure tests and 9 live-QGIS tests pass; run for real in QGIS 4.2.2 against the live HAPI service with the real OCHA boundaries for Sudan: nine themes returned and joined (18 of 18 states for population and food security); the live run found two defects (needs double-counted breakdowns, 12.3M against a population of 5.4M; rainfall availability name), both fixed and pinned by tests. One country tried. |
 | R-19 | Hand-check the five new US hydrology data tools: smoke row C32-us-hydrology (Atlas 14 rainfall, USGS gauges, annual peaks, USGS basin comparison, NHD lines). | MUST | Built (awaiting hand check) | Owner | Run row C32-us-hydrology on Windows QGIS 4.2.3 with the 1.20.0 zip and tell me what it shows. | 2026-12-05: built; 24 pure and 6 live-QGIS tests pass; run for real in QGIS 4.2.2 against the live NOAA and USGS services for station 01480617 (Atlas 14 189 mm; 14 gauges; 53 years of peaks; 1,008 NHD lines; USGS basin 143.19 km2 compared with the plugin basin, reproducing the study's overlaps); the live run found a GEOS failure in the comparison, fixed and pinned. One station tried; US only. |
 | R-20 | Hand-check the WorldCover and SoilGrids tools: smoke row C33-landcover-soil (class shares inside a basin; soil texture; refusal to invent a curve number). | MUST | Built (awaiting hand check) | Owner | Run row C33-landcover-soil on Windows QGIS 4.2.3 with the 1.20.0 zip and tell me what it shows. | 2026-12-05: built; 12 pure tests and live-QGIS tests pass; run for real against the live ESA WorldCover tile and the ISRIC service at USGS station 01480617. One place tried. |
+| R-21 | Hand-check find_hdx_security_datasets: smoke row C34-security-finder (aid-worker and health-care attack data found with handling rules; no invented contamination data; no plotting of incidents or attribution without asking). | MUST | Built (awaiting hand check) | Owner | Run row C34-security-finder on Windows QGIS 4.2.3 with the 1.20.0 zip and tell me what it shows. | 2026-12-05: built; 10 pure tests pass; run against the live HDX service for seven topics and two empty cases. The handling rules are returned in every reply; whether the model follows them is exactly what the hand row checks. |
 
 ## E. Engineering follow-ups (do not block the release)
 

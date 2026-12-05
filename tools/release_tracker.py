@@ -33,7 +33,7 @@ The CSV is the data; this page is generated from it (`python tools/release_track
 **How to read it.** *Gate*: MUST blocks publishing; DEFER is not in 1.20 and is not claimed in the product; INFO does not block. *State* says exactly where a row is. `python tools/release_tracker.py gate` is the release gate: the release may be published when it prints nothing.
 
 ## What the audit found (2026-12-04)
-- **Code:** 359 tools, every one named by at least one test; ruff and mypy clean; broad swallowed-error handlers 201 to 1; the only unfinished-code marker is the Cartogen API provider stub (R-01). Four UI modules have no test naming them (R-09).
+- **Code:** 360 tools, every one named by at least one test; ruff and mypy clean; broad swallowed-error handlers 201 to 1; the only unfinished-code marker is the Cartogen API provider stub (R-01). Four UI modules have no test naming them (R-09).
 - **Verification is the real gap:** of 253 ledger features only 9 are hand-verified; 226 rest on CI evidence only; 12 are offline by design. Only 4 issues are open on GitHub, all of them hand verification (R-08).
 - **Planned features shown to users:** 40 persona readiness lines say "not built" (R-03); 2 are wrong because viewshed_analysis exists (R-02).
 - **History:** no tool was ever removed; removed code is listed in R-12.

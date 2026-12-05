@@ -72,7 +72,7 @@ Crisis response: affected people, access, needs and severity, 3W/4W presence and
 **Workflows:**
 
 - Situation overview of an area: `find_hdx_official_datasets` -> `fetch_hdx_admin_boundaries` -> `search_hdx_datasets` -> `load_hdx_resource` -> `fetch_hapi_data` -> `fetch_worldpop_population` -> `fetch_gdacs_disaster_alerts` -> `generate_situation_dashboard`
-- Who can reach what: `calculate_service_area` -> `classify_facilities_by_access` -> `population_access_gap` -> `analyze_critical_links`
+- Who can reach what: `find_hdx_security_datasets` -> `calculate_service_area` -> `classify_facilities_by_access` -> `population_access_gap` -> `analyze_critical_links`
 - Needs and severity: `fetch_hapi_data` -> `aggregate_survey_indicator` -> `calculate_severity_index` -> `compute_jiaf_preliminary` -> `calculate_population_in_need`
 
 **Tasks in the register:**
@@ -595,7 +595,7 @@ Incident patterns and response coverage with lawful, aggregated handling of sens
 
 **Workflows:**
 
-- Incident patterns: `find_incident_reports` -> `analyze_incident_trend` -> `hotspot_analysis` -> `analyze_hotspots_gi_star` -> `detect_spatial_clusters` -> `apply_heatmap_style` -> `obfuscate_sensitive_points`
+- Incident patterns: `find_hdx_security_datasets` -> `find_incident_reports` -> `analyze_incident_trend` -> `hotspot_analysis` -> `analyze_hotspots_gi_star` -> `detect_spatial_clusters` -> `apply_heatmap_style` -> `obfuscate_sensitive_points`
 - Response coverage and route safety: `calculate_service_area` -> `score_route_incident_risk` -> `apply_network_barriers`
 
 **Tasks in the register:**
@@ -740,7 +740,7 @@ Not built as written. Open-source conflict and access analysis is available unde
 
 **Workflows:**
 
-- Open-source change and terrain: `calculate_raster_change_detection` -> `slope_analysis` -> `geocode_batch`
+- Open-source change and terrain: `find_hdx_security_datasets` -> `calculate_raster_change_detection` -> `slope_analysis` -> `geocode_batch`
 
 **Available (checked by automatic tests):**
 

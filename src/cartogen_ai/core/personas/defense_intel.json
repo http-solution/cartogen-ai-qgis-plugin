@@ -14,6 +14,7 @@
    "id": "def.open",
    "title": "Open-source change and terrain",
    "tools": [
+    "find_hdx_security_datasets",
     "calculate_raster_change_detection",
     "slope_analysis",
     "geocode_batch"

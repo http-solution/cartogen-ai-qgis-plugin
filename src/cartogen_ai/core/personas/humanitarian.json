@@ -28,6 +28,7 @@
    "id": "hum.access",
    "title": "Who can reach what",
    "tools": [
+    "find_hdx_security_datasets",
     "calculate_service_area",
     "classify_facilities_by_access",
     "population_access_gap",

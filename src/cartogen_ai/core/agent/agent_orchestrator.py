@@ -78,7 +78,7 @@ import contextlib
 # main-thread PyQGIS safety. Routing these through it too would just freeze
 # the QGIS GUI for the duration of each request/render.
 NETWORK_ONLY_TOOLS = frozenset({
-    "search_web", "geocode_and_enrich", "geocode_batch", "search_hdx_datasets", "find_hdx_official_datasets", "fetch_atlas14_rainfall", "get_usgs_peak_flows", "fetch_soilgrids_texture",
+    "search_web", "geocode_and_enrich", "geocode_batch", "search_hdx_datasets", "find_hdx_official_datasets", "find_hdx_security_datasets", "fetch_atlas14_rainfall", "get_usgs_peak_flows", "fetch_soilgrids_texture",
     "fetch_osm_features", "search_stac_satellite_imagery", "fetch_fts_funding_data",
     "generate_chart", "extract_pdf_tables", "extract_word_tables", "aggregate_data", "search_fact_checks", "web_research",
 })

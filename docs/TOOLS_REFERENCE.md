@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (359 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (360 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2435,6 +2435,17 @@ Load one file of a Humanitarian Data Exchange (HDX) dataset onto the map. Use it
 | `dataset` | string | yes | The HDX dataset name (the 'name' field from search_hdx_datasets), e.g. 'cod-ab-yem'. |
 | `resource` | string | no | Optional: a resource id, or part of a resource name, from the search result. Omit to take the best openable format. |
 | `layer_name` | string | no | Optional name for the new layer. |
+
+## hdx_security_finder
+
+### `find_hdx_security_datasets` _(network-only)_
+
+Find the published data on security, access and attacks that HDX holds, by topic, optionally for one country: aid_worker_incidents (Aid Worker Security Database), attacks_on_health_care (Insecurity Insight, WHO), damage_assessments (UNOSAT), road_access (WFP), border_crossings (UNHCR and others), security_incidents (OCHA country offices), explosive_ordnance (usually nothing: it says so). Each dataset comes with its publisher, how recently the data changed (and a stale flag), its licence as HDX lists it and the load_hdx_resource call that opens it. EVERY reply also carries handling rules you must follow when you write about or map the data: show counts per area and period unless the person asks for points, name the source, date and licence, keep reported records apart from verified ones, never say who was responsible, never call a count complete. For conflict EVENTS use fetch_hapi_data or fetch_ucdp_conflict_events instead (this tool says so). Read-only; it loads nothing.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `topic` | string | yes | aid_worker_incidents, attacks_on_health_care, damage_assessments, road_access, border_crossings, security_incidents, explosive_ordnance or conflict_events (redirects). |
+| `iso3` | string | no | Optional 3-letter ISO country code, e.g. 'SDN'. |
 
 ## health_rates_tool
 
