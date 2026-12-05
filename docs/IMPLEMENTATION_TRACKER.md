@@ -998,6 +998,10 @@ NO-GO for stable production release" verdict can now be revisited: the specific 
 NO-GO (this item) is closed for rc5, so a decision to promote rc5 (or a successor) to stable is a
 release-timing call for Alaa, not reopened or decided here.
 
+### 1.12 Second inspection of trusted data sources (2026-12-05): which to build, and the rules for security layers (decision needed)
+
+`docs/DATA_SOURCE_INSPECTION_2026-12-05.md` records a live check of 55 endpoints (humanitarian, security, engineering). Nothing was built. Decisions needed: (1) build order: OCHA HAPI first (nine themes, no key, provenance per row), then the US engineering set (NOAA Atlas 14, USGS NWIS, NLDI, NHD), then WorldCover and SoilGrids, then the Copernicus EMS activations and IODA; (2) approve the proposed rules for security layers (aggregated by default, source/date/licence on every layer, media-derived data flagged, nothing inferred about who did what); (3) register a ReliefWeb app name and decide on ACLED, IOM DTM, FEWS NET and OpenTopography keys. Open for a normal machine: GDELT, Overpass and Geofabrik cannot be reached from the cloud sandbox.
+
 ### 1.11 `execute_pyqgis_script`'s AST-blocklist sandbox — process isolation (Phase 1) built 2026-09-28
 
 **Added 2026-09-23, from a deeper adversarial pass on the sandbox + `execute_read_only_sql`.**
