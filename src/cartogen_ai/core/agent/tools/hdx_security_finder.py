@@ -150,7 +150,7 @@ def find_hdx_security_datasets(topic: str, iso3: str | None = None):
     packages = result.get("results") if isinstance(result, dict) else None
     if not isinstance(packages, list):
         return {"error": "HDX returned an unexpected answer, so nothing is known about this topic."}
-    out = summarise_security(topic, packages, result.get("count"))
+    out = summarise_security(topic, packages, result.get("count") if isinstance(result, dict) else None)
     out["country"] = code.upper() or None
     out["note"] = "Searched on HDX by the words and publishers listed for this topic; a topic with no result is not proof that no source exists elsewhere. The files were not opened and licences are as HDX lists them."
     ht._LOOKUP_CACHE.set(cache_key, out)

@@ -217,8 +217,8 @@ def fetch_worldcover(lat: float, lon: float, radius_km: float, mask_layer: str |
         plan, err = (None, err) if err else _plan_box(box)
     else:
         plan, err = _plan(lat, lon, radius_km)
-    if err:
-        return {"error": err}
+    if err or plan is None:
+        return {"error": err or "The window could not be planned."}
     try:
         from osgeo import gdal
     except ImportError:
