@@ -4291,6 +4291,27 @@
     "hand_row": "C30-hdx-resource"
   },
   {
+    "id": "copernicus-ems-tools",
+    "feature": "find_copernicus_ems_activations lists Copernicus EMS rapid-mapping activations newest first, filtered by country, category and event date (read across the service's pages, filtered here), with codes, dates, products, coordinates and the load call, and says that only activated events are mapped; load_copernicus_ems_activation puts one activation on the map: its area of interest, and up to two preferred products (delineation, grading, first estimate) as vector layers and depth rasters with the product's own official style, each layer tagged OBSERVED or MODELED, with the product statistics (affected hectares, kilometres of road), image dates and sensors, the attribution and a caveat that an extent is only what the analysts could see. The download address is read from the service's own record and must be https on the EMS host; an activation the service marks sensitive returns nothing; a missing activation is a plain no-data; zip members with paths are never extracted",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/copernicus_ems_tools.py",
+      "src/cartogen_ai/core/agent/agent_orchestrator.py",
+      "src/cartogen_ai/core/agent/source_record.py",
+      "src/cartogen_ai/core/agent/data_sources.json"
+    ],
+    "guards": [
+      "tests/test_copernicus_ems_tools.py::TestProducts::test_a_type_can_be_named_and_a_product_off_the_ems_host_or_not_final_is_never_picked",
+      "tests/test_copernicus_ems_tools.py::TestProducts::test_a_sensitive_activation_returns_nothing_and_says_so",
+      "tests/test_copernicus_ems_tools.py::TestZip::test_members_with_paths_are_never_extracted_and_a_layer_cap_is_reported",
+      "tests/test_copernicus_ems_tools.py::TestFinder::test_a_country_a_category_and_a_date_each_narrow_the_list_and_the_newest_event_leads",
+      "tests/test_copernicus_ems_tools_live.py::TestEmsLayersLive::test_an_activation_becomes_an_area_layer_vector_and_raster_layers_each_tagged_observed_or_modelled"
+    ],
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) against the live service (2026-12-05): the flood activations listed; EMSR936 (Ecuador) loaded through the real redirect to Copernicus's bucket as 11 valid layers (delineations, flood depth as vector and raster, areas not analysed) with product statistics, image dates and sensors; a missing activation answered plainly. Not seen in desktop QGIS on Windows; one activation tried.",
+    "hand_row": "C35-ems"
+  },
+  {
     "id": "hdx-security-finder",
     "feature": "find_hdx_security_datasets finds the published data on security, access and attacks on HDX by topic (aid worker incidents, attacks on health care, UNOSAT damage assessments, WFP road access, border crossings, OCHA security incidents, explosive ordnance), optionally for one country, newest first with the data's own change date, a stale flag after 24 months, the licence as HDX lists it, the formats and the load_hdx_resource call; every reply carries five handling rules (counts per area and period unless points are asked for and allowed; source, date and licence named; reported kept apart from verified; never say who was responsible and never call a count complete; say plainly when no source exists) and a topic-specific rule; a topic with nothing says so and forbids substitution; conflict events are redirected to fetch_hapi_data or fetch_ucdp_conflict_events. It loads nothing and does not tag layers as sensitive on its own",
     "issues": [],

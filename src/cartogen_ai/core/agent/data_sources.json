@@ -452,6 +452,31 @@
    "tools": [
     "fetch_soilgrids_texture"
    ]
+  },
+  {
+   "id": "copernicus_ems",
+   "label": "Copernicus Emergency Management Service rapid mapping",
+   "personas": [
+    "disaster_risk",
+    "engineering",
+    "humanitarian"
+   ],
+   "kind": "API",
+   "access": "open",
+   "licence": "Copernicus EMS: free, full and open access; each reply states the attribution and says to confirm the current terms",
+   "size_class": "variable",
+   "size_guard": null,
+   "egress_class": "area",
+   "egress_note": "the list of activations is read and filtered on this machine; the activation code the person chose (which event they are looking at) is sent",
+   "hosts": [
+    "rapidmapping.emergency.copernicus.eu",
+    "rapidmapping.s3.amazonaws.com"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "find_copernicus_ems_activations",
+    "load_copernicus_ems_activation"
+   ]
   }
  ]
 }

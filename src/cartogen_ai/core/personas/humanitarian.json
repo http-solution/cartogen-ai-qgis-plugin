@@ -21,7 +21,9 @@
     "fetch_hapi_data",
     "fetch_worldpop_population",
     "fetch_gdacs_disaster_alerts",
-    "generate_situation_dashboard"
+    "generate_situation_dashboard",
+    "find_copernicus_ems_activations",
+    "load_copernicus_ems_activation"
    ]
   },
   {
@@ -99,7 +101,8 @@
   "gdacs",
   "firms",
   "fts",
-  "ucdp"
+  "ucdp",
+  "copernicus_ems"
  ],
  "style_profile": "humanitarian",
  "layout_templates": [

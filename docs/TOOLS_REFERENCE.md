@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (360 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (362 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -1833,6 +1833,30 @@ Tags a layer with its epistemic-status/confidence level -- OBSERVED (directly re
 | `layer_name` | string | yes |  |
 | `level` | string | yes | OBSERVED, DERIVED, MODELED, INFERRED, or UNKNOWN. |
 | `reason` | string | no | Optional short reason, e.g. 'buffer output, no field verification' or 'population estimate, WorldPop 2025 raster'. |
+
+## copernicus_ems_tools
+
+### `find_copernicus_ems_activations` _(network-only)_
+
+List Copernicus Emergency Management Service rapid-mapping activations (real floods, earthquakes, fires, landslides and other events mapped from satellite images), newest first, filtered by country name, category (Flood, Wildfire, Earthquake, Mass movement ...) and the earliest event date. Each has its EMSR code, dates, countries, how many products it has and the call that loads it. Free, no key. Only events that were activated are mapped: no result means no EMS product, not that nothing happened. Read-only.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `country` | string | no | Country name or part of it, e.g. 'Ecuador'. |
+| `category` | string | no | e.g. 'Flood'. |
+| `since` | string | no | Earliest event date 'YYYY-MM-DD'. |
+| `limit` | integer | no | How many to list (default 10, at most 50). |
+
+### `load_copernicus_ems_activation` _(two-phase)_
+
+Put one Copernicus EMS rapid-mapping activation on the map: its area of interest and the layers of its delineation, grading or first-estimate product (flood extent, flood depth, damage) with the product's own official style, plus the product statistics (flooded hectares, affected roads), the satellite image dates and the attribution in the reply. Give the EMSR code from find_copernicus_ems_activations. product_type optionally picks DEL, GRA, FEP, REF or VAP; by default the preferred products are loaded (at most two). Free, no key. An activation the service marks sensitive returns nothing. A delineation shows what the analysts could see on the image dates; say so, and say which layers are modelled and which observed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `code` | string | yes | Activation code, e.g. 'EMSR936'. |
+| `product_type` | string | no | DEL, GRA, FEP, REF or VAP. Optional. |
+| `include_vectors` | boolean | no | False: only the area of interest and the statistics, no product download (default true). |
+| `layer_prefix` | string | no | Prefix for the layer names (default the code). |
 
 ## copy_features_tool
 

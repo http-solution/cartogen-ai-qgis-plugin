@@ -43,7 +43,7 @@ black-box answer.
   (`cartogen_ai.processing`), exposing native algorithms (e.g. `OptimalHubSitingAlgorithm`,
   `CalculateServiceAreaAlgorithm`) directly to the QGIS Processing Toolbox, Graphical Model Designer,
   batch processing, and headless `qgis_process` CLI execution.
-- **360 tools** covering vector and raster geoprocessing, OGC SLD 1.1.0/1.0.0 export, point cluster
+- **362 tools** covering vector and raster geoprocessing, OGC SLD 1.1.0/1.0.0 export, point cluster
   and displacement renderers, styling and labeling (with text halos and obstacle avoidance), print
   layouts with coordinate graticules and inset locator maps, exports, humanitarian data (HDX /
   OpenStreetMap / geoBoundaries / building footprints), satellite imagery search, database queries,
@@ -90,6 +90,7 @@ Built on 1.20.0-rc11. Offline tests and the QGIS 4.2.2 live checks in CI pass; *
 - Official US hydrology data: Official US hydrology data without hunting for it: fetch_atlas14_rainfall gives NOAA's design rainfall for a US point (and the source sentence the design-flood tool asks for), fetch_usgs_gauges and get_usgs_peak_flows bring in the USGS stream gauges and what each river actually peaked at, fetch_usgs_basin_outline adds USGS's own basin for a gauge and compares it with your delineated basin, and fetch_nhd_flowlines adds the national stream lines that delineate_watershed can follow. US only; each says so elsewhere. No key.
 - Land cover and soil texture: Land cover and soil texture without hunting for them: fetch_worldcover adds a window of ESA WorldCover (10 m land cover, worldwide) in the official colours and counts the share of each class inside a basin you delineated; fetch_soilgrids_texture gives sand, silt and clay by depth and the USDA texture class at a point. Neither invents a curve number or a hydrologic soil group, and each reply says where those come from. No key.
 - Security and access data finder: Published security, access and attack data found with handling rules: find_hdx_security_datasets searches HDX for aid-worker incidents, attacks on health care, UNOSAT damage assessments, road-access constraints, border crossings and security incidents, shows how recent each dataset is and its licence, and puts rules in every reply (counts per area unless points are asked for, name the source and date, never say who was responsible, never call a count complete). Where nothing exists, such as landmine contamination, it says so.
+- Copernicus emergency mapping: Real flood and damage maps from satellites: find_copernicus_ems_activations lists the events Copernicus emergency mapping has covered, and load_copernicus_ems_activation puts one on the map (the area, the flood extent and depth layers with their official styles) with the product statistics, the satellite images and dates, and the attribution. It says which layers are analyst observations and which are modelled, and never calls an extent complete.
 - HEC-RAS exchange: export_hecras_geometry writes the documented HEC-RAS GIS import file and a results file of the plugin's own water levels; compare_with_hecras_results reads a HEC-RAS profile table and judges per-station water level against a pass band fixed beforehand; compare_flood_depth_rasters compares the plugin's flood-depth raster with a RAS Mapper depth export (wet-area fit and depth differences). The import file has NOT been opened in HEC-RAS and no parser has read a real HEC-RAS output; the pass bands are this plugin's own convention.
 - Backup OpenStreetMap servers: When the main Overpass server fails, the OSM download tries two backup servers (overpass.kumi.systems, overpass.private.coffee) after two attempts on the main one instead of four, so the first backup is tried after about 73 seconds, not about 158. A checkbox in Settings turns the backups off (then the main server gets four attempts). Whether the two backup servers actually answer has not been seen: the developer's sandbox cannot reach any Overpass host.
 - Fixes from the test runs: A lost API key after a restart (the read-back failed and the session copy was not kept) is fixed; HDX dataset ranking now penalises results unrelated to the request; the workflow-file dialog explains which numbers a file uses; the JIAF write card shows the statement and open validation items; a worldwide event-feed request without an area now warns, and an unnamed Processing result says it is scratch and how to remove it; a zero-feature extract now names the field that really holds a quoted value and offers near spellings; the access-gap result says what its speed rests on; tests that never ran now run.
@@ -858,7 +859,7 @@ the folder directly on GitHub.
 | Doc | Covers |
 |---|---|
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Chat, Task Manager, memory, file attachments, settings, live hazard monitoring — with screenshots |
-| [docs/TOOLS_REFERENCE.md](docs/TOOLS_REFERENCE.md) | All 360 tools, auto-generated from the live registry |
+| [docs/TOOLS_REFERENCE.md](docs/TOOLS_REFERENCE.md) | All 362 tools, auto-generated from the live registry |
 | [docs/WORKFLOW_FILES.md](docs/WORKFLOW_FILES.md) | Sharing an analysis as a workflow file: export, open, what it can and cannot do, the file format |
 | [Wiki](https://github.com/http-solution/cartogen-ai-qgis-plugin/wiki) | The documentation (architecture, security and privacy, tool reference by category, development guides), generated from the documents in this repository by `site/build_wiki.py` and pushed to the wiki by `.github/workflows/docs-site.yml` on every merge to `main`; edits made in the browser are overwritten, so correct the source files. The HTML build in [site/](site/) is kept only as a link check; GitHub Pages is no longer deployed. |
 
@@ -956,7 +957,7 @@ The codebase is organized as:
   - `models/` — Domain models, transaction logging (`TurnTransactionLog`), and QA gate lifecycle states.
   - `validators/` — Schema contract and P-code depth validation engines.
   - `services/` — Core orchestration services (tool router, prompt refiner, background task runners).
-  - `agent/` — Tool-calling loop, multi-provider interfaces (Gemini, OpenRouter, Ollama; the OpenAI and Claude clients stay in the code but are not offered since rc25), and 360 tools across the domain modules.
+  - `agent/` — Tool-calling loop, multi-provider interfaces (Gemini, OpenRouter, Ollama; the OpenAI and Claude clients stay in the code but are not offered since rc25), and 362 tools across the domain modules.
   - `ui/` — Dock widget, settings, layer context picker, and theme integration.
   - `exceptions.py` & `logger.py` — Exception hierarchy and structured `QgsMessageLog` logging.
 - `tests/` — 3,069 automated unit and integration tests, runnable outside QGIS; the `*_live.py` modules (247 tests) need a real QGIS and run in the CI job `qgis-live-tests` on QGIS 4.2.2.

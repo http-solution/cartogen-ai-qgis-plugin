@@ -71,7 +71,7 @@ Crisis response: affected people, access, needs and severity, 3W/4W presence and
 
 **Workflows:**
 
-- Situation overview of an area: `find_hdx_official_datasets` -> `fetch_hdx_admin_boundaries` -> `search_hdx_datasets` -> `load_hdx_resource` -> `fetch_hapi_data` -> `fetch_worldpop_population` -> `fetch_gdacs_disaster_alerts` -> `generate_situation_dashboard`
+- Situation overview of an area: `find_hdx_official_datasets` -> `fetch_hdx_admin_boundaries` -> `search_hdx_datasets` -> `load_hdx_resource` -> `fetch_hapi_data` -> `fetch_worldpop_population` -> `fetch_gdacs_disaster_alerts` -> `generate_situation_dashboard` -> `find_copernicus_ems_activations` -> `load_copernicus_ems_activation`
 - Who can reach what: `find_hdx_security_datasets` -> `calculate_service_area` -> `classify_facilities_by_access` -> `population_access_gap` -> `analyze_critical_links`
 - Needs and severity: `fetch_hapi_data` -> `aggregate_survey_indicator` -> `calculate_severity_index` -> `compute_jiaf_preliminary` -> `calculate_population_in_need`
 
@@ -99,7 +99,7 @@ Crisis response: affected people, access, needs and severity, 3W/4W presence and
 - ACLED conflict events - due in R7 (1.25.0) (needs a licence key)
 - QField package export - no release planned yet (see the humanitarian gap analysis)
 
-**Data sources:** Humanitarian Data Exchange (HDX) (open), OCHA Humanitarian API (HAPI) (open), geoBoundaries (open), OpenStreetMap (Overpass and Geofabrik extracts) (open), WorldPop population rasters (open), GDACS disaster alerts (open), NASA FIRMS active fires (needs a free key), OCHA Financial Tracking Service (FTS) (open), UCDP candidate georeferenced events (open)
+**Data sources:** Humanitarian Data Exchange (HDX) (open), OCHA Humanitarian API (HAPI) (open), geoBoundaries (open), OpenStreetMap (Overpass and Geofabrik extracts) (open), WorldPop population rasters (open), GDACS disaster alerts (open), NASA FIRMS active fires (needs a free key), OCHA Financial Tracking Service (FTS) (open), UCDP candidate georeferenced events (open), Copernicus Emergency Management Service rapid mapping (open)
 
 **Style profile:** `humanitarian`
 
@@ -126,7 +126,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 - Terrain products for a site: `fetch_dem` -> `hillshade` -> `slope_analysis` -> `generate_contours` -> `elevation_profile`
 - Basin and peak flow screening: `delineate_watershed` -> `extract_stream_network` -> `calculate_hand` -> `assess_watershed_hydrology_request` -> `calculate_rational_watershed_peak_flow` -> `fetch_usgs_gauges` -> `fetch_usgs_basin_outline` -> `fetch_nhd_flowlines` -> `fetch_worldcover` -> `fetch_soilgrids_texture`
 - Flood scenario and earthworks (screening): `flood_footprint_bathtub` -> `calculate_cut_fill` -> `viewshed_analysis`
-- Water surface along the main channel for a stated discharge (screening model): `fetch_dem` -> `delineate_watershed` -> `calculate_water_surface_profile`
+- Water surface along the main channel for a stated discharge (screening model): `fetch_dem` -> `delineate_watershed` -> `calculate_water_surface_profile` -> `find_copernicus_ems_activations` -> `load_copernicus_ems_activation`
 - Export the modelled sections to HEC-RAS and compare an engineer's run with the screening model: `calculate_water_surface_profile` -> `export_hecras_geometry` -> `compare_with_hecras_results` -> `compare_flood_depth_rasters`
 - Design flood from a stated storm, then the water depth it gives (screening chain): `fetch_atlas14_rainfall` -> `delineate_watershed` -> `calculate_design_flood` -> `calculate_water_surface_profile` -> `get_usgs_peak_flows` -> `fetch_worldcover` -> `fetch_soilgrids_texture`
 
@@ -169,7 +169,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 
 - IFC/Revit to CityGML and 3D rendering - needs FME or ifcopenshell, which this plugin does not depend on
 
-**Data sources:** Geocoding (OpenStreetMap Nominatim) (open), NOAA Atlas 14 design rainfall (US) (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open)
+**Data sources:** Geocoding (OpenStreetMap Nominatim) (open), NOAA Atlas 14 design rainfall (US) (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open), Copernicus Emergency Management Service rapid mapping (open)
 
 **Style profile:** `engineering`
 
@@ -452,7 +452,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 - Current hazards: `fetch_gdacs_disaster_alerts` -> `fetch_nasa_eonet_events` -> `fetch_nasa_active_fires` -> `fetch_usgs_earthquakes`
 - Who and what is exposed: `estimate_population_exposure` -> `calculate_damage_exposure_severity` -> `evaluate_forecast_trigger` -> `generate_situation_dashboard`
 - Flood scenario at a water level (static, screening): `extract_stream_network` -> `calculate_hand` -> `flood_footprint_bathtub`
-- Water depth and velocity for a stated discharge (screening model): `fetch_dem` -> `delineate_watershed` -> `calculate_water_surface_profile`
+- Water depth and velocity for a stated discharge (screening model): `fetch_dem` -> `delineate_watershed` -> `calculate_water_surface_profile` -> `find_copernicus_ems_activations` -> `load_copernicus_ems_activation`
 - Design flood from a stated storm, then the water depth it gives (screening chain): `fetch_atlas14_rainfall` -> `delineate_watershed` -> `calculate_design_flood` -> `calculate_water_surface_profile` -> `get_usgs_peak_flows` -> `fetch_worldcover` -> `fetch_soilgrids_texture`
 
 **Tasks in the register:**
@@ -478,7 +478,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 - rainfall grids (CHIRPS, GPM) - due in R7 (1.25.0)
 - rainfall data fetched by the plugin (CHIRPS and others) - PLAN-023 R7-3
 
-**Data sources:** WorldPop population rasters (open), GDACS disaster alerts (open), NASA EONET natural events (open), NASA FIRMS active fires (needs a free key), USGS earthquake catalogue (open), NOAA Atlas 14 design rainfall (US) (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open)
+**Data sources:** WorldPop population rasters (open), GDACS disaster alerts (open), NASA EONET natural events (open), NASA FIRMS active fires (needs a free key), USGS earthquake catalogue (open), NOAA Atlas 14 design rainfall (US) (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open), Copernicus Emergency Management Service rapid mapping (open)
 
 **Style profile:** `disaster_risk`
 
