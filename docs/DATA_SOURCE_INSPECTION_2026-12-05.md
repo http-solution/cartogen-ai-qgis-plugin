@@ -12,7 +12,7 @@
 
 | Priority | What to add | Why | Key needed | Effort |
 |---|---|---|---|---|
-| 1 | **OCHA HAPI** (one tool, nine themes) | The plugin has none of it. One harmonised, source-cited feed for population, food security (IPC), who-is-working-where (3W), displacement, humanitarian needs, funding, food prices, rainfall and aggregated conflict events, by admin area, all joinable to the boundaries the plugin already loads | no (a free app name, no secret) | medium |
+| 1 | **OCHA HAPI** (one tool, nine themes) **BUILT 2026-12-05 as `fetch_hapi_data`; run against the live service for Sudan** | The plugin has none of it. One harmonised, source-cited feed for population, food security (IPC), who-is-working-where (3W), displacement, humanitarian needs, funding, food prices, rainfall and aggregated conflict events, by admin area, all joinable to the boundaries the plugin already loads | no (a free app name, no secret) | medium |
 | 2 | **US engineering data set**: NOAA Atlas 14 rainfall (IDF), USGS NWIS live gauges, USGS NLDI basin outline, USGS NHD flowlines | Closes the loops this month's hydrology work left open: a real design storm instead of one the user types, a gauge to check discharge against (tracker R-17), USGS's own basin outline to check a delineation (R-16), and the stream lines the new burn feature needs | no | medium |
 | 3 | **ESA WorldCover** and **SoilGrids** | Land cover and soil for runoff coefficients and exposure, global, 10 m and 250 m; both already listed "not built" in the flood-study registry | no | small each |
 | 4 | **Copernicus Emergency Mapping activations** | Observed flood and damage extents for real events: independent ground truth | no | medium |

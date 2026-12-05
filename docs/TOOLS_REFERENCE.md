@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (351 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (352 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2348,6 +2348,24 @@ Plan the data for a flood or watershed study around a point, anywhere in the wor
 | `lat` | number | yes | Latitude of the study point (WGS84 decimal degrees). |
 | `lon` | number | yes | Longitude of the study point (WGS84 decimal degrees). |
 | `radius_km` | number | no | Half-width of the study area in km (default 10). |
+
+## hapi_tools
+
+### `fetch_hapi_data` _(two-phase)_
+
+Put figures from OCHA's Humanitarian API (HAPI) on the map by admin area, with the source of every figure kept. Free, no key. theme: population, food_security (people in IPC phase 3 or worse), conflict_events (counts of reported events and fatalities per area, NOT individual incidents), idps (displaced people), humanitarian_needs (people in need), operational_presence (how many organisations work in each area, the 3W), rainfall (latest dekad anomaly against the long-term average), food_prices (market points, one per market and commodity) or funding (appeals, a table). country is the three-letter ISO code ('SDN'). Area themes are joined to the OCHA boundary layer already in the project (fetch_hdx_admin_boundaries first); with none, a table is added and the reply says how to get one. HAPI holds most themes at admin 2 only, so admin_level 1 is a roll-up and the reply says so. A theme HAPI holds nothing on for the country gets a plain 'no data' naming what it does hold: say that, do not substitute. Always name the source datasets in `sources` and the period; the licence is each source dataset's own.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `theme` | string | yes | population, food_security, conflict_events, idps, humanitarian_needs, operational_presence, rainfall, food_prices or funding. |
+| `country` | string | yes | Three-letter ISO code, e.g. 'SDN'. |
+| `admin_level` | integer | no | 1 (states, the default) or 2 (districts). |
+| `start_date` | string | no | Earliest date 'YYYY-MM-DD'. Defaults: conflict_events and food_prices 365 days, rainfall 100 days, others none. |
+| `end_date` | string | no | Latest date 'YYYY-MM-DD'. |
+| `commodity` | string | no | food_prices only: part of a commodity name, e.g. 'wheat'. Omit to see the commodities HAPI lists. |
+| `boundary_layer` | string | no | Name of the polygon layer to join to; default: the layer in the project whose code field matches. |
+| `boundary_code_field` | string | no | The boundary layer's P-code field (e.g. 'admin1Pcode'); default: found by matching. |
+| `layer_name` | string | no | Name for the new layer. Re-running with the same name replaces it. |
 
 ## hazard_monitoring_tools
 

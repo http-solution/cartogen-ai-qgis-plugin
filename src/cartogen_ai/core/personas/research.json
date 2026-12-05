@@ -62,6 +62,7 @@
  ],
  "data_sources": [
   "hdx",
+  "hapi",
   "stac_search"
  ],
  "style_profile": "research",

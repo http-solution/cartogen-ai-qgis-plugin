@@ -113,6 +113,7 @@
  "data_sources": [
   "worldpop",
   "hdx",
+  "hapi",
   "geocoding"
  ],
  "style_profile": "public_health",

@@ -4291,6 +4291,30 @@
     "hand_row": "C30-hdx-resource"
   },
   {
+    "id": "hapi-humanitarian-data",
+    "feature": "fetch_hapi_data puts OCHA Humanitarian API (HAPI) figures on the map, no key: population, food security (people in IPC phase 3 or worse, current analysis only), conflict events (counts of reported events and fatalities per area, with ACLED's terms named and a caution that they are not individual incidents), displaced people (the largest operation per area, not the sum), people in need (the 'total' row, never the breakdowns added to it), organisations present (each counted once), rainfall anomaly (latest dekad), food prices (market points) and funding (a table). Area themes are joined by P-code to a boundary layer found in the project (or named) and styled; with none, a table is added and the reply says how to get boundaries. HAPI mostly holds admin 2, so admin 1 is a roll-up the reply states and the layer marks DERIVED; each area keeps its own date and mixed dates are flagged; a theme HAPI holds nothing on gets a plain 'no data' naming what it does hold; every source dataset, its provider and its HDX link are returned; the app identifier is a fixed generic label, never the user's address",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/hapi_tools.py",
+      "src/cartogen_ai/core/agent/agent_orchestrator.py",
+      "src/cartogen_ai/core/agent/source_record.py",
+      "src/cartogen_ai/core/agent/data_sources.json"
+    ],
+    "guards": [
+      "tests/test_hapi_tools.py::TestAggregation::test_people_in_need_use_the_total_row_and_never_add_the_breakdowns_to_it",
+      "tests/test_hapi_tools.py::TestAggregation::test_displaced_people_are_the_largest_operation_not_the_sum_of_overlapping_operations",
+      "tests/test_hapi_tools.py::TestPickLevel::test_rows_at_both_levels_use_only_the_requested_one_so_nothing_is_counted_twice",
+      "tests/test_hapi_tools.py::TestNetworkPhase::test_a_theme_hapi_does_not_hold_says_so_and_names_what_it_does_hold",
+      "tests/test_hapi_tools.py::TestValidate::test_the_url_always_carries_the_app_identifier_and_drops_empty_parameters",
+      "tests/test_hapi_tools_live.py::TestHapiLayerLive::test_area_figures_are_joined_to_the_boundary_layer_by_code_and_styled",
+      "tests/test_hapi_tools_live.py::TestHapiLayerLive::test_with_no_matching_boundaries_a_table_is_added_and_the_reply_says_how_to_get_a_map",
+      "tests/test_hapi_tools_live.py::TestHapiLayerLive::test_conflict_counts_carry_the_aggregation_caution_and_acled_terms"
+    ],
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) against the live HAPI service with the real OCHA boundaries for Sudan (2026-12-05): population, food security, conflict counts, displacement, people in need, 3W presence, rainfall, prices and funding all returned and joined (18 of 18 and 19 of 19 areas); two defects the live run found (needs double-counted breakdowns; rainfall availability name) are fixed and pinned. Not seen in desktop QGIS on Windows; one country tried.",
+    "hand_row": "C31-hapi"
+  },
+  {
     "id": "watershed-stream-burn",
     "feature": "delineate_watershed takes an optional stream_layer (a LINE layer in the project: national hydrography, OpenStreetMap waterways, a digitised line) and burn_depth_m (default 5, 1 to 50): the lines are rasterised onto the analysis grid (a coarse cell is burned if any line crosses it, AFTER the DEM is averaged) and the cut is taken off the DEM before the depression fill, so water follows the supplied network; the reply carries stream_burn (layer, lines used, depth, cells burned) and a warning that the basin follows those lines; a missing layer, a non-line layer or a layer with no line inside the DEM is refused in plain words. Opt-in, never automatic. Measured on 24 USGS gauges with National Hydrography lines: with the burn, 20 of 24 within 10 percent (same as without) and 18 confirmed whole (16 without), Arizona's unusable +432 percent became -4.3, but four closed basins are wrong (two without it): burning is not a general improvement",
     "issues": [],

@@ -18,6 +18,7 @@
     "fetch_hdx_admin_boundaries",
     "search_hdx_datasets",
     "load_hdx_resource",
+    "fetch_hapi_data",
     "fetch_worldpop_population",
     "fetch_gdacs_disaster_alerts",
     "generate_situation_dashboard"
@@ -37,6 +38,7 @@
    "id": "hum.needs",
    "title": "Needs and severity",
    "tools": [
+    "fetch_hapi_data",
     "aggregate_survey_indicator",
     "calculate_severity_index",
     "compute_jiaf_preliminary",
@@ -89,6 +91,7 @@
  ],
  "data_sources": [
   "hdx",
+  "hapi",
   "geoboundaries",
   "worldpop",
   "osm",

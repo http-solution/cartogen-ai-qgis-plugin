@@ -59,6 +59,7 @@
  "task_ids": [],
  "data_sources": [
   "hdx",
+  "hapi",
   "geocoding"
  ],
  "style_profile": "general",
