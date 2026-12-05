@@ -62,6 +62,15 @@ class TestTheCommittedStudy(unittest.TestCase):
         verdicts = [r["verdict"] for r in run3["results"]]
         self.assertEqual((verdicts.count("pass"), verdicts.count("flagged"), verdicts.count("fail")), (10, 1, 1))
 
+    def test_run4_is_the_third_frozen_set_and_follows_the_rule(self):
+        base = ROOT / "docs/validation"
+        frozen = [s["site_no"] for s in json.loads((base / "hydrology_portability_third_sites_2026-12-05.json").read_text(encoding="utf-8"))["sites"]]
+        run4 = json.loads((base / "hydrology_portability_run4_third_2026-12-05.json").read_text(encoding="utf-8"))
+        self.assertEqual([r["site"]["site_no"] for r in run4["results"]], frozen)
+        for r in run4["results"]:
+            self.assertEqual(r["verdict"], hp.verdict(r), r["site"]["site_no"])
+        self.assertEqual(sorted(r["verdict"] for r in run4["results"]), ["fail", "pass", "pass", "pass", "pass", "pass"])
+
 
 if __name__ == "__main__":
     unittest.main()

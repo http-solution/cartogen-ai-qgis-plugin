@@ -50,9 +50,26 @@ After run 2 a second, different set of six sites was fixed (`hydrology_portabili
 
 **Honest reading.** The tool never tuned on these sites gets the area within 10 percent at 10 of 12, within 2.4 percent at 9. Two are not good: one refused (never closes, flat terrain, flagged so no peak flow is computed), one wrong and not flagged (Montana). The third batch of sites, if any, must be chosen by the same rule before it is run.
 
+## Third blind set: six more states, larger basins (2026-12-05). 5 of 6 within the band, 3 of the 5 not confirmed whole.
+Fixed before the run (`hydrology_portability_third_sites_2026-12-05.json`, committed first as 6ef4b595): states PA, WI, CA, OK, ME, UT, the same rule with a larger target of 55 sq mi (about 140 km2), so the tool is tested on bigger basins than before. The tool is exactly the one merged in the previous change; nothing was adjusted after seeing these sites. Results are in `hydrology_portability_run4_third_2026-12-05.json`.
+
+| Site | State | Published km2 | Computed km2 | Error | Basin closed | Verdict |
+|---|---|---|---|---|---|---|
+| 01480617 | PA | 142.45 | 117.90 | **-17.2 percent** | yes | **fail** |
+| 04073468 | WI | 138.56 | 144.62 | +4.4 percent | **no** | pass |
+| 10336610 | CA | 142.19 | 139.57 | -1.8 percent | yes | pass |
+| 07191322 | OK | 147.99 | 145.79 | -1.5 percent | yes | pass |
+| 01030350 | ME | 126.65 | 128.05 | +1.1 percent | **no** | pass |
+| 10133800 | UT | 148.15 | 143.33 | -3.3 percent | **no** | pass |
+
+**Honest reading.** Only two of the six (CA, OK) are both inside the band and confirmed whole. WI, ME and UT land inside the band but the tool did not confirm the basin whole (the area still changed between the last windows: ME went 103, 11, 128 km2 across windows, so the carried outlet still jumps on that site), and it says so and refuses to go on to a peak flow; the pre-set rule counts them as passes because the area is within 10 percent, and that is a lucky result, not a confirmed one. **Pennsylvania is a closed basin 17 percent too small** (the outlet was moved 322 m onto the derived channel; the gauge may sit on a tributary or the surface model may be cutting the divide); it is recorded as a miss and not explained away.
+
+## All eighteen sites
+Within the 10 percent band: 15 of 18 (the first twelve: 10; the third set: 5). Of the 15, three are not confirmed whole. Closed and wrong: Montana (+12.1) and Pennsylvania (-17.2). Flagged: Arizona. Where the tool says a basin is confirmed whole it has been right within 10 percent at 12 of 14 sites; the two closed misses are the weak spot, and the method's error on a closed basin is wider than the first two sets suggested.
+
 ## What is NOT solved
 - **Arizona (Del Rio Springs): flagged, not solved.** The basin never closed up to 40 km (area still growing: 76, 336, 517, 563 km2). It is a flat, spring-fed valley where D8 on a surface model is known to fail; USGS's 105.9 km2 may also be a contributing area that excludes ground that does not drain to the gauge. The tool did not give a silent wrong answer: it says the basin is NOT confirmed whole, and it now refuses to send such a basin on to a peak-flow calculation. The number it returns is not usable.
 - **Flat and internally drained ground in general** is the weak case of this method.
-- **Twelve sites, one country.** All are USGS gauges in the United States because that is where an independent published area is easy to get. Outside it, this has not been tested; the Copernicus DEM and the method are global, but only US sites have been checked here.
+- **Eighteen sites, one country.** All are USGS gauges in the United States because that is where an independent published area is easy to get. Outside it, this has not been tested; the Copernicus DEM and the method are global, but only US sites have been checked here.
 - **Size only.** This checks the basin area. It says nothing about discharge, stage or flood depth: the hydraulic model (`calculate_water_surface_profile`) has not been validated against HEC-RAS or a gauge, and a surface model such as Copernicus GLO-30 shows the water surface, not the channel bed, so in-bank hydraulics cannot come from it.
 - **Resolution cost.** Larger basins are analysed on coarser cells (about 60 to 120 m). The five passes were within 2.4 percent at that resolution, but the boundary and the flow path are less precise, and the reply says so.
