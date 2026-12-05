@@ -222,3 +222,11 @@ class TestRegistration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDurationTolerance(unittest.TestCase):
+    def test_a_rounded_decimal_hour_still_matches_the_five_minute_column(self):
+        table = {"aris": [2, 100], "durations": [{"hours": 5 / 60, "label": "5-min", "depths_mm": {2: 10.0, 100: 20.0}}, {"hours": 1.0, "label": "60-min", "depths_mm": {2: 30.0, 100: 60.0}}]}
+        for hours in (5 / 60, 0.0833, 0.08333):
+            self.assertEqual(u.pick_depth(table, hours, 100)[0], 20.0)
+        self.assertIsNone(u.pick_depth(table, 0.5, 100)[0])

@@ -1849,7 +1849,7 @@ List Copernicus Emergency Management Service rapid-mapping activations (real flo
 
 ### `load_copernicus_ems_activation` _(two-phase)_
 
-Put one Copernicus EMS rapid-mapping activation on the map: its area of interest and the layers of its delineation, grading or first-estimate product (flood extent, flood depth, damage) with the product's own official style, plus the product statistics (flooded hectares, affected roads), the satellite image dates and the attribution in the reply. Give the EMSR code from find_copernicus_ems_activations. product_type optionally picks DEL, GRA, FEP, REF or VAP; by default the preferred products are loaded (at most two). Free, no key. An activation the service marks sensitive returns nothing. A delineation shows what the analysts could see on the image dates; say so, and say which layers are modelled and which observed.
+Put one Copernicus EMS rapid-mapping activation on the map: its area of interest and the layers of its delineation, grading or first-estimate product (flood extent, flood depth, damage) with the product's own official style, plus the product statistics (flooded hectares, affected roads), the satellite image dates and the attribution in the reply. Give the EMSR code from find_copernicus_ems_activations. product_type optionally picks DEL, GRA, FEP, REF or VAP; by default the preferred products are loaded (at most two). Free, no key. An activation the service marks sensitive returns nothing. Layers sit in a temporary folder until exported. A delineation shows what the analysts could see on the image dates; say so, and say which layers are modelled and which observed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|

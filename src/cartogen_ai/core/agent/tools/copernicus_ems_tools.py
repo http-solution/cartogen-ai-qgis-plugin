@@ -125,7 +125,9 @@ def find_activations_with(fetch, country=None, category=None, since=None, limit=
         return {"success": True, "no_data": True, "message": "No Copernicus EMS activation matches"
                 + "".join(f" {k} '{v}'" for k, v in (("country", country), ("category", category), ("since", since)) if v)
                 + f" among the {len(rows)} newest activations read. Say so; the service maps only events someone asked it to map."}
+    truncated = isinstance(total, int) and len(rows) < total
     return {"success": True, "activations": [brief(r) for r in matched[:limit]], "matched": len(matched), "read": len(rows), "total_in_service": total,
+            **({"truncation_warning": f"Only the newest {len(rows)} of {total} activations were read, so older ones that match are not listed; say so."} if truncated else {}),
             "note": "Only events that were activated are mapped; a flood or an earthquake with no activation has no EMS product. Use load_copernicus_ems_activation with a code to put one on the map."}
 
 
@@ -338,6 +340,9 @@ def add_ems_layers_main_thread_phase(res, layer_prefix=None):
            "attribution": f"© European Union, Copernicus Emergency Management Service ({code})", "caveats": CAVEAT, "retrieved": date.today().isoformat()}
     if notes:
         out["notes"] = notes
+    if len(added) > 1:
+        out["storage_note"] = ("The layers were extracted into a temporary folder: they will not reopen with the project unless exported (save the project data to a project folder first). "
+                               "Loading the same activation again adds a second copy of its layers.")
     out["message"] = (f"{code} ({res.get('name')}): {len(added)} layer(s) added. State the image dates and sensors from `products`, say which layers are OBSERVED (analyst delineation) and which MODELLED, and name "
                       "Copernicus EMS and the activation code. " + CAVEAT)
     return out
@@ -348,7 +353,7 @@ def add_ems_layers_main_thread_phase(res, layer_prefix=None):
     "Put one Copernicus EMS rapid-mapping activation on the map: its area of interest and the layers of its delineation, grading or first-estimate product (flood extent, flood depth, damage) with the "
     "product's own official style, plus the product statistics (flooded hectares, affected roads), the satellite image dates and the attribution in the reply. Give the EMSR code from "
     "find_copernicus_ems_activations. product_type optionally picks DEL, GRA, FEP, REF or VAP; by default the preferred products are loaded (at most two). Free, no key. An activation the service marks "
-    "sensitive returns nothing. A delineation shows what the analysts could see on the image dates; say so, and say which layers are modelled and which observed.",
+    "sensitive returns nothing. Layers sit in a temporary folder until exported. A delineation shows what the analysts could see on the image dates; say so, and say which layers are modelled and which observed.",
     {"type": "object", "properties": {"code": {"type": "string", "description": "Activation code, e.g. 'EMSR936'."}, "product_type": {"type": "string", "description": "DEL, GRA, FEP, REF or VAP. Optional."},
                                       "include_vectors": {"type": "boolean", "description": "False: only the area of interest and the statistics, no product download (default true)."},
                                       "layer_prefix": {"type": "string", "description": "Prefix for the layer names (default the code)."}}, "required": ["code"]},
