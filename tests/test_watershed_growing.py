@@ -85,6 +85,31 @@ class TestGrowing(unittest.TestCase):
         self.assertIn("error", err)
         self.assertIn("coarser", err["error"])
 
+    def test_a_full_raster_window_whose_area_still_changed_is_not_called_closed(self):
+        """Montana holdout 2026-12-04: the last window was the whole DEM, the basin did not touch the edge, and the area had jumped from the previous window; it was wrongly called closed."""
+        res = self.run_growing([0.3, 5.0])                    # 0.3 km cuts the basin; 5 km is the whole 2.4 km raster: it cannot be compared with a larger window
+        self.assertAlmostEqual(res["area_km2"] / self.true_km2, 1.0, delta=0.06)
+        self.assertFalse(res["growth"]["closed"])
+        self.assertIn("still changed", res["growth"]["limit"])
+
+    def test_the_outlet_found_in_the_first_window_is_carried_into_the_coarser_ones(self):
+        """The caller's coordinate is 6 cells off the axis; coarse windows must keep the same channel and report the move from the CALLER's coordinate."""
+        off = self.run_growing([0.3, 0.5, 0.7, 1.0], max_cells=12_000, snap=100.0)
+        self.assertGreater(off["resample_factor"], 1)
+        self.assertGreater(off["area_km2"], 0.5 * self.true_km2)      # never the tiny side channel that a fresh snap in a coarse window can land on
+        shifted = wd.delineate_growing(self.read, self.extent, self.row, self.col + 6, self.cell, self.cell, [0.3, 0.5, 0.7, 1.0], 12_000, snap_radius_m=100.0)
+        self.assertGreater(shifted["area_km2"], 0.5 * self.true_km2)
+        self.assertGreaterEqual(shifted["snap_moved_m"], 40.0)         # moved to the axis, measured from where the caller pointed
+
+    def test_a_carried_outlet_searches_further_out_until_it_drains_the_area_the_last_window_gave(self):
+        # Montana holdout (2026-12-04): after averaging, the channel lay 5 cells from the carried outlet and a 2-cell search chose a 0.05 km2 side cell.
+        dem, (r, c), cell = valley()
+        near = wd.delineate(dem, cell, cell, r, c + 5, snap_radius_m=20.0, snap_mode="nearest_main")
+        carried = wd.delineate(dem, cell, cell, r, c + 5, snap_radius_m=20.0, snap_mode="nearest_main", keep_area_km2=0.49)
+        self.assertLess(near["area_km2"], 0.1)
+        self.assertGreater(carried["area_km2"], 0.2)
+        self.assertLessEqual(abs(carried["outlet_rc"][1] - c), 1)
+
     def test_a_dem_that_is_used_up_is_reported_as_the_limit_not_as_closed(self):
         tiny = self.dem[self.row - 70:self.row + 71, self.col - 20:self.col + 21].copy()    # narrower than the basin: the basin touches the layer edge
         res = wd.delineate_growing(lambda x0, y0, x1, y1: tiny[y0:y1, x0:x1].copy(), (tiny.shape[1], tiny.shape[0]), 70, 20, self.cell, self.cell, [0.3, 0.5, 0.7], 400_000, snap_radius_m=100.0)

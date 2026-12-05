@@ -92,8 +92,12 @@ def flow_accumulation(filled, down):
     return np.array(acc, dtype=np.int64)
 
 
-def snap_to_channel(acc, row, col, radius_cells, min_accumulation=DEFAULT_MIN_ACCUMULATION):
-    """(row, col, moved_cells, on_channel): the highest-accumulation cell within `radius_cells` of (row, col), ties broken toward the original point."""
+def snap_to_channel(acc, row, col, radius_cells, min_accumulation=DEFAULT_MIN_ACCUMULATION, mode="highest"):
+    """(row, col, moved_cells, on_channel): where the outlet goes within `radius_cells` of (row, col).
+
+    mode "highest": the highest-accumulation cell, ties broken toward the original point (the first window, where the caller's coordinate may be off the channel).
+    mode "nearest_main": the cell NEAREST to (row, col) among those holding at least half the largest accumulation in the circle. Used for the later, coarser windows of a growing
+    delineation, which already know the outlet: 'highest' would step one cell further downstream every window, and a plain re-snap can land on a tiny side channel. Pure."""
     np = _np()
     h, w = acc.shape
     r0, r1 = max(0, row - radius_cells), min(h, row + radius_cells + 1)
@@ -102,8 +106,13 @@ def snap_to_channel(acc, row, col, radius_cells, min_accumulation=DEFAULT_MIN_AC
     rr, cc = np.indices(window.shape)
     dist = np.hypot(rr + r0 - row, cc + c0 - col)
     inside = dist <= radius_cells
-    score = np.where(inside, window, -1).astype(np.float64) - dist * 1e-6
-    k = int(np.argmax(score))
+    if mode == "nearest_main":
+        values = np.where(inside, window, -1).astype(np.float64)
+        main = inside & (values >= 0.5 * values.max())
+        k = int(np.argmin(np.where(main, dist, np.inf)))
+    else:
+        score = np.where(inside, window, -1).astype(np.float64) - dist * 1e-6
+        k = int(np.argmax(score))
     r, c = int(rr.ravel()[k] + r0), int(cc.ravel()[k] + c0)
     return r, c, float(math.hypot(r - row, c - col)), bool(acc[r, c] >= min_accumulation)
 
@@ -132,7 +141,7 @@ def upstream_cells(down, outlet_index):
     return queue
 
 
-def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=DEFAULT_MIN_ACCUMULATION):
+def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=DEFAULT_MIN_ACCUMULATION, snap_mode="highest", keep_area_km2=None):
     """Delineate the basin draining to the point (row, col) of `dem` (2-D array of metres, NaN = no data; cell sizes dx_m, dy_m in metres).
 
     Returns a dict (see the keys below) or {"error": ...}. Pure."""
@@ -154,7 +163,15 @@ def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=D
     down = flow_directions(filled, dx_m, dy_m)
     acc2d = flow_accumulation(filled, down).reshape(h, w)
     radius = max(0, round(snap_radius_m / min(dx_m, dy_m)))
-    orow, ocol, moved_cells, on_channel = snap_to_channel(acc2d, row, col, radius, min_accumulation)
+    orow, ocol, moved_cells, on_channel = snap_to_channel(acc2d, row, col, radius, min_accumulation, mode=snap_mode)
+    if keep_area_km2:
+        # Carrying an outlet into a coarser window: the averaged channel can lie several cells from where it was. Look further out (up to 4x the distance) until the cell drains at least
+        # half the area the previous window gave, so the outlet stays on the same stream instead of a side cell.
+        floor = 0.5 * keep_area_km2 * 1e6 / (dx_m * dy_m)
+        for widen in (2, 3, 4):
+            if acc2d[orow, ocol] >= floor:
+                break
+            orow, ocol, moved_cells, on_channel = snap_to_channel(acc2d, row, col, radius * widen, min_accumulation, mode=snap_mode)
     outlet = orow * w + ocol
     cells = upstream_cells(down, outlet)
     mask = np.zeros(h * w, dtype=bool)
@@ -321,6 +338,7 @@ def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, s
     `max_cells` is coarsened by block means, never beyond MAX_ANALYSIS_CELL_M. Returns the last delineation (see `delineate`) plus window metadata and a `growth` record, or {"error": ...}. Pure given `read`."""
     width, height = extent
     attempts, last, previous_area = [], None, None
+    anchor = None          # the snapped outlet of the previous window in raster cells (row, col): later windows look for the channel THERE, not at the original coordinate again
     closed, limit = False, "the largest window tried still changed the area, or the basin still touches the window edge"
     for radius_km in radii_km:
         half_x, half_y = max(5, round(radius_km * 1000.0 / dx_m)), max(5, round(radius_km * 1000.0 / dy_m))
@@ -334,25 +352,38 @@ def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, s
                 break
             return {"error": f"A {radius_km:g} km window needs {min(dx_m, dy_m) * factor:.0f} m cells to fit the {max_cells:,}-cell limit, coarser than the {MAX_ANALYSIS_CELL_M:.0f} m allowed; use a smaller radius_km."}
         array = block_mean(read(x0, y0, x1, y1), factor)
-        result = delineate(array, dx_m * factor, dy_m * factor, (row - y0) // factor, (col - x0) // factor, snap_radius_m=snap_radius_m)
+        # The first window snaps the caller's coordinate with the caller's distance. Every later window snaps the PREVIOUS snapped outlet, with the same distance, to the NEAREST cell that
+        # holds at least half the circle's largest accumulation. Why: re-snapping the original coordinate to the HIGHEST cell stepped downstream each window, and a radius of only a cell and
+        # a half missed the channel altogether (Montana holdout, 2026-12-04: the averaged channel lay 5 coarse cells, 215 m, from the carried outlet, so the 12 km window put the outlet on a
+        # 0.05 km2 side cell and the area went 41, 0.05, 0.04, 0.7, 77 km2 against a published 68.6).
+        req_row, req_col = (row, col) if anchor is None else anchor
+        snap_here = snap_radius_m if anchor is None else max(snap_radius_m, 1.5 * max(dx_m, dy_m) * factor)
+        result = delineate(array, dx_m * factor, dy_m * factor, min(max((req_row - y0) // factor, 0), array.shape[0] - 1), min(max((req_col - x0) // factor, 0), array.shape[1] - 1),
+                           snap_radius_m=snap_here, snap_mode="highest" if anchor is None else "nearest_main",
+                           keep_area_km2=previous_area)
         if "error" in result:
             if last is not None:
                 attempts.append({"radius_km": radius_km, "stopped": result["error"]})
                 limit = "a larger window could not be analysed: " + result["error"]
                 break
             return result
+        orow, ocol = result["outlet_rc"]
+        anchor = (y0 + orow * factor + factor // 2, x0 + ocol * factor + factor // 2)
+        result["snap_moved_m"] = math.hypot((anchor[0] - row) * dy_m, (anchor[1] - col) * dx_m)      # measured from the caller's coordinate, not from the previous window's outlet
         full_window = (x0, y0, x1, y1) == (0, 0, width, height)
         change = None if previous_area is None else abs(result["area_km2"] - previous_area) / max(result["area_km2"], 1e-9)
         attempts.append({"radius_km": radius_km, "cells": int(array.size), "resample_factor": factor, "area_km2": round(result["area_km2"], 3), "touches_edge": result["touches_dem_edge"],
                          "change_from_previous": None if change is None else round(change, 4)})
         result.update({"window_origin": (x0, y0), "resample_factor": factor, "analysis_cell_m": (dx_m * factor, dy_m * factor), "window_km": radius_km})
         last, previous_area = result, result["area_km2"]
-        if not result["touches_dem_edge"] and change is not None and change <= CLOSURE_TOLERANCE:
+        converged = change is not None and change <= CLOSURE_TOLERANCE
+        if not result["touches_dem_edge"] and converged:
             closed, limit = True, None
             break
         if full_window:                                     # the raster is used up: it cannot grow further
-            closed = not result["touches_dem_edge"]
-            limit = "the DEM layer is not larger than this window: fetch a larger DEM to check the basin is whole"
+            closed = (not result["touches_dem_edge"]) and (change is None or converged)      # a full-raster window whose area still changed from the last one is NOT confirmed (Montana holdout: 0.7 to 77 km2)
+            limit = (None if closed else "the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole"
+                     if not result["touches_dem_edge"] else "the DEM layer is not larger than this window and the basin touches its edge: fetch a larger DEM to check the basin is whole")
             break
     last["growth"] = {"closed": bool(closed), "limit": limit, "attempts": attempts}
     return last

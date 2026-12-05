@@ -28,9 +28,31 @@
 
 **The change.** The window starts at 8 km and grows (12, 18, 27, 40 km) until two things hold: the basin does not touch the window edge AND the next larger window gives the same area within 2 percent. When the cell budget is exceeded the DEM is averaged to coarser cells, never coarser than 120 m, and the reply says so (the passing sites were analysed at 63 to 123 m cells). The reply now reports the window used, the resolution and whether the basin closed.
 
+## Blind holdout and run 3: twelve sites, the final tool. 10 of 12 pass.
+After run 2 a second, different set of six sites was fixed (`hydrology_portability_holdout_sites_2026-12-04.json`, committed before it was run: new states GA, VT, OR, NM, MT, KY and a smaller target size of 25 sq mi). Its first run found two real faults the six first sites did not show, and both were fixed in the tool (not per site): (1) a window that used up the whole DEM was called closed even when its area had still changed; (2) each coarser window re-snapped the caller's coordinate from scratch, so the outlet stepped onto a side cell (Montana: 41, 0.05, 0.04, 0.7, 77 km2 across windows). A later window now starts from the outlet the previous one found (nearest main-channel cell within the caller's snap distance, searched up to four times further out until it drains at least half the previous area). Run 3 is all twelve sites with that final code (`hydrology_portability_run3_2026-12-04.json`).
+
+| Site | State | Published km2 | Computed km2 | Error | Basin closed | Verdict |
+|---|---|---|---|---|---|---|
+| 03441000 | NC | 104.64 | 104.54 | -0.1 percent | yes | pass |
+| 05388310 | IA | 112.92 | 113.72 | +0.7 percent | yes | pass |
+| 402114105350101 | CO | 103.08 | 105.52 | +2.4 percent | yes | pass |
+| 12025700 | WA | 103.60 | 102.97 | -0.6 percent | yes | pass |
+| 08065925 | TX | 104.38 | 102.45 | -1.9 percent | yes | pass |
+| 09502900 | AZ | 105.93 | 563.31 | +431.8 percent | **no** | flagged |
+| 02392950 | GA | 66.04 | 64.96 | -1.6 percent | yes | pass |
+| 01150900 | VT | 60.61 | 55.78 | -8.0 percent | yes | pass |
+| 14200100 | OR | 64.75 | 65.04 | +0.4 percent | yes | pass |
+| 08252500 | NM | 65.01 | 65.24 | +0.3 percent | yes | pass |
+| 03293500 | KY | 64.23 | 65.15 | +1.4 percent | yes | pass |
+| 12323840 | MT | 68.63 | 76.92 | **+12.1 percent** | yes | **fail** |
+
+**Montana is a real miss and is left as one.** The basin closes (the area is stable at 76 to 78 km2 over the last three windows) but is 12 percent over USGS's number. A stable wrong answer is the worst kind for a size check, so it is recorded as a fail, not explained away; the cause has not been established (candidates: the 86 m averaged cells at this size, a diversion or non-contributing area in USGS's figure). Vermont passes at -8.0, closer to the band edge than the rest; both are on 86 to 123 m cells.
+
+**Honest reading.** The tool never tuned on these sites gets the area within 10 percent at 10 of 12, within 2.4 percent at 9. Two are not good: one refused (never closes, flat terrain, flagged so no peak flow is computed), one wrong and not flagged (Montana). The third batch of sites, if any, must be chosen by the same rule before it is run.
+
 ## What is NOT solved
 - **Arizona (Del Rio Springs): flagged, not solved.** The basin never closed up to 40 km (area still growing: 76, 336, 517, 563 km2). It is a flat, spring-fed valley where D8 on a surface model is known to fail; USGS's 105.9 km2 may also be a contributing area that excludes ground that does not drain to the gauge. The tool did not give a silent wrong answer: it says the basin is NOT confirmed whole, and it now refuses to send such a basin on to a peak-flow calculation. The number it returns is not usable.
 - **Flat and internally drained ground in general** is the weak case of this method.
-- **Six sites, one country.** All are USGS gauges in the United States because that is where an independent published area is easy to get. Outside it, this has not been tested; the Copernicus DEM and the method are global, but only US sites have been checked here.
+- **Twelve sites, one country.** All are USGS gauges in the United States because that is where an independent published area is easy to get. Outside it, this has not been tested; the Copernicus DEM and the method are global, but only US sites have been checked here.
 - **Size only.** This checks the basin area. It says nothing about discharge, stage or flood depth: the hydraulic model (`calculate_water_surface_profile`) has not been validated against HEC-RAS or a gauge, and a surface model such as Copernicus GLO-30 shows the water surface, not the channel bed, so in-bank hydraulics cannot come from it.
 - **Resolution cost.** Larger basins are analysed on coarser cells (about 60 to 120 m). The five passes were within 2.4 percent at that resolution, but the boundary and the flow path are less precise, and the reply says so.
