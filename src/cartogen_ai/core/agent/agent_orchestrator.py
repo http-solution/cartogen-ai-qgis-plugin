@@ -101,7 +101,7 @@ MAX_FOUND_TOOLS_PER_CALL = 5
 MAX_FOUND_TOOLS_PER_TURN = 12
 
 TWO_PHASE_TOOLS = frozenset({
-    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource",
+    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource", "fetch_hapi_data",
     "fetch_worldpop_population", "gemini_grounded_search", "openai_grounded_search",
     "fetch_nasa_active_fires", "fetch_nasa_eonet_events", "fetch_gdacs_disaster_alerts",
     "fetch_usgs_earthquakes", "fetch_ucdp_conflict_events", "find_incident_reports", "generate_situation_dashboard",
@@ -1531,6 +1531,20 @@ class CartogenAi:
             res = self._run_current_turn_on_main_thread(
                 lambda a: add_usgs_earthquakes_layer_main_thread_phase(a["fetch_result"], a["layer_name"]),
                 {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name", "USGS Earthquakes")},
+            )
+            self._log_tool_success(name, filtered_args, res)
+            return res
+
+        if name == "fetch_hapi_data":
+            from .tools.hapi_tools import add_hapi_layer_main_thread_phase, fetch_hapi_data_network_phase
+            fetch_result = fetch_hapi_data_network_phase(
+                filtered_args.get("theme"), filtered_args.get("country"), filtered_args.get("admin_level", 1), filtered_args.get("start_date"),
+                filtered_args.get("end_date"), filtered_args.get("commodity"),
+            )
+            res = self._run_current_turn_on_main_thread(
+                lambda a: add_hapi_layer_main_thread_phase(a["fetch_result"], a["layer_name"], a["boundary_layer"], a["boundary_code_field"]),
+                {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name"), "boundary_layer": filtered_args.get("boundary_layer"),
+                 "boundary_code_field": filtered_args.get("boundary_code_field")},
             )
             self._log_tool_success(name, filtered_args, res)
             return res

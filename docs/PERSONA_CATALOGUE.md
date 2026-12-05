@@ -49,7 +49,7 @@ General GIS work: loading, converting, cleaning and checking spatial data, and p
 - ISO 19115 metadata record - due in R8 (1.26.0)
 - generic open-data portals (CKAN, ArcGIS Hub, Socrata) - due in R7 (1.25.0)
 
-**Data sources:** Humanitarian Data Exchange (HDX) (open), Geocoding (OpenStreetMap Nominatim) (open)
+**Data sources:** Humanitarian Data Exchange (HDX) (open), OCHA Humanitarian API (HAPI) (open), Geocoding (OpenStreetMap Nominatim) (open)
 
 **Style profile:** `general`
 
@@ -71,9 +71,9 @@ Crisis response: affected people, access, needs and severity, 3W/4W presence and
 
 **Workflows:**
 
-- Situation overview of an area: `find_hdx_official_datasets` -> `fetch_hdx_admin_boundaries` -> `search_hdx_datasets` -> `load_hdx_resource` -> `fetch_worldpop_population` -> `fetch_gdacs_disaster_alerts` -> `generate_situation_dashboard`
+- Situation overview of an area: `find_hdx_official_datasets` -> `fetch_hdx_admin_boundaries` -> `search_hdx_datasets` -> `load_hdx_resource` -> `fetch_hapi_data` -> `fetch_worldpop_population` -> `fetch_gdacs_disaster_alerts` -> `generate_situation_dashboard`
 - Who can reach what: `calculate_service_area` -> `classify_facilities_by_access` -> `population_access_gap` -> `analyze_critical_links`
-- Needs and severity: `aggregate_survey_indicator` -> `calculate_severity_index` -> `compute_jiaf_preliminary` -> `calculate_population_in_need`
+- Needs and severity: `fetch_hapi_data` -> `aggregate_survey_indicator` -> `calculate_severity_index` -> `compute_jiaf_preliminary` -> `calculate_population_in_need`
 
 **Tasks in the register:**
 
@@ -99,7 +99,7 @@ Crisis response: affected people, access, needs and severity, 3W/4W presence and
 - ACLED conflict events - due in R7 (1.25.0) (needs a licence key)
 - QField package export - no release planned yet (see the humanitarian gap analysis)
 
-**Data sources:** Humanitarian Data Exchange (HDX) (open), geoBoundaries (open), OpenStreetMap (Overpass and Geofabrik extracts) (open), WorldPop population rasters (open), GDACS disaster alerts (open), NASA FIRMS active fires (needs a free key), OCHA Financial Tracking Service (FTS) (open), UCDP candidate georeferenced events (open)
+**Data sources:** Humanitarian Data Exchange (HDX) (open), OCHA Humanitarian API (HAPI) (open), geoBoundaries (open), OpenStreetMap (Overpass and Geofabrik extracts) (open), WorldPop population rasters (open), GDACS disaster alerts (open), NASA FIRMS active fires (needs a free key), OCHA Financial Tracking Service (FTS) (open), UCDP candidate georeferenced events (open)
 
 **Style profile:** `humanitarian`
 
@@ -427,7 +427,7 @@ Health services and disease patterns by area: catchments, access, rates and tren
 
 - DHIS2 connector - due in R7 (1.25.0) (needs the owner's credentials)
 
-**Data sources:** Humanitarian Data Exchange (HDX) (open), WorldPop population rasters (open), Geocoding (OpenStreetMap Nominatim) (open)
+**Data sources:** Humanitarian Data Exchange (HDX) (open), OCHA Humanitarian API (HAPI) (open), WorldPop population rasters (open), Geocoding (OpenStreetMap Nominatim) (open)
 
 **Style profile:** `public_health`
 
@@ -672,7 +672,7 @@ Reproducible analysis: methods and assumptions recorded, provenance travelling w
 
 - Jupyter and R - outside the plugin
 
-**Data sources:** Humanitarian Data Exchange (HDX) (open), Sentinel-2 imagery (Earth Search STAC) (open)
+**Data sources:** Humanitarian Data Exchange (HDX) (open), OCHA Humanitarian API (HAPI) (open), Sentinel-2 imagery (Earth Search STAC) (open)
 
 **Style profile:** `research`
 

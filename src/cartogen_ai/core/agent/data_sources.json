@@ -29,6 +29,30 @@
    ]
   },
   {
+   "id": "hapi",
+   "label": "OCHA Humanitarian API (HAPI)",
+   "personas": [
+    "general",
+    "humanitarian",
+    "public_health",
+    "research"
+   ],
+   "kind": "API",
+   "access": "open",
+   "licence": "each source dataset states its own licence; the reply lists the source datasets (conflict counts are ACLED's, under ACLED's terms)",
+   "size_class": "variable",
+   "size_guard": null,
+   "egress_class": "area",
+   "egress_note": "a country code and dates are sent to HAPI; the app identifier is a fixed generic label, not the user's",
+   "hosts": [
+    "hapi.humdata.org"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "fetch_hapi_data"
+   ]
+  },
+  {
    "id": "geoboundaries",
    "label": "geoBoundaries",
    "personas": [

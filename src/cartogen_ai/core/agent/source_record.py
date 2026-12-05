@@ -24,6 +24,8 @@ SOURCES: dict[str, dict[str, str]] = {
                                    "licence": _PER_DATASET, "attribution": "Humanitarian Data Exchange, UN OCHA, and the dataset's contributor"},
     "load_hdx_resource": {"name": "Humanitarian Data Exchange (HDX) dataset file", "url": "https://data.humdata.org", "licence": _PER_DATASET,
                           "attribution": "Humanitarian Data Exchange, UN OCHA, and the dataset's contributor"},
+    "fetch_hapi_data": {"name": "OCHA Humanitarian API (HAPI)", "url": "https://hapi.humdata.org", "licence": _PER_DATASET,
+                        "attribution": "OCHA Humanitarian API (HAPI) and the publishers of the source datasets"},
     "fetch_building_footprints": {"name": "Microsoft Global ML Building Footprints", "url": "https://github.com/microsoft/GlobalMLBuildingFootprints",
                                   "licence": "CDLA Permissive 2.0", "attribution": "Microsoft Global ML Building Footprints"},
     "fetch_worldpop_population": {"name": "WorldPop population rasters", "url": "https://www.worldpop.org", "licence": "CC BY 4.0 (WorldPop)",
