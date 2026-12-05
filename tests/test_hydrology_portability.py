@@ -51,6 +51,17 @@ class TestTheCommittedStudy(unittest.TestCase):
         for r in run2["results"]:
             self.assertEqual(r["verdict"], hp.verdict(r), r["site"]["site_no"])
 
+    def test_run3_covers_the_frozen_sites_and_the_frozen_holdout_and_follows_the_rule(self):
+        base = ROOT / "docs/validation"
+        frozen = [s["site_no"] for f in ("hydrology_portability_sites_2026-12-04.json", "hydrology_portability_holdout_sites_2026-12-04.json")
+                  for s in json.loads((base / f).read_text(encoding="utf-8"))["sites"]]
+        run3 = json.loads((base / "hydrology_portability_run3_2026-12-04.json").read_text(encoding="utf-8"))
+        self.assertEqual([r["site"]["site_no"] for r in run3["results"]], frozen)
+        for r in run3["results"]:
+            self.assertEqual(r["verdict"], hp.verdict(r), r["site"]["site_no"])
+        verdicts = [r["verdict"] for r in run3["results"]]
+        self.assertEqual((verdicts.count("pass"), verdicts.count("flagged"), verdicts.count("fail")), (10, 1, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

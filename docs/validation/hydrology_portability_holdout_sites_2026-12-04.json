@@ -1,0 +1,78 @@
+{
+ "rule": "per state: active USGS stream site with instantaneous data, published drainage area 10-80 sq mi, closest to 25 sq mi, ties by lowest site number; chosen BEFORE any run",
+ "pass_band": "computed area within 10 percent of the published drainage area",
+ "sites": [
+  {
+   "state": "GA",
+   "climate": "holdout",
+   "site_no": "02392950",
+   "name": "NOONDAY CREEK AT HAWKINS STORE RD, NR WOODSTOCK,GA",
+   "lat": 34.0565833,
+   "lon": -84.5362778,
+   "published_area_sqmi": 25.5,
+   "published_area_km2": 66.04,
+   "coord_datum": "NAD83",
+   "n_candidates": 90
+  },
+  {
+   "state": "VT",
+   "climate": "holdout",
+   "site_no": "01150900",
+   "name": "OTTAUQUECHEE RIVER NEAR WEST BRIDGEWATER, VT",
+   "lat": 43.62229069,
+   "lon": -72.7589899,
+   "published_area_sqmi": 23.4,
+   "published_area_km2": 60.61,
+   "coord_datum": "NAD83",
+   "n_candidates": 19
+  },
+  {
+   "state": "OR",
+   "climate": "holdout",
+   "site_no": "14200100",
+   "name": "DRIFT CREEK NEAR SILVERTON, OR",
+   "lat": 44.97680556,
+   "lon": -122.830111,
+   "published_area_sqmi": 25.0,
+   "published_area_km2": 64.75,
+   "coord_datum": "NAD83",
+   "n_candidates": 63
+  },
+  {
+   "state": "NM",
+   "climate": "holdout",
+   "site_no": "08252500",
+   "name": "COSTILLA CREEK ABOVE COSTILLA DAM, NM",
+   "lat": 36.8983611,
+   "lon": -105.2546667,
+   "published_area_sqmi": 25.1,
+   "published_area_km2": 65.01,
+   "coord_datum": "NAD83",
+   "n_candidates": 20
+  },
+  {
+   "state": "MT",
+   "climate": "holdout",
+   "site_no": "12323840",
+   "name": "Lost Creek near Anaconda MT",
+   "lat": 46.161325,
+   "lon": -112.8937972,
+   "published_area_sqmi": 26.5,
+   "published_area_km2": 68.63,
+   "coord_datum": "NAD83",
+   "n_candidates": 30
+  },
+  {
+   "state": "KY",
+   "climate": "holdout",
+   "site_no": "03293500",
+   "name": "M FK BEARGRASS CR AT LEXINGTON RD AT LOUISVILLE,KY",
+   "lat": 38.25034895,
+   "lon": -85.7166287,
+   "published_area_sqmi": 24.8,
+   "published_area_km2": 64.23,
+   "coord_datum": "NAD83",
+   "n_candidates": 51
+  }
+ ]
+}
