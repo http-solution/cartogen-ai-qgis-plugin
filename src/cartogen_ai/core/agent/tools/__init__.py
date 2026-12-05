@@ -26,6 +26,7 @@ from . import hecras_depth_compare
 from . import hdx_resource_tool
 from . import hdx_security_finder
 from . import copernicus_ems_tools
+from . import ioda_tools
 from . import hapi_tools
 from . import us_hydrology_data_tools
 from . import land_soil_data_tools
@@ -164,6 +165,7 @@ __all__ = [
     "impedance_tools",
     "in_place_tool",
     "incident_search_tools",
+    "ioda_tools",
     "jiaf_engine",
     "jiaf_inputs",
     "jiaf_patterns",

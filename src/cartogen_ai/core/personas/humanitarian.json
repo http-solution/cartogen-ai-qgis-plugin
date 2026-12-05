@@ -34,7 +34,8 @@
     "calculate_service_area",
     "classify_facilities_by_access",
     "population_access_gap",
-    "analyze_critical_links"
+    "analyze_critical_links",
+    "fetch_internet_outage_events"
    ]
   },
   {
@@ -102,7 +103,8 @@
   "firms",
   "fts",
   "ucdp",
-  "copernicus_ems"
+  "copernicus_ems",
+  "ioda"
  ],
  "style_profile": "humanitarian",
  "layout_templates": [

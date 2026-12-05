@@ -17,7 +17,8 @@
     "find_hdx_security_datasets",
     "calculate_raster_change_detection",
     "slope_analysis",
-    "geocode_batch"
+    "geocode_batch",
+    "fetch_internet_outage_events"
    ]
   }
  ],
@@ -34,7 +35,8 @@
  "data_sources": [
   "ucdp",
   "web_search",
-  "geocoding"
+  "geocoding",
+  "ioda"
  ],
  "style_profile": "general",
  "layout_templates": [],

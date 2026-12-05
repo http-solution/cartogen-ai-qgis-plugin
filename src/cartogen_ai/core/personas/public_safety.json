@@ -21,7 +21,8 @@
     "analyze_hotspots_gi_star",
     "detect_spatial_clusters",
     "apply_heatmap_style",
-    "obfuscate_sensitive_points"
+    "obfuscate_sensitive_points",
+    "fetch_internet_outage_events"
    ]
   },
   {
@@ -79,7 +80,8 @@
  ],
  "data_sources": [
   "ucdp",
-  "osm"
+  "osm",
+  "ioda"
  ],
  "style_profile": "public_safety",
  "layout_templates": [],

@@ -72,7 +72,7 @@ Crisis response: affected people, access, needs and severity, 3W/4W presence and
 **Workflows:**
 
 - Situation overview of an area: `find_hdx_official_datasets` -> `fetch_hdx_admin_boundaries` -> `search_hdx_datasets` -> `load_hdx_resource` -> `fetch_hapi_data` -> `fetch_worldpop_population` -> `fetch_gdacs_disaster_alerts` -> `generate_situation_dashboard` -> `find_copernicus_ems_activations` -> `load_copernicus_ems_activation`
-- Who can reach what: `find_hdx_security_datasets` -> `calculate_service_area` -> `classify_facilities_by_access` -> `population_access_gap` -> `analyze_critical_links`
+- Who can reach what: `find_hdx_security_datasets` -> `calculate_service_area` -> `classify_facilities_by_access` -> `population_access_gap` -> `analyze_critical_links` -> `fetch_internet_outage_events`
 - Needs and severity: `fetch_hapi_data` -> `aggregate_survey_indicator` -> `calculate_severity_index` -> `compute_jiaf_preliminary` -> `calculate_population_in_need`
 
 **Tasks in the register:**
@@ -99,7 +99,7 @@ Crisis response: affected people, access, needs and severity, 3W/4W presence and
 - ACLED conflict events - due in R7 (1.25.0) (needs a licence key)
 - QField package export - no release planned yet (see the humanitarian gap analysis)
 
-**Data sources:** Humanitarian Data Exchange (HDX) (open), OCHA Humanitarian API (HAPI) (open), geoBoundaries (open), OpenStreetMap (Overpass and Geofabrik extracts) (open), WorldPop population rasters (open), GDACS disaster alerts (open), NASA FIRMS active fires (needs a free key), OCHA Financial Tracking Service (FTS) (open), UCDP candidate georeferenced events (open), Copernicus Emergency Management Service rapid mapping (open)
+**Data sources:** Humanitarian Data Exchange (HDX) (open), OCHA Humanitarian API (HAPI) (open), geoBoundaries (open), OpenStreetMap (Overpass and Geofabrik extracts) (open), WorldPop population rasters (open), GDACS disaster alerts (open), NASA FIRMS active fires (needs a free key), OCHA Financial Tracking Service (FTS) (open), UCDP candidate georeferenced events (open), Copernicus Emergency Management Service rapid mapping (open), IODA internet outage detection (Georgia Tech) (open)
 
 **Style profile:** `humanitarian`
 
@@ -595,7 +595,7 @@ Incident patterns and response coverage with lawful, aggregated handling of sens
 
 **Workflows:**
 
-- Incident patterns: `find_hdx_security_datasets` -> `find_incident_reports` -> `analyze_incident_trend` -> `hotspot_analysis` -> `analyze_hotspots_gi_star` -> `detect_spatial_clusters` -> `apply_heatmap_style` -> `obfuscate_sensitive_points`
+- Incident patterns: `find_hdx_security_datasets` -> `find_incident_reports` -> `analyze_incident_trend` -> `hotspot_analysis` -> `analyze_hotspots_gi_star` -> `detect_spatial_clusters` -> `apply_heatmap_style` -> `obfuscate_sensitive_points` -> `fetch_internet_outage_events`
 - Response coverage and route safety: `calculate_service_area` -> `score_route_incident_risk` -> `apply_network_barriers`
 
 **Tasks in the register:**
@@ -623,7 +623,7 @@ Incident patterns and response coverage with lawful, aggregated handling of sens
 
 - 3D blast radius - the plugin has 2D buffers only
 
-**Data sources:** OpenStreetMap (Overpass and Geofabrik extracts) (open), UCDP candidate georeferenced events (open)
+**Data sources:** OpenStreetMap (Overpass and Geofabrik extracts) (open), UCDP candidate georeferenced events (open), IODA internet outage detection (Georgia Tech) (open)
 
 **Style profile:** `public_safety`
 
@@ -740,7 +740,7 @@ Not built as written. Open-source conflict and access analysis is available unde
 
 **Workflows:**
 
-- Open-source change and terrain: `find_hdx_security_datasets` -> `calculate_raster_change_detection` -> `slope_analysis` -> `geocode_batch`
+- Open-source change and terrain: `find_hdx_security_datasets` -> `calculate_raster_change_detection` -> `slope_analysis` -> `geocode_batch` -> `fetch_internet_outage_events`
 
 **Available (checked by automatic tests):**
 
@@ -756,7 +756,7 @@ Not built as written. Open-source conflict and access analysis is available unde
 
 - this profile as written - Not built as written. Open-source conflict and access analysis is available under Humanitarian and Public Safety. Classified data must never be used with this plugin.
 
-**Data sources:** UCDP candidate georeferenced events (open), Geocoding (OpenStreetMap Nominatim) (open), Web and news search (open)
+**Data sources:** UCDP candidate georeferenced events (open), Geocoding (OpenStreetMap Nominatim) (open), Web and news search (open), IODA internet outage detection (Georgia Tech) (open)
 
 **Style profile:** `general`
 

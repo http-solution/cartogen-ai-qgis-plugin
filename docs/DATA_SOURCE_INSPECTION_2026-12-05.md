@@ -115,3 +115,20 @@ Scope, stated plainly: this is about **aggregated, published situational data fo
 7. Your decisions: ReliefWeb app name; whether ACLED, DTM, FEWS NET and OpenTopography keys are worth getting once HAPI and HDX cover what they can.
 
 Each of these, when built, follows the repository rules: a ledger entry with guard tests, a live check against the real service, source, date and licence on every layer, and an honest line in the reply about what the data is and is not.
+
+---
+
+## Status after the build round (2026-12-05, same day; "accept all recommendations")
+
+| # | What | Result |
+|---|---|---|
+| 1 | OCHA HAPI | **Built** as `fetch_hapi_data`; run live for Sudan with real OCHA boundaries; two defects found by that run were fixed |
+| 2 | US engineering set | **Built**: `fetch_atlas14_rainfall`, `fetch_usgs_gauges`, `get_usgs_peak_flows`, `fetch_usgs_basin_outline` (with a comparison against a delineated basin), `fetch_nhd_flowlines`; run live for USGS station 01480617 |
+| 3 | WorldCover and SoilGrids | **Built**: `fetch_worldcover` (class shares inside a basin, and how much of the polygon the window covers) and `fetch_soilgrids_texture` (texture only, never a soil group); run live |
+| 4 | Security topic finders | **Built** as `find_hdx_security_datasets`, with the five handling rules in every reply |
+| 5 | Copernicus EMS and IODA | **Built**: `find_copernicus_ems_activations`, `load_copernicus_ems_activation` (EMSR936 loaded as 11 real layers), `fetch_internet_outage_events` |
+| 6 | Overture | **Not built, by the check I set**: the pinned QGIS 4.2.2 image's GDAL 3.10.3 has no Parquet or Arrow driver and no pyarrow or DuckDB, so Overture's GeoParquet cannot be read. It stays on the list until a QGIS build with a Parquet driver is the minimum; OSM and the Microsoft footprints cover buildings meanwhile. |
+
+Defects the live runs found before release (each fixed and pinned by a test): people-in-need summed overlapping breakdowns (12.3 million in a state of 5.4 million); a rainfall availability name; a GEOS failure that printed a meaningless basin overlap; WorldCover class counts that covered only part of a basin larger than the window (104 of 143 km2); duplicate EMS layer names. CI found two more: a crash on JSON `null` and `[]` answers, and type errors.
+
+Still not verified, and unchanged: GDELT, Overpass and Geofabrik from this sandbox; every tool above was tried for one place only and none has been seen in desktop QGIS on Windows (hand rows C31 to C36, tracker R-18 to R-23).
