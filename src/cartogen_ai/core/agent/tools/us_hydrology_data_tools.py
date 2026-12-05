@@ -129,7 +129,7 @@ def parse_atlas14(text):
 def pick_depth(table, hours, ari):
     """(depth_mm, label) for an exact duration in hours and return period, or (None, why). Pure."""
     for d in table["durations"]:
-        if abs(d["hours"] - float(hours)) < 1e-6:
+        if abs(d["hours"] - float(hours)) <= 0.005 * d["hours"]:          # 0.5%: 5 min is 0.0833 h and people write 0.0833 or 0.08333, which an absolute 1e-6 rejected (audit 2026-12-05)
             if int(ari) in d["depths_mm"]:
                 return d["depths_mm"][int(ari)], d["label"]
             return None, f"return period {ari} is not in the table; Atlas 14 lists {', '.join(str(a) for a in table['aris'])} years."

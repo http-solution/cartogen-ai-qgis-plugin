@@ -130,18 +130,22 @@ def fetch_rows(path, params, max_rows=MAX_ROWS, fetch=get_json):
 # choosing and aggregating rows (pure)
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 def pick_level(rows, level):
-    """(rows, actual_level, rolled_up). HAPI rows carry the level the source reported at (1 or 2). A request for level 1 with only level-2 rows is rolled up; a request for level 2 with only
-    level-1 rows is answered at level 1 (it cannot be split). Rows at both levels: only the requested level is used, so nothing is counted twice. Pure."""
-    at = [r for r in rows if r.get("admin_level") == level]
-    if at:
-        return at, level, False
-    if level == 1:
-        below = [r for r in rows if r.get("admin_level") == 2]
-        if below:
-            return below, 1, True
-    other = [r for r in rows if r.get("admin_level") == 1]
-    if level == 2 and other:
-        return other, 1, False
+    """(rows, actual_level, rolled_up). HAPI rows carry the level the source reported at (0 country, 1 or 2). For a level-1 request each admin 1 area uses its OWN level-1 rows when the source gave
+    any, and otherwise the level-2 rows of its districts (rolled up by the caller), so no area is dropped and none is counted twice. rolled_up is True when at least one area came from districts.
+    A request for level 2 with only level-1 rows is answered at level 1 (it cannot be split). Pure.
+
+    Why per area (audit of 2026-12-05, live data): Ethiopia's food-security series has 9 admin 1 areas, 6 with level-1 rows and 3 (ET07, ET08, ET11) only at level 2; Mozambique 1 of 12. The first
+    version used only level-1 rows whenever any existed and silently left those areas off the map."""
+    if level == 2:
+        at2 = [r for r in rows if r.get("admin_level") == 2]
+        if at2:
+            return at2, 2, False
+        return [r for r in rows if r.get("admin_level") == 1], 1, False
+    own = [r for r in rows if r.get("admin_level") == 1]
+    own_codes = {r.get("admin1_code") for r in own}
+    below = [r for r in rows if r.get("admin_level") == 2 and r.get("admin1_code") not in own_codes]
+    if own or below:
+        return own + below, 1, bool(below)
     return [r for r in rows if r.get("admin_level") in (None, 0)] or [], 0, False
 
 
@@ -249,14 +253,17 @@ def summarise_areas(theme, rows, level):
     chosen, actual, rolled = pick_level(rows, level)
     areas = {}
     used = []
+    rolled_codes = []
     for code, entry in _group(chosen, actual, rolled).items():
         used_rows, values = _AGGREGATORS[theme](entry["rows"])
         areas[code] = {"name": entry["name"], **values, "as_of": _period(used_rows)[1]}      # each area's own date: sources assess different areas in different years
+        if actual == 1 and entry["rows"] and all(r.get("admin_level") == 2 for r in entry["rows"]):
+            rolled_codes.append(code)
         used.extend(used_rows)
     start, end = _period(used)
     if theme == "idps":
         start = end        # displacement figures are as-of the latest round; the rounds' own start dates reach back years and would read as a period
-    return areas, {"actual_level": actual, "rolled_up": rolled, "period_start": start, "period_end": end, "resource_ids": sorted({r.get("resource_hdx_id") for r in used if r.get("resource_hdx_id")})}
+    return areas, {"actual_level": actual, "rolled_up": rolled, "rolled_up_areas": sorted(rolled_codes), "period_start": start, "period_end": end, "resource_ids": sorted({r.get("resource_hdx_id") for r in used if r.get("resource_hdx_id")})}
 
 
 def summarise_prices(rows, commodity=None):
@@ -472,9 +479,15 @@ def add_hapi_layer_main_thread_phase(fetch_result, layer_name=None, boundary_lay
                                        "Say so; do not present them as one moment.")
         out["values_by_area"] = {code: dict(vals) for code, vals in list(areas.items())[:60]}
         out.update(value_field=primary, requested_level=fetch_result["requested_level"], shown_level=fetch_result["actual_level"], rolled_up=fetch_result["rolled_up"])
+        if fetch_result["actual_level"] != fetch_result["requested_level"] and not fetch_result["rolled_up"]:
+            out["level_note"] = f"You asked for admin {fetch_result['requested_level']} but HAPI holds this theme only at admin {fetch_result['actual_level']} for {iso}, so that is what is shown."
         if fetch_result["rolled_up"]:
-            out["roll_up_note"] = ("HAPI holds this theme at admin 2 only for this country, so the admin 1 values are the sum of the admin 2 values (organisations counted once, rainfall averaged): a roll-up "
-                                   "by this plugin, not a figure the source published at admin 1.")
+            n_rolled, n_all = len(fetch_result.get("rolled_up_areas") or []), len(areas)
+            which = ("HAPI holds this theme at admin 2 only for this country, so every admin 1 value" if n_rolled == n_all
+                     else f"For {n_rolled} of the {n_all} areas ({', '.join((fetch_result.get('rolled_up_areas') or [])[:8])}) HAPI holds data only for districts, so those admin 1 values")
+            out["roll_up_note"] = (f"{which} are the sum of the admin 2 values (organisations counted once, rainfall averaged): a roll-up by this plugin, not a figure the source published at admin 1."
+                                   + ("" if n_rolled == n_all else " The other areas are the source's own admin 1 figures; the two kinds are not the same method, so say so."))
+            out["rolled_up_areas"] = fetch_result.get("rolled_up_areas")
             confidence_reason += "; rolled up from admin 2 by the plugin"
         set_layer_confidence(layer, "DERIVED" if fetch_result["rolled_up"] else "OBSERVED", confidence_reason)
         features = out.get("features", 0)

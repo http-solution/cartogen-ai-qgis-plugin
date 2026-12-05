@@ -41,6 +41,8 @@ class TestWorldCoverTiles(unittest.TestCase):
         self.assertEqual(plan["tiles"], ["N39W078"])
         self.assertIn("too large", ls._plan_box((-80.0, 35.0, -70.0, 45.0))[1])
         self.assertIn("60 S to 84 N", ls._plan_box((10.0, -70.0, 10.1, -69.9))[1])
+        self.assertIn("finite", ls._plan_box((float("nan"), 39.9, -75.7, 40.0))[1])          # audit 2026-12-05: NaN extent passed the cell test and crashed tiles_for_box
+        self.assertIn("finite", ls._plan_box((-75.9, 39.9, float("inf"), 40.0))[1])
 
     def test_class_shares_are_largest_first_in_percent_and_square_kilometres(self):
         rows = ls.class_shares({10: 600, 40: 300, 50: 100, 77: 0}, 0.0001)

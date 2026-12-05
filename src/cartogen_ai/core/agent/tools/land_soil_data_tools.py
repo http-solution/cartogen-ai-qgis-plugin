@@ -94,6 +94,9 @@ def class_shares(counts, cell_km2):
 
 def _plan_box(box):
     """({'box', 'tiles'}, None) or (None, refusal) for an explicit (west, south, east, north) window. Pure."""
+    import math
+    if not all(math.isfinite(v) for v in box):
+        return None, "The polygon layer's extent is not a finite area, so no window can be planned."      # NaN would slip past the cell-count test below and crash tiles_for_box (audit 2026-12-05)
     cells = (box[2] - box[0]) * 12000 * (box[3] - box[1]) * 12000
     if cells > MAX_CELLS:
         return None, f"The window would be about {cells:,.0f} cells at 10 m (limit {MAX_CELLS:,}); the polygon is too large for one window."
@@ -368,7 +371,7 @@ def fetch_soilgrids_network_phase(lat=None, lon=None, depths=None, fetch=None):
     if not table:
         return {"success": True, "no_data": True, "message": "SoilGrids has no soil values at this point (water, ice or outside its land mask). Say so; do not invent a texture."}
     return {"success": True, "latitude": lat, "longitude": lon, "depths": {d: table[d] for d in chosen if d in table}, "resolution_m": 250, "citation": SOILGRIDS_CITATION,
-            "uncertainty_note": "uncertainty is SoilGrids' own index: the relative width of its 90 percent prediction interval, larger meaning less certain. It is a prediction at 250 m, not a measurement at the point.",
+            "uncertainty_note": "uncertainty is SoilGrids' own reliability index (derived from its prediction interval; larger means less certain; see the SoilGrids documentation for the exact definition). It is a prediction at 250 m, not a measurement at the point.",
             "not_a_soil_group": _NO_HSG, "retrieved": datetime.date.today().isoformat()}
 
 

@@ -69,6 +69,24 @@ class TestPickLevel(unittest.TestCase):
         self.assertEqual(h.pick_level([row(admin_level=1)], 2)[1:], (1, False))
 
 
+    def test_an_area_published_only_at_district_level_is_rolled_up_and_not_dropped_beside_areas_with_their_own_rows(self):
+        # live Ethiopia 2026-12-05: 3 of 9 admin 1 areas had level-2 rows only; the first version dropped them
+        rows = [row(admin_level=1, admin2_code=None, admin1_code="ET01", admin1_name="Tigray"), row(admin_level=2, admin1_code="ET01", admin2_code="ET0101"),
+                row(admin_level=2, admin1_code="ET07", admin1_name="Somali", admin2_code="ET0701"), row(admin_level=2, admin1_code="ET07", admin1_name="Somali", admin2_code="ET0702")]
+        picked, level, rolled = h.pick_level(rows, 1)
+        self.assertEqual((level, rolled, sorted({r["admin1_code"] for r in picked})), (1, True, ["ET01", "ET07"]))
+        self.assertEqual(sum(1 for r in picked if r["admin1_code"] == "ET01"), 1)          # ET01 uses its own level-1 row, not also its district
+        self.assertEqual(sum(1 for r in picked if r["admin1_code"] == "ET07"), 2)
+
+    def test_the_summary_names_which_areas_were_rolled_up_and_which_are_the_sources_own(self):
+        rows = [row(gender="all", age_range="all", population=10, admin_level=1, admin2_code=None, admin1_code="ET01"),
+                row(gender="all", age_range="all", population=3, admin_level=2, admin1_code="ET07", admin2_code="ET0701"),
+                row(gender="all", age_range="all", population=4, admin_level=2, admin1_code="ET07", admin2_code="ET0702")]
+        areas, meta = h.summarise_areas("population", rows, 1)
+        self.assertEqual((areas["ET01"]["population"], areas["ET07"]["population"]), (10, 7))
+        self.assertEqual((meta["rolled_up"], meta["rolled_up_areas"]), (True, ["ET07"]))
+
+
 class TestAggregation(unittest.TestCase):
     def test_population_uses_the_all_genders_rows_and_the_latest_year_and_sums_the_age_bands_once(self):
         rows = [row(gender=g, age_range=a, population=p, reference_period_start=y + "-01-01T00:00:00")
