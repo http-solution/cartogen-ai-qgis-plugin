@@ -206,7 +206,9 @@ def _float(value):
 def parse_latest_values(payload):
     """{site_no: {'discharge_cfs', 'stage_ft', 'time'}} from an NWIS instantaneous-values JSON answer. A value flagged as a missing-data code is dropped. Pure."""
     out = {}
-    for series in (payload.get("value") or {}).get("timeSeries", []):
+    if not isinstance(payload, dict) or not isinstance(payload.get("value"), dict):
+        return out        # an answer that is not the documented shape (null, a list, an error page) holds no readings
+    for series in payload["value"].get("timeSeries") or []:
         site = (series.get("sourceInfo", {}).get("siteCode") or [{}])[0].get("value")
         code = (series.get("variable", {}).get("variableCode") or [{}])[0].get("value")
         values = ((series.get("values") or [{}])[0].get("value")) or []
@@ -244,7 +246,7 @@ def gauges_with(fetch, lat=None, lon=None, radius_km=20):
         latest = {}
         if sites:
             import json
-            latest = parse_latest_values(json.loads(fetch(f"{NWIS_IV_URL}?format=json&bBox={box}&parameterCd=00060,00065&siteStatus=active&siteType=ST")))
+            latest = parse_latest_values(json.loads(fetch(f"{NWIS_IV_URL}?format=json&bBox={box}&parameterCd=00060,00065&siteStatus=active&siteType=ST")))      # a non-JSON-object answer yields no readings
     except (UsDataError, ValueError) as e:
         return {"error": str(e) if isinstance(e, UsDataError) else "USGS answered something unreadable."}
     gauges = []
@@ -319,7 +321,9 @@ def basin_with(fetch_json, fetch, site_no=None):
         return {"error": "site_no must be the USGS station number, 8 to 15 digits (fetch_usgs_gauges lists them)."}
     try:
         basin = fetch_json(NLDI_BASIN_URL.format(site=site_no) + "?f=json")
-        features = basin.get("features") or []
+        features = basin.get("features") if isinstance(basin, dict) else None
+        if not isinstance(features, list) or (features and not isinstance(features[0], dict)):
+            return {"error": "USGS answered in a shape this tool does not know (no list of features); the tool needs updating."}
         if not features:
             return {"success": True, "no_data": True, "site_no": site_no, "message": f"USGS has no delineated basin for station {site_no}. Say so."}
         meta = parse_rdb(fetch(f"{NWIS_SITE_URL}?format=rdb&sites={site_no}&siteOutput=expanded"))
@@ -327,6 +331,8 @@ def basin_with(fetch_json, fetch, site_no=None):
         return {"error": str(e)}
     row = meta[0] if meta else {}
     area = _float(row.get("drain_area_va"))
+    if not isinstance(features[0].get("geometry"), dict):
+        return {"error": "USGS returned a basin feature with no geometry."}
     return {"success": True, "site_no": site_no, "station": row.get("station_nm"), "geometry": features[0]["geometry"], "published_area_km2": round(area * SQMI_TO_KM2, 2) if area else None,
             "source": "U.S. Geological Survey, Network-Linked Data Index (NLDI) basin for the station, and National Water Information System site record"}
 
@@ -359,6 +365,8 @@ def flowlines_with(fetch_json, lat=None, lon=None, radius_km=10, include_canals=
                      "spatialRel": "esriSpatialRelIntersects", "outFields": "gnis_name,ftype,lengthkm,reachcode", "returnGeometry": "true", "f": "geojson", "resultOffset": offset,
                      "resultRecordCount": NHD_PAGE}
             page = fetch_json(NHD_URL + "?" + urlencode(query))
+            if not isinstance(page, dict) or not isinstance(page.get("features", []), list):
+                raise UsDataError("The NHD service answered in a shape this tool does not know (no list of features); the tool needs updating.")
             got = page.get("features") or []
             features.extend(got)
             if len(got) < NHD_PAGE and not page.get("exceededTransferLimit"):

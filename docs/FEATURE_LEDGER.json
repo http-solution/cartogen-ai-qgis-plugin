@@ -4291,8 +4291,28 @@
     "hand_row": "C30-hdx-resource"
   },
   {
+    "id": "worldcover-soilgrids-tools",
+    "feature": "fetch_worldcover adds a window of ESA WorldCover 2021 (10 m, global 60 S to 84 N, at most 20 km, ranged read of the public tile) in the official class colours and returns the share and area of each class over the window or inside a named polygon layer (a delineated basin), with the attribution, the licence to confirm and the accuracy caveat; fetch_soilgrids_texture returns sand, silt and clay by depth at a point in percent (SoilGrids' g/kg converted with the layer's own factor), SoilGrids' uncertainty and the USDA texture class (twelve classes, refusing three percentages that do not make one whole). Neither gives a curve number or a hydrologic soil group, and both replies say so and where those come from",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/land_soil_data_tools.py",
+      "src/cartogen_ai/core/agent/source_record.py",
+      "src/cartogen_ai/core/agent/data_sources.json"
+    ],
+    "guards": [
+      "tests/test_land_soil_data_tools.py::TestUsdaTexture::test_the_twelve_classes_at_canonical_points",
+      "tests/test_land_soil_data_tools.py::TestSoilGrids::test_the_reply_says_it_is_a_texture_and_not_a_soil_group_and_cites_soilgrids",
+      "tests/test_land_soil_data_tools.py::TestSoilGrids::test_grams_per_kilogram_become_percent_and_each_depth_gets_a_texture",
+      "tests/test_land_soil_data_tools.py::TestWorldCoverTiles::test_tile_names_use_the_south_west_corner_of_the_three_degree_cell",
+      "tests/test_land_soil_data_tools_live.py::TestWorldCoverCountingLive::test_class_shares_are_counted_inside_a_polygon_layer_and_over_the_whole_window"
+    ],
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) against the live services (2026-12-05): a WorldCover window around USGS station 01480617 read from the public tile with the class shares counted inside USGS's basin outline, and SoilGrids sand, silt and clay for four depths at the same point (loam). Not seen in desktop QGIS on Windows; one place tried.",
+    "hand_row": "C33-landcover-soil"
+  },
+  {
     "id": "us-hydrology-data-tools",
-    "feature": "Five tools for official US hydrology data, no key: fetch_atlas14_rainfall (NOAA Atlas 14 depth by duration and return period for a US point, a ready block with the source sentence calculate_design_flood requires, a plain refusal outside the US, point estimates with no confidence limits stated as such); fetch_usgs_gauges (active gauges with drainage area and provisional latest discharge and stage, in metric); get_usgs_peak_flows (the annual peak record as observed); fetch_usgs_basin_outline (USGS's own NLDI basin for a gauge, optionally compared with a basin in the project: area difference and overlap in an equal-area projection, with invalid geometry repaired and a failed overlap reported as a failure, never as a number); fetch_nhd_flowlines (stream lines for delineate_watershed's stream_layer, paged, capped, canals off by default)",
+    "feature": "Five tools for official US hydrology data (they need no account or key). fetch_atlas14_rainfall (NOAA Atlas 14 depth by duration and return period for a US point, a ready block with the source sentence calculate_design_flood requires, a plain refusal outside the US, point estimates with no confidence limits stated as such); fetch_usgs_gauges (active gauges with drainage area and provisional latest discharge and stage, in metric); get_usgs_peak_flows (the annual peak record as observed); fetch_usgs_basin_outline (USGS's own NLDI basin for a gauge, optionally compared with a basin in the project: area difference and overlap in an equal-area projection, with invalid geometry repaired and a failed overlap reported as a failure, never as a number); fetch_nhd_flowlines (stream lines for delineate_watershed's stream_layer, paged, capped, canals off by default)",
     "issues": [],
     "since": "1.20.0",
     "sources": [
@@ -4316,7 +4336,7 @@
   },
   {
     "id": "hapi-humanitarian-data",
-    "feature": "fetch_hapi_data puts OCHA Humanitarian API (HAPI) figures on the map, no key: population, food security (people in IPC phase 3 or worse, current analysis only), conflict events (counts of reported events and fatalities per area, with ACLED's terms named and a caution that they are not individual incidents), displaced people (the largest operation per area, not the sum), people in need (the 'total' row, never the breakdowns added to it), organisations present (each counted once), rainfall anomaly (latest dekad), food prices (market points) and funding (a table). Area themes are joined by P-code to a boundary layer found in the project (or named) and styled; with none, a table is added and the reply says how to get boundaries. HAPI mostly holds admin 2, so admin 1 is a roll-up the reply states and the layer marks DERIVED; each area keeps its own date and mixed dates are flagged; a theme HAPI holds nothing on gets a plain 'no data' naming what it does hold; every source dataset, its provider and its HDX link are returned; the app identifier is a fixed generic label, never the user's address",
+    "feature": "fetch_hapi_data puts OCHA Humanitarian API (HAPI) figures on the map (it needs no account or key). It covers population, food security (people in IPC phase 3 or worse, current analysis only), conflict events (counts of reported events and fatalities per area, with ACLED's terms named and a caution that they are not individual incidents), displaced people (the largest operation per area, not the sum), people in need (the 'total' row, never the breakdowns added to it), organisations present (each counted once), rainfall anomaly (latest dekad), food prices (market points) and funding (a table). Area themes are joined by P-code to a boundary layer found in the project (or named) and styled; with none, a table is added and the reply says how to get boundaries. HAPI mostly holds admin 2, so admin 1 is a roll-up the reply states and the layer marks DERIVED; each area keeps its own date and mixed dates are flagged; a theme HAPI holds nothing on gets a plain 'no data' naming what it does hold; every source dataset, its provider and its HDX link are returned; the app identifier is a fixed generic label, never the user's address",
     "issues": [],
     "since": "1.20.0",
     "sources": [

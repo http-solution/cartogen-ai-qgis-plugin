@@ -64,7 +64,8 @@
   "42.05"
  ],
  "data_sources": [
-  "stac_search"
+  "stac_search",
+  "soilgrids"
  ],
  "style_profile": "agriculture",
  "layout_templates": [

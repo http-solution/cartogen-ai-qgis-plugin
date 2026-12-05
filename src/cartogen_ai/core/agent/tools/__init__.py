@@ -26,6 +26,7 @@ from . import hecras_depth_compare
 from . import hdx_resource_tool
 from . import hapi_tools
 from . import us_hydrology_data_tools
+from . import land_soil_data_tools
 from . import hecras_exchange_tool
 from . import hydraulic_profile_tool
 from . import raster_calculator_tool
@@ -164,6 +165,7 @@ __all__ = [
     "jiaf_patterns",
     "jiaf_review",
     "land_cover_look_tool",
+    "land_soil_data_tools",
     "layer_display_tools",
     "layout_chart_profile_tools",
     "layout_extra_tools",

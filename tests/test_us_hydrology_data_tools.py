@@ -187,6 +187,27 @@ class TestBasinAndFlowlines(unittest.TestCase):
         self.assertIn("United States only", r["message"])
 
 
+class TestHostileAnswers(unittest.TestCase):
+    """The repo's every-tool test feeds null, [] and an HTML page as the service's answer; none of these may raise (CI failure on the first NHD version, 2026-12-05)."""
+    ANSWERS = (None, [], "<html>down</html>", 3, {"value": []}, {"features": "x"}, {"features": [None]}, {"features": [{"geometry": None}]})
+
+    def test_no_tool_raises_on_an_answer_that_is_not_the_documented_shape(self):
+        import json
+        for answer in self.ANSWERS:
+            text = json.dumps(answer) if not isinstance(answer, str) else answer
+            for label, call in (("gauges", lambda a=answer, x=text: u.gauges_with(lambda url: x, 39.96, -75.8, 10)),
+                                ("basin", lambda a=answer, x=text: u.basin_with(lambda url: a, lambda url: x, "01480617")),
+                                ("flowlines", lambda a=answer: u.flowlines_with(lambda url: a, 39.96, -75.8, 10)),
+                                ("atlas", lambda x=text: u.fetch_atlas14_network_phase(39.96, -75.8, fetch=lambda url: x)),
+                                ("peaks", lambda x=text: u.get_usgs_peak_flows_network_phase("01480617", fetch=lambda url: x))):
+                try:
+                    result = call()
+                except Exception as e:      # the assertion below names the answer and the tool
+                    self.fail(f"{label} raised {type(e).__name__}: {e} on {answer!r}")
+                self.assertIsInstance(result, dict, (label, answer))
+                self.assertTrue(result.get("error") or result.get("no_data") or result.get("success"), (label, answer, result))
+
+
 class TestRegistration(unittest.TestCase):
     def test_the_five_tools_are_registered_with_the_right_operations_and_phases(self):
         from cartogen_ai.core import tool_operations as ops

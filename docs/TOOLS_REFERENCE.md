@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (357 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (359 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2784,6 +2784,31 @@ Colour a land-cover or change layer the way the standard does. scheme 'esa_world
 | `layer_name` | string | yes |  |
 | `scheme` | string | yes | esa_worldcover, change_classes or protected_area_hatch. |
 | `field` | string | no | For a VECTOR layer with esa_worldcover or change_classes: the field holding the class code or class name. Not used for a raster or for protected_area_hatch. |
+
+## land_soil_data_tools
+
+### `fetch_soilgrids_texture` _(network-only)_
+
+Get the soil texture at a point from ISRIC SoilGrids (250 m, global, free, no key): sand, silt and clay in percent for the depths 0-5, 5-15, 15-30 and 30-60 cm (also 60-100 and 100-200 on request), SoilGrids' own uncertainty, and the USDA texture class computed from them. It is a machine-learning prediction, not a measurement at the point. It does NOT give a hydrologic soil group or a curve number: the reply says so and says where the group comes from. The service can be slow (about 10 seconds).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `depths` | array[string] | no | Some of 0-5cm, 5-15cm, 15-30cm, 30-60cm, 60-100cm, 100-200cm (default the first four). |
+
+### `fetch_worldcover`
+
+Download a window of ESA WorldCover 2021 land cover (10 m, 11 classes: tree cover, shrubland, grassland, cropland, built-up, bare, snow, water, wetland, mangroves, moss) around a point and add it to the project in the official colours. Free, no key; global between 60 S and 84 N. Give lat, lon and radius_km (at most 20). Optional mask_layer: the name of a polygon layer (a delineated basin) to count the class shares INSIDE (the window is then that layer's own extent, lat/lon/radius_km only locate it, and the reply says what percent of the polygon the window reaches); otherwise they are counted over the whole window. The reply gives the area and share of each class. It is a satellite classification (about 75 to 77 percent accurate overall, per ESA's validation), and it does NOT give a curve number or runoff coefficient: those need the engineer's table for the soil group and cover.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `radius_km` | number | yes | Half-width of the square window, at most 20. |
+| `mask_layer` | string | no | Optional polygon layer to count class shares inside, e.g. 'Watershed basin'. |
+| `output_path` | string | no | Optional GeoTIFF path; relative paths are anchored to the project folder. |
+| `output_name` | string | no |  |
 
 ## layer_display_tools
 
