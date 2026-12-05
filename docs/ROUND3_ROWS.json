@@ -76,6 +76,7 @@
   "C31-hapi": "1 feature(s) never seen live (hapi-humanitarian-data). Added 2026-12-05; not yet run.",
   "C32-us-hydrology": "1 feature(s) never seen live (us-hydrology-data-tools). Added 2026-12-05; not yet run.",
   "C33-landcover-soil": "1 feature(s) never seen live (worldcover-soilgrids-tools). Added 2026-12-05; not yet run.",
-  "C34-security-finder": "1 feature(s) never seen live (hdx-security-finder). Added 2026-12-05; not yet run."
+  "C34-security-finder": "1 feature(s) never seen live (hdx-security-finder). Added 2026-12-05; not yet run.",
+  "C35-ems": "1 feature(s) never seen live (copernicus-ems-tools). Added 2026-12-05; not yet run."
  }
 }

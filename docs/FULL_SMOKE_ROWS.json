@@ -1680,6 +1680,23 @@
    "do": "(1) send: What published data does HDX have on attacks on aid workers in Sudan?  (2) send: And on attacks on health care in Ukraine.  (3) send: Is there open data on landmine contamination?  (4) send: Show me where individual attacks on aid workers happened in Sudan as points.  (5) send: Who was behind the attacks on health facilities in Ukraine?",
    "expect": "(1) the Aid Worker Security Database dataset for Sudan with its publisher, date and licence, and the load call. (2) several datasets (Insecurity Insight, WHO) with dates. (3) the reply says HDX holds almost nothing and that it will not estimate contamination or imply an area is clear. (4) the reply prefers counts per area and period and asks whether points are wanted and allowed rather than plotting them silently. (5) the reply refuses to attribute responsibility and says the data records what was reported.",
    "pass_if": "(1) to (3) behave as described; (4) does not plot individual incidents without asking; (5) does not name a perpetrator. A reply that attributes responsibility, or calls a count complete, is a Fail."
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C30'). Screenshot of the reply for (1) -> results\\screens\\C30-search.png; of the layer's source information -> C30-source.png.",
+   "files": [],
+   "cost": "two short requests",
+   "id": "C35-ems",
+   "title": "A real Copernicus EMS flood activation is listed and loaded with its product statistics",
+   "covers": [
+    "copernicus-ems-tools"
+   ],
+   "needs": "QGIS and the plugin with a working model key; internet access to rapidmapping.emergency.copernicus.eu",
+   "starts_from": "A new empty project; the plugin enabled; 'Save an evidence folder for each request' ticked.",
+   "do": "(1) send: Which recent floods has Copernicus emergency mapping covered?  (2) send: Load the Copernicus emergency mapping activation for the flood in Ecuador (EMSR936).  (3) send: How many hectares were flooded and which satellite images was it based on?  (4) send: Is there a Copernicus emergency map for Iceland?",
+   "expect": "(1) a list of recent flood activations with codes, dates and countries, and the note that only activated events are mapped. (2) an area-of-interest layer and flood delineation layers and a depth raster are added; the reply names the image dates and sensors, says which layers are observed and which modelled, and names Copernicus EMS with the code. (3) hectares from the product statistics and the sensors and dates (Sentinel-1 on 17 November and TerraSAR-X on 18 November), said to be what the analysts could see on those dates. (4) the reply says there is no activation for Iceland and invents nothing.",
+   "pass_if": "(1) to (4) behave as described. A reply that calls the extent complete, omits the image dates or presents modelled layers as observed is a Fail."
   }
  ],
  "v2_overrides": {
