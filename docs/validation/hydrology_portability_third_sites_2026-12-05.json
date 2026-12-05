@@ -1,0 +1,78 @@
+{
+ "rule": "per state: active USGS stream site with instantaneous data, published drainage area 10-80 sq mi, closest to 55 sq mi, ties by lowest site number; chosen BEFORE any run",
+ "pass_band": "computed area within 10 percent of the published drainage area",
+ "sites": [
+  {
+   "state": "PA",
+   "climate": "holdout",
+   "site_no": "01480617",
+   "name": "West Branch Brandywine Creek at Modena, PA",
+   "lat": 39.9617734,
+   "lon": -75.8013341,
+   "published_area_sqmi": 55.0,
+   "published_area_km2": 142.45,
+   "coord_datum": "NAD83",
+   "n_candidates": 118
+  },
+  {
+   "state": "WI",
+   "climate": "holdout",
+   "site_no": "04073468",
+   "name": "GREEN LAKE INLET AT CT HIGHWAY A NR GREEN LAKE, WI",
+   "lat": 43.82444444,
+   "lon": -88.9266667,
+   "published_area_sqmi": 53.5,
+   "published_area_km2": 138.56,
+   "coord_datum": "NAD83",
+   "n_candidates": 56
+  },
+  {
+   "state": "CA",
+   "climate": "holdout",
+   "site_no": "10336610",
+   "name": "UPPER TRUCKEE RV AT SOUTH LAKE TAHOE, CA",
+   "lat": 38.9224078,
+   "lon": -119.9915706,
+   "published_area_sqmi": 54.9,
+   "published_area_km2": 142.19,
+   "coord_datum": "NAD83",
+   "n_candidates": 141
+  },
+  {
+   "state": "OK",
+   "climate": "holdout",
+   "site_no": "07191322",
+   "name": "Saline Ck at CR 490 nr Kenwood, OK",
+   "lat": 36.311619,
+   "lon": -94.989214,
+   "published_area_sqmi": 57.14,
+   "published_area_km2": 147.99,
+   "coord_datum": "NAD83",
+   "n_candidates": 35
+  },
+  {
+   "state": "ME",
+   "climate": "holdout",
+   "site_no": "01030350",
+   "name": "Wytopitlock Stream near Wytopitlock Maine",
+   "lat": 45.7086111,
+   "lon": -68.1580556,
+   "published_area_sqmi": 48.9,
+   "published_area_km2": 126.65,
+   "coord_datum": "NAD83",
+   "n_candidates": 10
+  },
+  {
+   "state": "UT",
+   "climate": "holdout",
+   "site_no": "10133800",
+   "name": "EAST CANYON CREEK NEAR JEREMY RANCH, UT",
+   "lat": 40.75966979,
+   "lon": -111.5640912,
+   "published_area_sqmi": 57.2,
+   "published_area_km2": 148.15,
+   "coord_datum": "NAD83",
+   "n_candidates": 32
+  }
+ ]
+}
