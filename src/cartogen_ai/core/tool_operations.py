@@ -139,6 +139,11 @@ TOOL_OPERATION_TYPES = {
     "ingest_osm_features": CREATE,
     "fetch_hdx_admin_boundaries": CREATE,
     "load_hdx_resource": CREATE,
+    "fetch_atlas14_rainfall": READ,         # one read-only NOAA request; adds no layer
+    "get_usgs_peak_flows": READ,            # one read-only USGS request; adds no layer
+    "fetch_usgs_gauges": CREATE,
+    "fetch_usgs_basin_outline": CREATE,
+    "fetch_nhd_flowlines": CREATE,
     "fetch_hapi_data": CREATE,             # OCHA HAPI figures as a new layer (a joined copy of the boundaries, a table or points); changes no existing layer
     "find_hdx_official_datasets": READ,     # one read-only HDX search; adds no layer
     "fetch_building_footprints": CREATE,

@@ -1629,6 +1629,23 @@
    "do": "(1) send: Load the OCHA administrative boundaries for Sudan, state level.  (2) send: Show the number of people in IPC phase 3 or worse in each Sudanese state.  (3) send: Show how many people are displaced in each Sudanese state.  (4) send: Show the number of reported conflict events in each Sudanese state over the last year.  (5) send: Show wheat prices at the markets in Sudan.  (6) send: Show conflict events in Iceland by state.  (7) open the attribute table of the food-insecurity layer.",
    "expect": "(2) a styled map of Sudan's states is added; the reply names the source dataset (the IPC data) and the period, and says the figures are as that source published them. (3) a second map; the reply names IOM's displacement tracking as the source and gives its date. (4) a third map; the reply says these are COUNTS of reported events and deaths per state (from ACLED, republished by OCHA), not individual incidents, and mentions ACLED's terms; it also says the state values are a roll-up of districts. (5) points for markets, each with its price, currency and date. (6) NO layer: the reply says HAPI has nothing it can place on states for that country. (7) each state has its own date in the period_end column.",
    "pass_if": "Maps appear for (2) to (4) with the sources named in each reply; (4) states that these are counts and that it is a roll-up; (6) adds no layer and invents no figure. A reply that gives figures without naming their source, or presents conflict counts as individual incidents, is a Fail."
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C30'). Screenshot of the reply for (1) -> results\\screens\\C30-search.png; of the layer's source information -> C30-source.png.",
+   "files": [],
+   "cost": "two short requests",
+   "id": "C32-us-hydrology",
+   "title": "Official US rainfall, gauges, peak flows, USGS basin and NHD lines are fetched and used",
+   "covers": [
+    "us-hydrology-data-tools"
+   ],
+   "needs": "QGIS and the plugin with a working model key; internet access to hdsc.nws.noaa.gov, waterservices.usgs.gov, api.water.usgs.gov and hydro.nationalmap.gov",
+   "starts_from": "A new empty project; the plugin enabled; 'Save an evidence folder for each request' ticked.",
+   "do": "(1) send: What is the 24-hour 100-year design rainfall at 39.96, -75.80 in Pennsylvania?  (2) send: And at 32.0, 35.8 in Jordan.  (3) send: Show the USGS stream gauges within 15 km of 39.96, -75.80.  (4) send: What are the largest annual peak flows recorded at USGS station 01480617?  (5) send: Fetch the NHD stream lines within 12 km of 39.96, -75.80.  (6) with a DEM covering that point in the project, send: Delineate the watershed at 39.96, -75.80, then add the USGS basin for station 01480617 and compare it with my watershed.",
+   "expect": "(1) 189 mm with the NOAA Atlas 14 source named, a mean intensity and a note that it is a point estimate. (2) the reply says the service covers the United States only and gives no figure. (3) a layer of gauges with drainage area and provisional latest readings, the reply saying the readings are provisional. (4) 53 years of record, the largest peak about 348 m3/s on 2021-09-01, said to be as recorded (regulation not removed). (5) a line layer, and the reply tells you the layer name to pass as stream_layer. (6) a USGS basin of about 143 km2 and a comparison giving the area difference and overlap, said to be a model product and not a survey.",
+   "pass_if": "(1) to (6) all behave as described; (2) invents no figure; (6) states both areas and the overlap. A reply that gives rainfall for Jordan, or presents the gauge readings as final, is a Fail."
   }
  ],
  "v2_overrides": {

@@ -4291,6 +4291,30 @@
     "hand_row": "C30-hdx-resource"
   },
   {
+    "id": "us-hydrology-data-tools",
+    "feature": "Five tools for official US hydrology data, no key: fetch_atlas14_rainfall (NOAA Atlas 14 depth by duration and return period for a US point, a ready block with the source sentence calculate_design_flood requires, a plain refusal outside the US, point estimates with no confidence limits stated as such); fetch_usgs_gauges (active gauges with drainage area and provisional latest discharge and stage, in metric); get_usgs_peak_flows (the annual peak record as observed); fetch_usgs_basin_outline (USGS's own NLDI basin for a gauge, optionally compared with a basin in the project: area difference and overlap in an equal-area projection, with invalid geometry repaired and a failed overlap reported as a failure, never as a number); fetch_nhd_flowlines (stream lines for delineate_watershed's stream_layer, paged, capped, canals off by default)",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/us_hydrology_data_tools.py",
+      "src/cartogen_ai/core/agent/agent_orchestrator.py",
+      "src/cartogen_ai/core/agent/source_record.py",
+      "src/cartogen_ai/core/agent/data_sources.json"
+    ],
+    "guards": [
+      "tests/test_us_hydrology_data_tools.py::TestAtlas14::test_one_depth_comes_with_a_ready_block_for_the_design_flood_tool_and_its_source_sentence",
+      "tests/test_us_hydrology_data_tools.py::TestAtlas14::test_a_point_outside_the_service_says_so_in_plain_words",
+      "tests/test_us_hydrology_data_tools.py::TestUsgs::test_gauges_are_converted_to_metric_and_a_site_without_coordinates_is_skipped",
+      "tests/test_us_hydrology_data_tools.py::TestUsgs::test_peaks_are_in_date_order_in_m3s_and_a_row_with_no_flow_is_dropped",
+      "tests/test_us_hydrology_data_tools.py::TestBasinAndFlowlines::test_flowlines_are_paged_until_a_short_page_and_capped",
+      "tests/test_us_hydrology_data_tools_live.py::TestUsHydrologyLayersLive::test_the_usgs_basin_is_added_with_an_area_and_compared_with_a_basin_in_the_project",
+      "tests/test_us_hydrology_data_tools_live.py::TestUsHydrologyLayersLive::test_a_self_touching_basin_is_repaired_and_the_overlap_is_a_real_number",
+      "tests/test_us_hydrology_data_tools_live.py::TestUsHydrologyLayersLive::test_nhd_lines_become_a_line_layer_and_the_reply_names_the_stream_layer_to_pass_on"
+    ],
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) against the live services for USGS station 01480617 (2026-12-05): Atlas 14 gave 189 mm for the 24-hour 100-year storm and refused a point in Jordan; 14 gauges; 53 years of annual peaks (largest 348 m3/s, 2021-09-01); 1,008 NHD lines; the USGS basin (143.19 km2 against 142.45 published) compared with the plugin's basins reproduced the study's overlaps (0.525 without the burn, 0.812 with it); the same run found and fixed a GEOS failure that had printed a meaningless overlap. Not seen in desktop QGIS on Windows; one station tried.",
+    "hand_row": "C32-us-hydrology"
+  },
+  {
     "id": "hapi-humanitarian-data",
     "feature": "fetch_hapi_data puts OCHA Humanitarian API (HAPI) figures on the map, no key: population, food security (people in IPC phase 3 or worse, current analysis only), conflict events (counts of reported events and fatalities per area, with ACLED's terms named and a caution that they are not individual incidents), displaced people (the largest operation per area, not the sum), people in need (the 'total' row, never the breakdowns added to it), organisations present (each counted once), rainfall anomaly (latest dekad), food prices (market points) and funding (a table). Area themes are joined by P-code to a boundary layer found in the project (or named) and styled; with none, a table is added and the reply says how to get boundaries. HAPI mostly holds admin 2, so admin 1 is a roll-up the reply states and the layer marks DERIVED; each area keeps its own date and mixed dates are flagged; a theme HAPI holds nothing on gets a plain 'no data' naming what it does hold; every source dataset, its provider and its HDX link are returned; the app identifier is a fixed generic label, never the user's address",
     "issues": [],

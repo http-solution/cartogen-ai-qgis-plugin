@@ -73,6 +73,7 @@
   "E6-terrain-flood-engineering": "New in rc11 (engineering tools, PLAN-023 R4): stream network, HAND, static flood footprint and viewshed on smoke_dem; never run on a real QGIS desktop. Known answers are in the offline and live tests; this row is the first look at the real layers, the scenario legend and the replies.",
   "W5-hdx-ranked": "1 feature(s) never seen live (hdx-ranking-penalises-titles-that-miss-the-search-words, 2026-12-02: the ranking now takes off points when the title misses the search words, so the order the row's step 3 compares with the HDX pages has changed).",
   "C30-hdx-resource": "2 feature(s) never seen live (hdx-resource-loader, hdx-official-dataset-finder).",
-  "C31-hapi": "1 feature(s) never seen live (hapi-humanitarian-data). Added 2026-12-05; not yet run."
+  "C31-hapi": "1 feature(s) never seen live (hapi-humanitarian-data). Added 2026-12-05; not yet run.",
+  "C32-us-hydrology": "1 feature(s) never seen live (us-hydrology-data-tools). Added 2026-12-05; not yet run."
  }
 }

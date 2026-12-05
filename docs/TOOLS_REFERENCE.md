@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (352 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (357 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -4105,6 +4105,62 @@ Evaluate an anticipatory-action trigger rule against forecast values already in 
 | `min_probability` | number | no | With probability_field: minimum probability for a row to count, in the same unit as the field (0-1, or 0-100 when probability_scale is 'percent', e.g. 70 for 70%). |
 | `probability_scale` | string | no | 'fraction' (default): probability_field and min_probability are 0-1. 'percent': both are 0-100. |
 | `min_exceedances` | integer | no | Exceeding forecast rows needed to activate a unit. Default 1. |
+
+## us_hydrology_data_tools
+
+### `fetch_atlas14_rainfall` _(network-only)_
+
+Get NOAA Atlas 14 design rainfall for a point in the United States: depth in mm for durations from 5 minutes to 60 days and return periods from 1 to 1,000 years, from NOAA's own service. Free, no key. Give duration_hours AND return_period_years (e.g. 24 and 100) to get one depth plus a ready 'for_calculate_design_flood' block with the source sentence that calculate_design_flood requires; omit them to get the whole table. US only (Alaska and Hawaii included): elsewhere it says the point is outside the service and you must say so, never substitute a figure. These are point estimates without confidence limits and are statistics of past rainfall, not a forecast.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `duration_hours` | number | no | A duration NOAA lists: 0.0833 (5 min), 0.1667, 0.25, 0.5, 1, 2, 3, 6, 12, 24, 48, 72, 96, 168, 240, 480, 720, 1080, 1440 hours. Optional. |
+| `return_period_years` | integer | no | 1, 2, 5, 10, 25, 50, 100, 200, 500 or 1000. Optional. |
+| `series` | string | no | 'pds' (default, partial duration) or 'ams' (annual maximum). |
+
+### `fetch_nhd_flowlines` _(two-phase)_
+
+Add the National Hydrography Dataset's stream lines around a point as a line layer (mapped streams and the artificial paths through lakes; canals are left out unless asked). Free, no key. US only. Pass the layer's name to delineate_watershed as stream_layer to make a basin follow the real network: this fixes flat or pond-rich ground but is not a general improvement, so compare with and without when a published area exists.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `radius_km` | number | no | Half-width of the square (default 10, at most 50; at most 20,000 lines are read). |
+| `include_canals` | boolean | no | Also fetch canals and ditches (default false). |
+| `include_artificial_paths` | boolean | no | Also fetch the artificial paths through lakes and wide rivers (default true). |
+| `layer_name` | string | no |  |
+
+### `fetch_usgs_basin_outline` _(two-phase)_
+
+Add USGS's own delineated basin for a gauge (station number) as a polygon layer, with its area and USGS's published drainage area. Give compare_with (the name of a basin layer you delineated, e.g. 'Watershed basin') to get the area difference and the overlap between the two: an independent check of a delineation. Free, no key. US gauges only. USGS's outline is a model product from NHDPlus, not a survey: a difference is a question to look at, not proof that either is wrong.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `site_no` | string | yes | USGS station number, e.g. '01480617'. |
+| `compare_with` | string | no | Name of a polygon layer in the project to compare with (optional). |
+| `layer_name` | string | no |  |
+
+### `fetch_usgs_gauges` _(two-phase)_
+
+Add the active USGS stream gauges around a point as a point layer: station number, name, drainage area (km2) and the latest discharge (m3/s) and stage (m), provisional real-time values. Free, no key. US only: elsewhere it says there are none. Use the station numbers with get_usgs_peak_flows and fetch_usgs_basin_outline.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `radius_km` | number | no | Half-width of the search square (default 20, at most 50). |
+| `layer_name` | string | no |  |
+
+### `get_usgs_peak_flows` _(network-only)_
+
+Get the annual peak-flow record of a USGS stream gauge: the largest instantaneous discharge in each year, in m3/s, with the date and stage. Use it to check a design flood against what the river actually did. Free, no key. site_no is the USGS station number (fetch_usgs_gauges lists them). US gauges only. It reports the observed peaks as recorded (regulated or not) and does not fit a flood-frequency curve.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `site_no` | string | yes | USGS station number, e.g. '01480617'. |
 
 ## vertex_edit_tool
 

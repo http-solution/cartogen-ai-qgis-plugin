@@ -25,6 +25,7 @@ from . import flood_study_data
 from . import hecras_depth_compare
 from . import hdx_resource_tool
 from . import hapi_tools
+from . import us_hydrology_data_tools
 from . import hecras_exchange_tool
 from . import hydraulic_profile_tool
 from . import raster_calculator_tool
@@ -216,6 +217,7 @@ __all__ = [
     "tool_operations_tools",
     "transaction_tools",
     "trigger_tools",
+    "us_hydrology_data_tools",
     "vector_tools",
     "vertex_edit_tool",
     "watershed_tools",

@@ -33,7 +33,7 @@ class TestTheShippedCatalogue(unittest.TestCase):
         self.assertEqual(used, {s["id"] for s in ds.load()})
 
     def test_the_fourteen_sources_the_plan_names_are_there(self):
-        self.assertEqual({s["id"] for s in ds.load()}, {"hdx", "hapi", "geoboundaries", "osm", "footprints", "worldpop", "gdacs", "eonet", "firms", "fts", "usgs", "ucdp", "stac_search", "geocoding", "web_search"})
+        self.assertEqual({s["id"] for s in ds.load()}, {"hdx", "hapi", "noaa_atlas14", "usgs_water", "usgs_nhd", "geoboundaries", "osm", "footprints", "worldpop", "gdacs", "eonet", "firms", "fts", "usgs", "ucdp", "stac_search", "geocoding", "web_search"})
 
     def test_a_tool_belongs_to_one_source_only(self):
         names = [t for s in ds.load() for t in s["tools"]]

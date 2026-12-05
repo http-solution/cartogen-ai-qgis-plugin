@@ -124,11 +124,11 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 
 - Plan the data for a flood or watershed study (open global sources, and what only a local authority holds): `plan_flood_study_data` -> `fetch_dem`
 - Terrain products for a site: `fetch_dem` -> `hillshade` -> `slope_analysis` -> `generate_contours` -> `elevation_profile`
-- Basin and peak flow screening: `delineate_watershed` -> `extract_stream_network` -> `calculate_hand` -> `assess_watershed_hydrology_request` -> `calculate_rational_watershed_peak_flow`
+- Basin and peak flow screening: `delineate_watershed` -> `extract_stream_network` -> `calculate_hand` -> `assess_watershed_hydrology_request` -> `calculate_rational_watershed_peak_flow` -> `fetch_usgs_gauges` -> `fetch_usgs_basin_outline` -> `fetch_nhd_flowlines`
 - Flood scenario and earthworks (screening): `flood_footprint_bathtub` -> `calculate_cut_fill` -> `viewshed_analysis`
 - Water surface along the main channel for a stated discharge (screening model): `fetch_dem` -> `delineate_watershed` -> `calculate_water_surface_profile`
 - Export the modelled sections to HEC-RAS and compare an engineer's run with the screening model: `calculate_water_surface_profile` -> `export_hecras_geometry` -> `compare_with_hecras_results` -> `compare_flood_depth_rasters`
-- Design flood from a stated storm, then the water depth it gives (screening chain): `delineate_watershed` -> `calculate_design_flood` -> `calculate_water_surface_profile`
+- Design flood from a stated storm, then the water depth it gives (screening chain): `fetch_atlas14_rainfall` -> `delineate_watershed` -> `calculate_design_flood` -> `calculate_water_surface_profile` -> `get_usgs_peak_flows`
 
 **Tasks in the register:**
 
@@ -169,7 +169,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 
 - IFC/Revit to CityGML and 3D rendering - needs FME or ifcopenshell, which this plugin does not depend on
 
-**Data sources:** Geocoding (OpenStreetMap Nominatim) (open)
+**Data sources:** Geocoding (OpenStreetMap Nominatim) (open), NOAA Atlas 14 design rainfall (US) (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open)
 
 **Style profile:** `engineering`
 
@@ -453,7 +453,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 - Who and what is exposed: `estimate_population_exposure` -> `calculate_damage_exposure_severity` -> `evaluate_forecast_trigger` -> `generate_situation_dashboard`
 - Flood scenario at a water level (static, screening): `extract_stream_network` -> `calculate_hand` -> `flood_footprint_bathtub`
 - Water depth and velocity for a stated discharge (screening model): `fetch_dem` -> `delineate_watershed` -> `calculate_water_surface_profile`
-- Design flood from a stated storm, then the water depth it gives (screening chain): `delineate_watershed` -> `calculate_design_flood` -> `calculate_water_surface_profile`
+- Design flood from a stated storm, then the water depth it gives (screening chain): `fetch_atlas14_rainfall` -> `delineate_watershed` -> `calculate_design_flood` -> `calculate_water_surface_profile` -> `get_usgs_peak_flows`
 
 **Tasks in the register:**
 
@@ -478,7 +478,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 - rainfall grids (CHIRPS, GPM) - due in R7 (1.25.0)
 - rainfall data fetched by the plugin (CHIRPS and others) - PLAN-023 R7-3
 
-**Data sources:** WorldPop population rasters (open), GDACS disaster alerts (open), NASA EONET natural events (open), NASA FIRMS active fires (needs a free key), USGS earthquake catalogue (open)
+**Data sources:** WorldPop population rasters (open), GDACS disaster alerts (open), NASA EONET natural events (open), NASA FIRMS active fires (needs a free key), USGS earthquake catalogue (open), NOAA Atlas 14 design rainfall (US) (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open)
 
 **Style profile:** `disaster_risk`
 

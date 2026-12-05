@@ -31,6 +31,7 @@ FETCH_TOOLS = frozenset({
     "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "fetch_worldpop_population", "ingest_osm_features",
     "fetch_osm_features", "fetch_fts_funding_data", "fetch_nasa_active_fires", "fetch_nasa_eonet_events", "fetch_gdacs_disaster_alerts",
     "fetch_usgs_earthquakes", "fetch_ucdp_conflict_events", "fetch_hapi_data",
+    "fetch_atlas14_rainfall", "get_usgs_peak_flows", "fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines",
 })
 
 FILE_TOOLS = READ_TOOLS | WRITE_TOOLS | FETCH_TOOLS      # what a step in a shared workflow file may call
