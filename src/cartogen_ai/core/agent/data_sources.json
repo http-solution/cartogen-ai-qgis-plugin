@@ -477,6 +477,29 @@
     "find_copernicus_ems_activations",
     "load_copernicus_ems_activation"
    ]
+  },
+  {
+   "id": "ioda",
+   "label": "IODA internet outage detection (Georgia Tech)",
+   "personas": [
+    "defense_intel",
+    "humanitarian",
+    "public_safety"
+   ],
+   "kind": "API",
+   "access": "open",
+   "licence": "copyright Georgia Tech Research Corporation, all rights reserved (the service says so); each reply quotes it and says to check the terms before republishing",
+   "size_class": "small",
+   "size_guard": null,
+   "egress_class": "area",
+   "egress_note": "a country code or name and a date range are sent to IODA",
+   "hosts": [
+    "api.ioda.inetintel.cc.gatech.edu"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "fetch_internet_outage_events"
+   ]
   }
  ]
 }

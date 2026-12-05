@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (362 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (363 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2655,6 +2655,19 @@ Find incident and hazard reports for a country / place and a time window from a 
 | `sources` | array[string] | no | Optional subset of: gdacs, usgs, eonet, ucdp, reliefweb, news. Default: the five agency sources. Add 'news' (or use only ['news']) when the user asks for NEWS or media reports. |
 | `max_reports` | integer | no | Most records to return (newest first). Defaults to 200, at most 500. |
 | `layer_name` | string | no | Name for the layer. Defaults to 'Incident reports'. |
+
+## ioda_tools
+
+### `fetch_internet_outage_events` _(network-only)_
+
+List recent internet disruptions detected by IODA (Georgia Tech's Internet Outage Detection and Analysis) for one country or the world: start, duration, whether it is ongoing, the detection source (routing, active probing, darknet traffic) and IODA's score. Free, no key. country is a two-letter code ('SD') or an English country name; days up to 90. It gives NO cause, 'no event' does not prove normal service, and the score is a relative anomaly strength, not a percentage: say all three. Quote IODA's copyright line and say to check its terms before republishing. Adds no layer: the events have no geometry.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `country` | string | no | Two-letter code or English name. Omit for all countries. |
+| `days` | integer | no | Look-back in days (default 14, at most 90). |
+| `limit` | integer | no | Most events to list (default 25, at most 100). |
+| `min_hours` | number | no | Leave out events shorter than this many hours (default 0.5; many are minutes-long noise). |
 
 ## jiaf_engine
 

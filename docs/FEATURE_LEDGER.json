@@ -4291,6 +4291,25 @@
     "hand_row": "C30-hdx-resource"
   },
   {
+    "id": "ioda-internet-outage-events",
+    "feature": "fetch_internet_outage_events lists recent country-level internet disruptions detected by IODA (Georgia Tech) for one country (two-letter code or English name, an ambiguous name asks for the code) or the world, up to 90 days: start, duration, ongoing, detection source and method, and IODA's relative score; events shorter than min_hours (default 0.5) are hidden and counted, a full 200-event page says older ones may be missing; every reply says an event gives no cause, no event does not prove normal service and the score is not a percentage, quotes the service's own copyright ('All Rights Reserved') and says to check its terms before republishing; it builds no layer (the events have no geometry)",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/ioda_tools.py",
+      "src/cartogen_ai/core/agent/source_record.py",
+      "src/cartogen_ai/core/agent/data_sources.json"
+    ],
+    "guards": [
+      "tests/test_ioda_tools.py::TestTool::test_a_country_request_sends_the_code_and_the_window_and_returns_the_caution_and_the_copyright",
+      "tests/test_ioda_tools.py::TestTool::test_no_events_says_so_without_calling_it_proof_of_normal_service",
+      "tests/test_ioda_tools.py::TestTool::test_short_events_are_hidden_and_counted_and_a_full_page_says_older_ones_may_be_missing",
+      "tests/test_ioda_tools.py::TestCountry::test_a_code_or_an_exact_name_resolves_and_an_ambiguous_name_asks_for_the_code"
+    ],
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image) against the live IODA service (2026-12-05): the world feed (200 events in 14 days), Iran (9 events in 90 days with sources and methods), Sudan (none in 30 days, said not to prove normal service), an unknown country and an ambiguous name answered plainly. Not seen in desktop QGIS on Windows.",
+    "hand_row": "C36-ioda"
+  },
+  {
     "id": "copernicus-ems-tools",
     "feature": "find_copernicus_ems_activations lists Copernicus EMS rapid-mapping activations newest first, filtered by country, category and event date (read across the service's pages, filtered here), with codes, dates, products, coordinates and the load call, and says that only activated events are mapped; load_copernicus_ems_activation puts one activation on the map: its area of interest, and up to two preferred products (delineation, grading, first estimate) as vector layers and depth rasters with the product's own official style, each layer tagged OBSERVED or MODELED, with the product statistics (affected hectares, kilometres of road), image dates and sensors, the attribution and a caveat that an extent is only what the analysts could see. The download address is read from the service's own record and must be https on the EMS host; an activation the service marks sensitive returns nothing; a missing activation is a plain no-data; zip members with paths are never extracted",
     "issues": [],
