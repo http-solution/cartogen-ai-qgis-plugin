@@ -81,7 +81,8 @@
   "43.07"
  ],
  "data_sources": [
-  "stac_search"
+  "stac_search",
+  "soilgrids"
  ],
  "style_profile": "environment",
  "layout_templates": [

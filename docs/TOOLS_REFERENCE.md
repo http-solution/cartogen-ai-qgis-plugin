@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (352 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (360 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -2436,6 +2436,17 @@ Load one file of a Humanitarian Data Exchange (HDX) dataset onto the map. Use it
 | `resource` | string | no | Optional: a resource id, or part of a resource name, from the search result. Omit to take the best openable format. |
 | `layer_name` | string | no | Optional name for the new layer. |
 
+## hdx_security_finder
+
+### `find_hdx_security_datasets` _(network-only)_
+
+Find the published data on security, access and attacks that HDX holds, by topic, optionally for one country: aid_worker_incidents (Aid Worker Security Database), attacks_on_health_care (Insecurity Insight, WHO), damage_assessments (UNOSAT), road_access (WFP), border_crossings (UNHCR and others), security_incidents (OCHA country offices), explosive_ordnance (usually nothing: it says so). Each dataset comes with its publisher, how recently the data changed (and a stale flag), its licence as HDX lists it and the load_hdx_resource call that opens it. EVERY reply also carries handling rules you must follow when you write about or map the data: show counts per area and period unless the person asks for points, name the source, date and licence, keep reported records apart from verified ones, never say who was responsible, never call a count complete. For conflict EVENTS use fetch_hapi_data or fetch_ucdp_conflict_events instead (this tool says so). Read-only; it loads nothing.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `topic` | string | yes | aid_worker_incidents, attacks_on_health_care, damage_assessments, road_access, border_crossings, security_incidents, explosive_ordnance or conflict_events (redirects). |
+| `iso3` | string | no | Optional 3-letter ISO country code, e.g. 'SDN'. |
+
 ## health_rates_tool
 
 ### `calculate_health_rates`
@@ -2784,6 +2795,31 @@ Colour a land-cover or change layer the way the standard does. scheme 'esa_world
 | `layer_name` | string | yes |  |
 | `scheme` | string | yes | esa_worldcover, change_classes or protected_area_hatch. |
 | `field` | string | no | For a VECTOR layer with esa_worldcover or change_classes: the field holding the class code or class name. Not used for a raster or for protected_area_hatch. |
+
+## land_soil_data_tools
+
+### `fetch_soilgrids_texture` _(network-only)_
+
+Get the soil texture at a point from ISRIC SoilGrids (250 m, global, free, no key): sand, silt and clay in percent for the depths 0-5, 5-15, 15-30 and 30-60 cm (also 60-100 and 100-200 on request), SoilGrids' own uncertainty, and the USDA texture class computed from them. It is a machine-learning prediction, not a measurement at the point. It does NOT give a hydrologic soil group or a curve number: the reply says so and says where the group comes from. The service can be slow (about 10 seconds).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `depths` | array[string] | no | Some of 0-5cm, 5-15cm, 15-30cm, 30-60cm, 60-100cm, 100-200cm (default the first four). |
+
+### `fetch_worldcover`
+
+Download a window of ESA WorldCover 2021 land cover (10 m, 11 classes: tree cover, shrubland, grassland, cropland, built-up, bare, snow, water, wetland, mangroves, moss) around a point and add it to the project in the official colours. Free, no key; global between 60 S and 84 N. Give lat, lon and radius_km (at most 20). Optional mask_layer: the name of a polygon layer (a delineated basin) to count the class shares INSIDE (the window is then that layer's own extent, lat/lon/radius_km only locate it, and the reply says what percent of the polygon the window reaches); otherwise they are counted over the whole window. The reply gives the area and share of each class. It is a satellite classification (about 75 to 77 percent accurate overall, per ESA's validation), and it does NOT give a curve number or runoff coefficient: those need the engineer's table for the soil group and cover.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `radius_km` | number | yes | Half-width of the square window, at most 20. |
+| `mask_layer` | string | no | Optional polygon layer to count class shares inside, e.g. 'Watershed basin'. |
+| `output_path` | string | no | Optional GeoTIFF path; relative paths are anchored to the project folder. |
+| `output_name` | string | no |  |
 
 ## layer_display_tools
 
@@ -4105,6 +4141,62 @@ Evaluate an anticipatory-action trigger rule against forecast values already in 
 | `min_probability` | number | no | With probability_field: minimum probability for a row to count, in the same unit as the field (0-1, or 0-100 when probability_scale is 'percent', e.g. 70 for 70%). |
 | `probability_scale` | string | no | 'fraction' (default): probability_field and min_probability are 0-1. 'percent': both are 0-100. |
 | `min_exceedances` | integer | no | Exceeding forecast rows needed to activate a unit. Default 1. |
+
+## us_hydrology_data_tools
+
+### `fetch_atlas14_rainfall` _(network-only)_
+
+Get NOAA Atlas 14 design rainfall for a point in the United States: depth in mm for durations from 5 minutes to 60 days and return periods from 1 to 1,000 years, from NOAA's own service. Free, no key. Give duration_hours AND return_period_years (e.g. 24 and 100) to get one depth plus a ready 'for_calculate_design_flood' block with the source sentence that calculate_design_flood requires; omit them to get the whole table. US only (Alaska and Hawaii included): elsewhere it says the point is outside the service and you must say so, never substitute a figure. These are point estimates without confidence limits and are statistics of past rainfall, not a forecast.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `duration_hours` | number | no | A duration NOAA lists: 0.0833 (5 min), 0.1667, 0.25, 0.5, 1, 2, 3, 6, 12, 24, 48, 72, 96, 168, 240, 480, 720, 1080, 1440 hours. Optional. |
+| `return_period_years` | integer | no | 1, 2, 5, 10, 25, 50, 100, 200, 500 or 1000. Optional. |
+| `series` | string | no | 'pds' (default, partial duration) or 'ams' (annual maximum). |
+
+### `fetch_nhd_flowlines` _(two-phase)_
+
+Add the National Hydrography Dataset's stream lines around a point as a line layer (mapped streams and the artificial paths through lakes; canals are left out unless asked). Free, no key. US only. Pass the layer's name to delineate_watershed as stream_layer to make a basin follow the real network: this fixes flat or pond-rich ground but is not a general improvement, so compare with and without when a published area exists.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `radius_km` | number | no | Half-width of the square (default 10, at most 50; at most 20,000 lines are read). |
+| `include_canals` | boolean | no | Also fetch canals and ditches (default false). |
+| `include_artificial_paths` | boolean | no | Also fetch the artificial paths through lakes and wide rivers (default true). |
+| `layer_name` | string | no |  |
+
+### `fetch_usgs_basin_outline` _(two-phase)_
+
+Add USGS's own delineated basin for a gauge (station number) as a polygon layer, with its area and USGS's published drainage area. Give compare_with (the name of a basin layer you delineated, e.g. 'Watershed basin') to get the area difference and the overlap between the two: an independent check of a delineation. Free, no key. US gauges only. USGS's outline is a model product from NHDPlus, not a survey: a difference is a question to look at, not proof that either is wrong.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `site_no` | string | yes | USGS station number, e.g. '01480617'. |
+| `compare_with` | string | no | Name of a polygon layer in the project to compare with (optional). |
+| `layer_name` | string | no |  |
+
+### `fetch_usgs_gauges` _(two-phase)_
+
+Add the active USGS stream gauges around a point as a point layer: station number, name, drainage area (km2) and the latest discharge (m3/s) and stage (m), provisional real-time values. Free, no key. US only: elsewhere it says there are none. Use the station numbers with get_usgs_peak_flows and fetch_usgs_basin_outline.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `radius_km` | number | no | Half-width of the search square (default 20, at most 50). |
+| `layer_name` | string | no |  |
+
+### `get_usgs_peak_flows` _(network-only)_
+
+Get the annual peak-flow record of a USGS stream gauge: the largest instantaneous discharge in each year, in m3/s, with the date and stage. Use it to check a design flood against what the river actually did. Free, no key. site_no is the USGS station number (fetch_usgs_gauges lists them). US gauges only. It reports the observed peaks as recorded (regulated or not) and does not fit a flood-frequency curve.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `site_no` | string | yes | USGS station number, e.g. '01480617'. |
 
 ## vertex_edit_tool
 

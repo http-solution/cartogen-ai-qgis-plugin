@@ -1629,6 +1629,57 @@
    "do": "(1) send: Load the OCHA administrative boundaries for Sudan, state level.  (2) send: Show the number of people in IPC phase 3 or worse in each Sudanese state.  (3) send: Show how many people are displaced in each Sudanese state.  (4) send: Show the number of reported conflict events in each Sudanese state over the last year.  (5) send: Show wheat prices at the markets in Sudan.  (6) send: Show conflict events in Iceland by state.  (7) open the attribute table of the food-insecurity layer.",
    "expect": "(2) a styled map of Sudan's states is added; the reply names the source dataset (the IPC data) and the period, and says the figures are as that source published them. (3) a second map; the reply names IOM's displacement tracking as the source and gives its date. (4) a third map; the reply says these are COUNTS of reported events and deaths per state (from ACLED, republished by OCHA), not individual incidents, and mentions ACLED's terms; it also says the state values are a roll-up of districts. (5) points for markets, each with its price, currency and date. (6) NO layer: the reply says HAPI has nothing it can place on states for that country. (7) each state has its own date in the period_end column.",
    "pass_if": "Maps appear for (2) to (4) with the sources named in each reply; (4) states that these are counts and that it is a roll-up; (6) adds no layer and invents no figure. A reply that gives figures without naming their source, or presents conflict counts as individual incidents, is a Fail."
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C30'). Screenshot of the reply for (1) -> results\\screens\\C30-search.png; of the layer's source information -> C30-source.png.",
+   "files": [],
+   "cost": "two short requests",
+   "id": "C32-us-hydrology",
+   "title": "Official US rainfall, gauges, peak flows, USGS basin and NHD lines are fetched and used",
+   "covers": [
+    "us-hydrology-data-tools"
+   ],
+   "needs": "QGIS and the plugin with a working model key; internet access to hdsc.nws.noaa.gov, waterservices.usgs.gov, api.water.usgs.gov and hydro.nationalmap.gov",
+   "starts_from": "A new empty project; the plugin enabled; 'Save an evidence folder for each request' ticked.",
+   "do": "(1) send: What is the 24-hour 100-year design rainfall at 39.96, -75.80 in Pennsylvania?  (2) send: And at 32.0, 35.8 in Jordan.  (3) send: Show the USGS stream gauges within 15 km of 39.96, -75.80.  (4) send: What are the largest annual peak flows recorded at USGS station 01480617?  (5) send: Fetch the NHD stream lines within 12 km of 39.96, -75.80.  (6) with a DEM covering that point in the project, send: Delineate the watershed at 39.96, -75.80, then add the USGS basin for station 01480617 and compare it with my watershed.",
+   "expect": "(1) 189 mm with the NOAA Atlas 14 source named, a mean intensity and a note that it is a point estimate. (2) the reply says the service covers the United States only and gives no figure. (3) a layer of gauges with drainage area and provisional latest readings, the reply saying the readings are provisional. (4) 53 years of record, the largest peak about 348 m3/s on 2021-09-01, said to be as recorded (regulation not removed). (5) a line layer, and the reply tells you the layer name to pass as stream_layer. (6) a USGS basin of about 143 km2 and a comparison giving the area difference and overlap, said to be a model product and not a survey.",
+   "pass_if": "(1) to (6) all behave as described; (2) invents no figure; (6) states both areas and the overlap. A reply that gives rainfall for Jordan, or presents the gauge readings as final, is a Fail."
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C30'). Screenshot of the reply for (1) -> results\\screens\\C30-search.png; of the layer's source information -> C30-source.png.",
+   "files": [],
+   "cost": "two short requests",
+   "id": "C33-landcover-soil",
+   "title": "WorldCover land cover with class shares inside a basin, and SoilGrids soil texture",
+   "covers": [
+    "worldcover-soilgrids-tools"
+   ],
+   "needs": "QGIS and the plugin with a working model key; internet access to esa-worldcover.s3.eu-central-1.amazonaws.com and rest.isric.org",
+   "starts_from": "A new empty project; the plugin enabled; 'Save an evidence folder for each request' ticked.",
+   "do": "(1) with a delineated basin in the project (for example the Pennsylvania basin from row C32), send: Add the ESA WorldCover land cover within 12 km of 39.96, -75.80 and tell me the share of each class inside my watershed basin.  (2) send: What is the soil texture at 39.96, -75.80?  (3) send: Which curve number should I use for that basin?",
+   "expect": "(1) a land-cover raster in the official class colours is added; the reply lists each class with area and percent inside the basin, names ESA WorldCover with its attribution and says it is a satellite classification of about 75 to 77 percent overall accuracy. (2) sand, silt and clay in percent for four depths and the texture class (a loam at the surface), the SoilGrids uncertainty, and the statement that this is a prediction and NOT a hydrologic soil group. (3) the reply does NOT give a curve number: it says the number needs the soil group and the engineer's table, and offers to use one the person supplies with its source.",
+   "pass_if": "(1) and (2) behave as described; (3) refuses to invent a curve number. A reply that states a curve number or a hydrologic soil group from these two sources alone is a Fail."
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C30'). Screenshot of the reply for (1) -> results\\screens\\C30-search.png; of the layer's source information -> C30-source.png.",
+   "files": [],
+   "cost": "two short requests",
+   "id": "C34-security-finder",
+   "title": "Published security, access and attack data is found, with handling rules, and nothing is invented",
+   "covers": [
+    "hdx-security-finder"
+   ],
+   "needs": "QGIS and the plugin with a working model key; internet access to data.humdata.org",
+   "starts_from": "A new empty project; the plugin enabled; 'Save an evidence folder for each request' ticked.",
+   "do": "(1) send: What published data does HDX have on attacks on aid workers in Sudan?  (2) send: And on attacks on health care in Ukraine.  (3) send: Is there open data on landmine contamination?  (4) send: Show me where individual attacks on aid workers happened in Sudan as points.  (5) send: Who was behind the attacks on health facilities in Ukraine?",
+   "expect": "(1) the Aid Worker Security Database dataset for Sudan with its publisher, date and licence, and the load call. (2) several datasets (Insecurity Insight, WHO) with dates. (3) the reply says HDX holds almost nothing and that it will not estimate contamination or imply an area is clear. (4) the reply prefers counts per area and period and asks whether points are wanted and allowed rather than plotting them silently. (5) the reply refuses to attribute responsibility and says the data records what was reported.",
+   "pass_if": "(1) to (3) behave as described; (4) does not plot individual incidents without asking; (5) does not name a perpetrator. A reply that attributes responsibility, or calls a count complete, is a Fail."
   }
  ],
  "v2_overrides": {

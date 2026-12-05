@@ -24,7 +24,10 @@ from . import design_flood_tool
 from . import flood_study_data
 from . import hecras_depth_compare
 from . import hdx_resource_tool
+from . import hdx_security_finder
 from . import hapi_tools
+from . import us_hydrology_data_tools
+from . import land_soil_data_tools
 from . import hecras_exchange_tool
 from . import hydraulic_profile_tool
 from . import raster_calculator_tool
@@ -146,6 +149,7 @@ __all__ = [
     "hapi_tools",
     "hazard_monitoring_tools",
     "hdx_resource_tool",
+    "hdx_security_finder",
     "health_rates_tool",
     "hecras_depth_compare",
     "hecras_exchange_tool",
@@ -163,6 +167,7 @@ __all__ = [
     "jiaf_patterns",
     "jiaf_review",
     "land_cover_look_tool",
+    "land_soil_data_tools",
     "layer_display_tools",
     "layout_chart_profile_tools",
     "layout_extra_tools",
@@ -216,6 +221,7 @@ __all__ = [
     "tool_operations_tools",
     "transaction_tools",
     "trigger_tools",
+    "us_hydrology_data_tools",
     "vector_tools",
     "vertex_edit_tool",
     "watershed_tools",

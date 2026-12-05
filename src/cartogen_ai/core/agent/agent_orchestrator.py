@@ -78,7 +78,7 @@ import contextlib
 # main-thread PyQGIS safety. Routing these through it too would just freeze
 # the QGIS GUI for the duration of each request/render.
 NETWORK_ONLY_TOOLS = frozenset({
-    "search_web", "geocode_and_enrich", "geocode_batch", "search_hdx_datasets", "find_hdx_official_datasets",
+    "search_web", "geocode_and_enrich", "geocode_batch", "search_hdx_datasets", "find_hdx_official_datasets", "find_hdx_security_datasets", "fetch_atlas14_rainfall", "get_usgs_peak_flows", "fetch_soilgrids_texture",
     "fetch_osm_features", "search_stac_satellite_imagery", "fetch_fts_funding_data",
     "generate_chart", "extract_pdf_tables", "extract_word_tables", "aggregate_data", "search_fact_checks", "web_research",
 })
@@ -101,7 +101,7 @@ MAX_FOUND_TOOLS_PER_CALL = 5
 MAX_FOUND_TOOLS_PER_TURN = 12
 
 TWO_PHASE_TOOLS = frozenset({
-    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource", "fetch_hapi_data",
+    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource", "fetch_hapi_data", "fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines",
     "fetch_worldpop_population", "gemini_grounded_search", "openai_grounded_search",
     "fetch_nasa_active_fires", "fetch_nasa_eonet_events", "fetch_gdacs_disaster_alerts",
     "fetch_usgs_earthquakes", "fetch_ucdp_conflict_events", "find_incident_reports", "generate_situation_dashboard",
@@ -1532,6 +1532,31 @@ class CartogenAi:
                 lambda a: add_usgs_earthquakes_layer_main_thread_phase(a["fetch_result"], a["layer_name"]),
                 {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name", "USGS Earthquakes")},
             )
+            self._log_tool_success(name, filtered_args, res)
+            return res
+
+        if name == "fetch_usgs_gauges":
+            from .tools.us_hydrology_data_tools import add_gauges_layer_main_thread_phase, fetch_usgs_gauges_network_phase
+            fetch_result = fetch_usgs_gauges_network_phase(filtered_args.get("lat"), filtered_args.get("lon"), filtered_args.get("radius_km", 20))
+            res = self._run_current_turn_on_main_thread(lambda a: add_gauges_layer_main_thread_phase(a["fetch_result"], a["layer_name"]),
+                                                        {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name")})
+            self._log_tool_success(name, filtered_args, res)
+            return res
+
+        if name == "fetch_usgs_basin_outline":
+            from .tools.us_hydrology_data_tools import add_basin_outline_layer_main_thread_phase, fetch_usgs_basin_outline_network_phase
+            fetch_result = fetch_usgs_basin_outline_network_phase(filtered_args.get("site_no"))
+            res = self._run_current_turn_on_main_thread(lambda a: add_basin_outline_layer_main_thread_phase(a["fetch_result"], a["layer_name"], a["compare_with"]),
+                                                        {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name"), "compare_with": filtered_args.get("compare_with")})
+            self._log_tool_success(name, filtered_args, res)
+            return res
+
+        if name == "fetch_nhd_flowlines":
+            from .tools.us_hydrology_data_tools import add_flowlines_layer_main_thread_phase, fetch_nhd_flowlines_network_phase
+            fetch_result = fetch_nhd_flowlines_network_phase(filtered_args.get("lat"), filtered_args.get("lon"), filtered_args.get("radius_km", 10),
+                                                             filtered_args.get("include_canals", False), filtered_args.get("include_artificial_paths", True))
+            res = self._run_current_turn_on_main_thread(lambda a: add_flowlines_layer_main_thread_phase(a["fetch_result"], a["layer_name"]),
+                                                        {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name")})
             self._log_tool_success(name, filtered_args, res)
             return res
 

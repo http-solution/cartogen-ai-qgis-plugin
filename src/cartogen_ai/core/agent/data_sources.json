@@ -25,7 +25,8 @@
     "search_hdx_datasets",
     "fetch_hdx_admin_boundaries",
     "load_hdx_resource",
-    "find_hdx_official_datasets"
+    "find_hdx_official_datasets",
+    "find_hdx_security_datasets"
    ]
   },
   {
@@ -356,6 +357,100 @@
    "tools": [
     "search_web",
     "web_research"
+   ]
+  },
+  {
+   "id": "noaa_atlas14",
+   "label": "NOAA Atlas 14 design rainfall (US)",
+   "personas": [
+    "disaster_risk",
+    "engineering"
+   ],
+   "kind": "API",
+   "access": "open",
+   "licence": "public domain (US government work); each reply names the source and the date",
+   "size_class": "variable",
+   "size_guard": null,
+   "egress_class": "area",
+   "egress_note": "a point's coordinates are sent to NOAA",
+   "hosts": [
+    "hdsc.nws.noaa.gov"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "fetch_atlas14_rainfall"
+   ]
+  },
+  {
+   "id": "usgs_water",
+   "label": "USGS National Water Information System and NLDI (US)",
+   "personas": [
+    "disaster_risk",
+    "engineering"
+   ],
+   "kind": "API",
+   "access": "open",
+   "licence": "public domain (US government work); each reply names the source and the date",
+   "size_class": "variable",
+   "size_guard": null,
+   "egress_class": "area",
+   "egress_note": "a point's coordinates or a station number are sent to USGS",
+   "hosts": [
+    "waterservices.usgs.gov",
+    "nwis.waterdata.usgs.gov",
+    "api.water.usgs.gov"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "fetch_usgs_gauges",
+    "get_usgs_peak_flows",
+    "fetch_usgs_basin_outline"
+   ]
+  },
+  {
+   "id": "usgs_nhd",
+   "label": "USGS National Hydrography Dataset (US)",
+   "personas": [
+    "disaster_risk",
+    "engineering"
+   ],
+   "kind": "API",
+   "access": "open",
+   "licence": "public domain (US government work); each reply names the source and the date",
+   "size_class": "variable",
+   "size_guard": null,
+   "egress_class": "area",
+   "egress_note": "a bounding box around a point is sent to USGS",
+   "hosts": [
+    "hydro.nationalmap.gov"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "fetch_nhd_flowlines"
+   ]
+  },
+  {
+   "id": "soilgrids",
+   "label": "ISRIC SoilGrids soil texture (global, 250 m)",
+   "personas": [
+    "agriculture",
+    "disaster_risk",
+    "engineering",
+    "environment"
+   ],
+   "kind": "API",
+   "access": "open",
+   "licence": "CC BY 4.0 (ISRIC World Soil Information)",
+   "size_class": "small",
+   "size_guard": null,
+   "egress_class": "area",
+   "egress_note": "a point's coordinates are sent to ISRIC",
+   "hosts": [
+    "rest.isric.org"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "fetch_soilgrids_texture"
    ]
   }
  ]
