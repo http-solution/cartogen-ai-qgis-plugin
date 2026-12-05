@@ -53,7 +53,9 @@
    "tools": [
     "fetch_dem",
     "delineate_watershed",
-    "calculate_water_surface_profile"
+    "calculate_water_surface_profile",
+    "find_copernicus_ems_activations",
+    "load_copernicus_ems_activation"
    ]
   },
   {
@@ -108,7 +110,8 @@
   "noaa_atlas14",
   "usgs_water",
   "usgs_nhd",
-  "soilgrids"
+  "soilgrids",
+  "copernicus_ems"
  ],
  "style_profile": "disaster_risk",
  "layout_templates": [],

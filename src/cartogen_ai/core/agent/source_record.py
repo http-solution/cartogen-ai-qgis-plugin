@@ -38,6 +38,8 @@ SOURCES: dict[str, dict[str, str]] = {
                          "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium"},
     "fetch_soilgrids_texture": {"name": "ISRIC SoilGrids 2.0", "url": "https://soilgrids.org", "licence": "CC BY 4.0 (ISRIC World Soil Information)",
                                 "attribution": "ISRIC World Soil Information, SoilGrids 2.0 (Poggio et al. 2021, SOIL 7, 217-240)"},
+    "load_copernicus_ems_activation": {"name": "Copernicus Emergency Management Service rapid mapping", "url": "https://emergency.copernicus.eu/mapping", "licence": "Copernicus EMS: free, full and open access; confirm the current terms before redistributing",
+                                       "attribution": "© European Union, Copernicus Emergency Management Service"},
     "fetch_hapi_data": {"name": "OCHA Humanitarian API (HAPI)", "url": "https://hapi.humdata.org", "licence": _PER_DATASET,
                         "attribution": "OCHA Humanitarian API (HAPI) and the publishers of the source datasets"},
     "fetch_building_footprints": {"name": "Microsoft Global ML Building Footprints", "url": "https://github.com/microsoft/GlobalMLBuildingFootprints",
