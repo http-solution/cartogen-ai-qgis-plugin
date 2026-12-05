@@ -224,7 +224,12 @@ def parse_latest_values(payload):
     return out
 
 
-def fetch_usgs_gauges_network_phase(lat=None, lon=None, radius_km=20, fetch=_get_text):
+def fetch_usgs_gauges_network_phase(lat=None, lon=None, radius_km=20):
+    return gauges_with(_get_text, lat, lon, radius_km)
+
+
+def gauges_with(fetch, lat=None, lon=None, radius_km=20):
+    """The gauge search with the HTTP call injected, so the whole of it is testable without a network. Pure given `fetch`."""
     lat, lon, err = _check_point(lat, lon)
     if err:
         return {"error": err}
@@ -303,7 +308,12 @@ def get_usgs_peak_flows(site_no: str):
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 # USGS basin outline and NHD stream lines (network phases; the layers are built on the main thread)
 # ---------------------------------------------------------------------------------------------------------------------------------------------
-def fetch_usgs_basin_outline_network_phase(site_no=None, fetch_json=_get_json, fetch=_get_text):
+def fetch_usgs_basin_outline_network_phase(site_no=None):
+    return basin_with(_get_json, _get_text, site_no)
+
+
+def basin_with(fetch_json, fetch, site_no=None):
+    """The basin lookup with the HTTP calls injected. Pure given `fetch_json` and `fetch`."""
     site_no = str(site_no or "").strip()
     if not _SITE_NO.match(site_no):
         return {"error": "site_no must be the USGS station number, 8 to 15 digits (fetch_usgs_gauges lists them)."}
@@ -327,7 +337,12 @@ def nhd_where(include_canals, include_artificial):
     return "FTYPE IN (" + ",".join(str(c) for c in codes) + ")"
 
 
-def fetch_nhd_flowlines_network_phase(lat=None, lon=None, radius_km=10, include_canals=False, include_artificial_paths=True, fetch_json=_get_json):
+def fetch_nhd_flowlines_network_phase(lat=None, lon=None, radius_km=10, include_canals=False, include_artificial_paths=True):
+    return flowlines_with(_get_json, lat, lon, radius_km, include_canals, include_artificial_paths)
+
+
+def flowlines_with(fetch_json, lat=None, lon=None, radius_km=10, include_canals=False, include_artificial_paths=True):
+    """The flowline search with the HTTP call injected. Pure given `fetch_json`."""
     from urllib.parse import urlencode
     lat, lon, err = _check_point(lat, lon)
     if err:
@@ -522,20 +537,3 @@ def fetch_usgs_basin_outline(site_no: str, compare_with: str | None = None, laye
 )
 def fetch_nhd_flowlines(lat: float, lon: float, radius_km: float = 10, include_canals: bool = False, include_artificial_paths: bool = True, layer_name: str | None = None):
     return add_flowlines_layer_main_thread_phase(fetch_nhd_flowlines_network_phase(lat, lon, radius_km, include_canals, include_artificial_paths), layer_name)
-
-
-# The tools that touch QGIS after their network phase, for the orchestrator: name -> (network phase, main-thread phase, argument names the network phase takes, extra names the main phase takes).
-TWO_PHASE_HANDLERS = {
-    "fetch_usgs_gauges": (fetch_usgs_gauges_network_phase, add_gauges_layer_main_thread_phase, ("lat", "lon", "radius_km"), ()),
-    "fetch_usgs_basin_outline": (fetch_usgs_basin_outline_network_phase, add_basin_outline_layer_main_thread_phase, ("site_no",), ("compare_with",)),
-    "fetch_nhd_flowlines": (fetch_nhd_flowlines_network_phase, add_flowlines_layer_main_thread_phase, ("lat", "lon", "radius_km", "include_canals", "include_artificial_paths"), ()),
-}
-
-
-def run_two_phase(name, args, run_on_main):
-    """Runs one of the TWO_PHASE_HANDLERS tools: the network phase here (a background thread), the layer build through `run_on_main(fn, arg)`. Never raises on a bad argument name."""
-    network, main, network_args, extra_args = TWO_PHASE_HANDLERS[name]
-    result = network(**{k: args[k] for k in network_args if k in args})
-    packed = {"result": result, "layer_name": args.get("layer_name"), **{k: args.get(k) for k in extra_args}}
-    return run_on_main(lambda a: main(a["result"], a["layer_name"], *[a[k] for k in extra_args]), packed)
-

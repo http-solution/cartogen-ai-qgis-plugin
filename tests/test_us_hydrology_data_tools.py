@@ -129,13 +129,13 @@ class TestUsgs(unittest.TestCase):
 
         def fetch(url):
             return SITES if "/site/" in url else json.dumps(IV)
-        r = u.fetch_usgs_gauges_network_phase(39.96, -75.8, 20, fetch=fetch)
+        r = u.gauges_with(fetch, 39.96, -75.8, 20)
         self.assertEqual(len(r["gauges"]), 1)
         g = r["gauges"][0]
         self.assertEqual((g["drainage_km2"], g["discharge_m3s"], g["stage_m"]), (142.4, round(61.1 * u.CFS_TO_M3S, 3), round(3.17 * 0.3048, 3)))
 
     def test_no_gauge_nearby_says_so_and_the_radius_is_capped(self):
-        r = u.fetch_usgs_gauges_network_phase(48.0, 2.0, 500, fetch=lambda url: "# none\nagency_cd\tsite_no\n5s\t15s\n")
+        r = u.gauges_with(lambda url: "# none\nagency_cd\tsite_no\n5s\t15s\n", 48.0, 2.0, 500)
         self.assertTrue(r["no_data"])
         self.assertIn("within 50 km", r["message"])
 
@@ -151,11 +151,11 @@ class TestBasinAndFlowlines(unittest.TestCase):
     def test_the_basin_comes_back_with_the_published_area_in_km2(self):
         def fetch_json(url):
             return {"features": [{"geometry": dict(self.POLY)}]}
-        r = u.fetch_usgs_basin_outline_network_phase("01480617", fetch_json=fetch_json, fetch=lambda url: SITES)
+        r = u.basin_with(fetch_json, lambda url: SITES, "01480617")
         self.assertEqual((r["site_no"], r["published_area_km2"]), ("01480617", round(55 * u.SQMI_TO_KM2, 2)))
 
     def test_no_basin_for_a_station_is_a_plain_reply(self):
-        r = u.fetch_usgs_basin_outline_network_phase("01480617", fetch_json=lambda url: {"features": []}, fetch=lambda url: SITES)
+        r = u.basin_with(lambda url: {"features": []}, lambda url: SITES, "01480617")
         self.assertTrue(r["no_data"])
 
     def test_geojson_becomes_wkt_for_polygons_and_multipolygons_and_refuses_anything_else(self):
@@ -176,31 +176,27 @@ class TestBasinAndFlowlines(unittest.TestCase):
         def fetch_json(url):
             calls.append(url)
             return pages[len(calls) - 1]
-        r = u.fetch_nhd_flowlines_network_phase(39.96, -75.8, 10, fetch_json=fetch_json)
+        r = u.flowlines_with(fetch_json, 39.96, -75.8, 10)
         self.assertEqual((len(r["features"]), r["truncated"], len(calls)), (u.NHD_PAGE + 5, False, 2))
         self.assertIn("resultOffset=1000", calls[1])
         self.assertIn("FTYPE+IN+%28460%2C558%29", calls[0])
 
     def test_no_stream_lines_nearby_says_the_nhd_is_us_only(self):
-        r = u.fetch_nhd_flowlines_network_phase(32.0, 35.8, 10, fetch_json=lambda url: {"features": []})
+        r = u.flowlines_with(lambda url: {"features": []}, 32.0, 35.8, 10)
         self.assertTrue(r["no_data"])
         self.assertIn("United States only", r["message"])
 
 
-class TestDispatch(unittest.TestCase):
-    def test_every_two_phase_handler_names_real_phases_and_the_orchestrator_helper_runs_them_in_order(self):
-        for name, (network, main, network_args, _extra) in u.TWO_PHASE_HANDLERS.items():
-            self.assertTrue(callable(network) and callable(main), name)
-            self.assertTrue(set(network_args) <= set(network.__code__.co_varnames), name)
-        order = []
-        name = "fetch_usgs_basin_outline"
-        real = u.TWO_PHASE_HANDLERS[name]
-        u.TWO_PHASE_HANDLERS[name] = (lambda site_no=None: order.append(("net", site_no)) or {"x": 1}, lambda r, layer_name, compare_with: order.append(("main", layer_name, compare_with)) or "done", ("site_no",), ("compare_with",))
-        try:
-            out = u.run_two_phase(name, {"site_no": "01480617", "layer_name": "L", "compare_with": "W"}, lambda fn, arg: fn(arg))
-        finally:
-            u.TWO_PHASE_HANDLERS[name] = real
-        self.assertEqual((out, order), ("done", [("net", "01480617"), ("main", "L", "W")]))
+class TestRegistration(unittest.TestCase):
+    def test_the_five_tools_are_registered_with_the_right_operations_and_phases(self):
+        from cartogen_ai.core import tool_operations as ops
+        from cartogen_ai.core.agent.tools import TOOL_REGISTRY
+        for name in ("fetch_atlas14_rainfall", "get_usgs_peak_flows", "fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines"):
+            self.assertIn(name, TOOL_REGISTRY)
+        self.assertEqual(ops.get_tool_operation_type("fetch_atlas14_rainfall"), ops.READ)
+        self.assertEqual(ops.get_tool_operation_type("get_usgs_peak_flows"), ops.READ)
+        for name in ("fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines"):
+            self.assertEqual(ops.get_tool_operation_type(name), ops.CREATE, name)
 
 
 if __name__ == "__main__":

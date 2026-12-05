@@ -1535,9 +1535,28 @@ class CartogenAi:
             self._log_tool_success(name, filtered_args, res)
             return res
 
-        if name in ("fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines"):
-            from .tools.us_hydrology_data_tools import run_two_phase
-            res = run_two_phase(name, filtered_args, self._run_current_turn_on_main_thread)
+        if name == "fetch_usgs_gauges":
+            from .tools.us_hydrology_data_tools import add_gauges_layer_main_thread_phase, fetch_usgs_gauges_network_phase
+            fetch_result = fetch_usgs_gauges_network_phase(filtered_args.get("lat"), filtered_args.get("lon"), filtered_args.get("radius_km", 20))
+            res = self._run_current_turn_on_main_thread(lambda a: add_gauges_layer_main_thread_phase(a["fetch_result"], a["layer_name"]),
+                                                        {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name")})
+            self._log_tool_success(name, filtered_args, res)
+            return res
+
+        if name == "fetch_usgs_basin_outline":
+            from .tools.us_hydrology_data_tools import add_basin_outline_layer_main_thread_phase, fetch_usgs_basin_outline_network_phase
+            fetch_result = fetch_usgs_basin_outline_network_phase(filtered_args.get("site_no"))
+            res = self._run_current_turn_on_main_thread(lambda a: add_basin_outline_layer_main_thread_phase(a["fetch_result"], a["layer_name"], a["compare_with"]),
+                                                        {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name"), "compare_with": filtered_args.get("compare_with")})
+            self._log_tool_success(name, filtered_args, res)
+            return res
+
+        if name == "fetch_nhd_flowlines":
+            from .tools.us_hydrology_data_tools import add_flowlines_layer_main_thread_phase, fetch_nhd_flowlines_network_phase
+            fetch_result = fetch_nhd_flowlines_network_phase(filtered_args.get("lat"), filtered_args.get("lon"), filtered_args.get("radius_km", 10),
+                                                             filtered_args.get("include_canals", False), filtered_args.get("include_artificial_paths", True))
+            res = self._run_current_turn_on_main_thread(lambda a: add_flowlines_layer_main_thread_phase(a["fetch_result"], a["layer_name"]),
+                                                        {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name")})
             self._log_tool_success(name, filtered_args, res)
             return res
 
