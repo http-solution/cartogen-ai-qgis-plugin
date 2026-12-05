@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 try:
-    from qgis.core import QgsProject, QgsRasterLayer
+    from qgis.core import QgsFeature, QgsGeometry, QgsProject, QgsRasterLayer, QgsVectorLayer
     LIVE = True
 except ImportError:
     LIVE = False
@@ -108,6 +108,38 @@ class TestDelineateWatershedLive(unittest.TestCase):
         self.assertTrue(res["window"]["basin_closed"], res["window"])
         self.assertNotIn("measurements_status", res)
         self.assertFalse(any("NOT confirmed whole" in w for w in res["warnings"]))
+
+    def _add_vector(self, wkt, geometry, name, crs="EPSG:4326"):
+        layer = QgsVectorLayer(f"{geometry}?crs={crs}", name, "memory")
+        feature = QgsFeature()
+        feature.setGeometry(QgsGeometry.fromWkt(wkt))
+        layer.dataProvider().addFeatures([feature])
+        QgsProject.instance().addMapLayer(layer)
+        return layer
+
+    def test_a_supplied_stream_network_is_burned_in_and_the_reply_says_so(self):
+        from cartogen_ai.core.agent.tools.watershed_tools import delineate_watershed
+        self._add_closed_dem()
+        bare = delineate_watershed(lat=LAT, lon=LON, snap_distance_m=0)
+        # the valley axis from 55 cells above the outlet down to the outlet
+        self._add_vector(f"LINESTRING({LON} {LAT + 55 * PX}, {LON} {LAT})", "LineString", "Streams")
+        res = delineate_watershed(lat=LAT, lon=LON, snap_distance_m=0, stream_layer="Streams", burn_depth_m=5)
+        self.assertTrue(res.get("success"), res)
+        self.assertEqual(res["stream_burn"]["lines_used"], 1)
+        self.assertEqual(res["stream_burn"]["depth_m"], 5)
+        self.assertGreater(res["stream_burn"]["cells_burned_in_last_window"], 40)
+        self.assertTrue(any("was burned 5 m" in w for w in res["warnings"]), res["warnings"])
+        self.assertAlmostEqual(res["measurements"]["watershed_area_km2"], bare["measurements"]["watershed_area_km2"], delta=0.05 * bare["measurements"]["watershed_area_km2"])
+        self.assertNotIn("stream_burn", bare)
+
+    def test_a_bad_stream_layer_is_refused_in_plain_words(self):
+        from cartogen_ai.core.agent.tools.watershed_tools import delineate_watershed
+        self._add_closed_dem()
+        self.assertIn("not found", delineate_watershed(lat=LAT, lon=LON, stream_layer="Nope")["error"])
+        self._add_vector(f"POLYGON(({LON} {LAT}, {LON + PX} {LAT}, {LON + PX} {LAT + PX}, {LON} {LAT}))", "Polygon", "Zones")
+        self.assertIn("not a line layer", delineate_watershed(lat=LAT, lon=LON, stream_layer="Zones")["error"])
+        self._add_vector("LINESTRING(10 10, 11 11)", "LineString", "Far streams")
+        self.assertIn("falls inside the DEM", delineate_watershed(lat=LAT, lon=LON, stream_layer="Far streams")["error"])
 
     def test_a_basin_cut_by_the_dem_edge_is_not_sent_on_to_a_peak_flow(self):
         from cartogen_ai.core.agent.tools.watershed_tools import delineate_watershed

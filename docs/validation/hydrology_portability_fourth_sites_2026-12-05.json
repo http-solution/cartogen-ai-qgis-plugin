@@ -1,0 +1,78 @@
+{
+ "rule": "per state: active USGS stream site with instantaneous data, published drainage area 10-80 sq mi, closest to 40 sq mi, ties by lowest site number; chosen BEFORE any run",
+ "pass_band": "computed area within 10 percent of the published drainage area",
+ "sites": [
+  {
+   "state": "NY",
+   "climate": "holdout",
+   "site_no": "04245840",
+   "name": "SCRIBA CREEK NEAR CONSTANTIA NY",
+   "lat": 43.25980556,
+   "lon": -76.00277778,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.08,
+   "coord_datum": "NAD83",
+   "n_candidates": 112
+  },
+  {
+   "state": "TN",
+   "climate": "holdout",
+   "site_no": "03430550",
+   "name": "MILL CREEK NEAR NOLENSVILLE, TN",
+   "lat": 36.00923625,
+   "lon": -86.7015087,
+   "published_area_sqmi": 40.53,
+   "published_area_km2": 104.97,
+   "coord_datum": "NAD83",
+   "n_candidates": 29
+  },
+  {
+   "state": "MN",
+   "climate": "holdout",
+   "site_no": "05208010",
+   "name": "BALL CLUB RIVER NEAR BALL CLUB, MN",
+   "lat": 47.331833,
+   "lon": -93.892694,
+   "published_area_sqmi": 43.6,
+   "published_area_km2": 112.92,
+   "coord_datum": "NAD83",
+   "n_candidates": 10
+  },
+  {
+   "state": "NV",
+   "climate": "holdout",
+   "site_no": "10322150",
+   "name": "MARYS CK AT CARLIN, NV",
+   "lat": 40.710473,
+   "lon": -116.1259112,
+   "published_area_sqmi": 45.4,
+   "published_area_km2": 117.59,
+   "coord_datum": "NAD83",
+   "n_candidates": 24
+  },
+  {
+   "state": "NE",
+   "climate": "holdout",
+   "site_no": "06803510",
+   "name": "Little Salt Creek near Lincoln, Nebr.",
+   "lat": 40.893219,
+   "lon": -96.681672,
+   "published_area_sqmi": 43.6,
+   "published_area_km2": 112.92,
+   "coord_datum": "NAD83",
+   "n_candidates": 11
+  },
+  {
+   "state": "VA",
+   "climate": "holdout",
+   "site_no": "03165000",
+   "name": "CHESTNUT CREEK AT GALAX, VA",
+   "lat": 36.6459613,
+   "lon": -80.9192444,
+   "published_area_sqmi": 39.4,
+   "published_area_km2": 102.05,
+   "coord_datum": "NAD83",
+   "n_candidates": 69
+  }
+ ]
+}

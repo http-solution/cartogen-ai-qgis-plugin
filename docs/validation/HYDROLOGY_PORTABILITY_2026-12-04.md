@@ -76,6 +76,30 @@ USGS's own basin outlines for the two gauges (NLDI service, `nldi_basin_*.json` 
 
 **What this means for the tool (no change made, deliberately).** Two checks were tried and discarded: an outlet-ambiguity warning (candidate outlet cells within the snap distance draining very different areas) did not fire on Pennsylvania and fired on a site that was right (New Mexico), so it explains nothing and adds noise; and no per-site correction is allowed. What the evidence supports saying to users, and the reply already says part of it: a basin is a screening number, the cell-budget coarsening can move it by a few percent to tens of percent in low-relief ground, and a published area, where one exists, should be checked. The one real fix on the table is **burning a supplied stream network into the DEM before filling** (the user or the agent supplies lines, for example from OpenStreetMap or national hydrography); it is a feature, not a tweak, and is recorded as R-16 for a decision.
 
+## Stream burn: what supplying the real stream network does (2026-12-05)
+**What was built.** `delineate_watershed` accepts a line layer (`stream_layer`) and burns it into the DEM (`burn_depth_m`, default 5 m) before the flow directions are computed, so water follows the supplied network. It is opt-in and the reply says it was used. The lines here were the USGS National Hydrography flowlines (stream/river, artificial path, canal/ditch) for each gauge, 0.6 degree box. Results: `hydrology_stream_burn_2026-12-05.json`.
+
+**Procedure, stated so the numbers are not over-read.** The 18 gauges of sets 1 to 3 were run at 10, 5 and 3 m after their no-burn results were known. The default of 5 m was then fixed from a stated reason (about the vertical error of the Copernicus DEM, under 4 m at 90 percent), not from the best row. The fourth set (NY, TN, MN, NV, NE, VA; same rule, target 40 sq mi; frozen in commit 10cc3692 before any run) was then run once, at 5 m, as the test the default had not seen.
+
+| 24 gauges | Within 10 percent | Of those, confirmed whole | Closed and wrong | Not confirmed whole and out of band |
+|---|---|---|---|---|
+| No burn | 20 | 16 | 2 (MT, PA) | 2 (AZ, MN) |
+| Burn, 5 m | 20 | 18 | 4 (NM, MT, PA, NY) | 0 |
+
+| Site | No burn | Burned, 5 m |
+|---|---|---|
+| Arizona (flat valley) | +431.8 percent, never closes | -4.3 percent, closes |
+| Minnesota (flat peatland, fourth set) | +27.3 percent, not confirmed whole | -6.2 percent, not confirmed whole |
+| Vermont | -8.0 | +0.3 |
+| Utah, Maine, Wisconsin | in band, not confirmed whole | in band, confirmed whole (WI +9.1) |
+| North Carolina | -0.1 (at 10 m: +15.0) | +0.1 |
+| New Mexico | +0.3 | **+26.6, closed, wrong** |
+| New York (fourth set) | -2.1, not confirmed whole | **-14.3, closed, wrong** |
+| Pennsylvania | -17.2 | **+18.0**, closed (overshoots instead of undershooting) |
+| Montana | +12.1 | +10.2 (just outside the band) |
+
+**Reading.** The burn does what it is for: it removes the flat-terrain failure (Arizona closes at -4.3 instead of a number that never settles) and gets basins to close, because the water is told where the channels are. It is **not a general improvement**: where the supplied network disagrees with what the DEM and the real ground do (NM, NY, PA), the burn can turn a result that happened to be right into a confident wrong one, and a basin that closes is no longer evidence that it is right. The depth matters (10 m made North Carolina +15 percent; 3 and 5 m did not), the network matters (this run burned every NHD stream, canal and artificial path), and a stream network is only as good as its source. The tool therefore keeps the burn opt-in, says in the reply that the basin follows the supplied lines, and the guidance is: use it where the DEM alone fails (flat, pond-rich or urban ground) or a published area disagrees; compare with and without when a published area exists; never read "closed" as "correct" when lines were burned. Only US lines were tried.
+
 ## What is NOT solved
 - **Arizona (Del Rio Springs): flagged, not solved.** The basin never closed up to 40 km (area still growing: 76, 336, 517, 563 km2). It is a flat, spring-fed valley where D8 on a surface model is known to fail; USGS's 105.9 km2 may also be a contributing area that excludes ground that does not drain to the gauge. The tool did not give a silent wrong answer: it says the basin is NOT confirmed whole, and it now refuses to send such a basin on to a peak-flow calculation. The number it returns is not usable.
 - **Flat and internally drained ground in general** is the weak case of this method.
