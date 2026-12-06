@@ -86,3 +86,24 @@ class TestTheCommittedStudy(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestInternationalRule(unittest.TestCase):
+    def cand(self, site, area, lat=51.0, lon=-1.0):
+        return {"site_no": site, "name": site, "area_km2": area, "lat": lat, "lon": lon}
+
+    def test_the_station_closest_to_104_km2_in_the_band_is_chosen_and_ties_go_to_the_lowest_id(self):
+        pick = hp.choose_by_area_km2([self.cand("A", 20), self.cand("B", 110), self.cand("C", 100), self.cand("D", 300), self.cand("E", 108)])
+        self.assertEqual(pick["site_no"], "C")
+        tie = hp.choose_by_area_km2([self.cand("B2", 100), self.cand("B1", 100)])
+        self.assertEqual(tie["site_no"], "B1")
+        self.assertIsNone(hp.choose_by_area_km2([self.cand("A", 20), self.cand("D", 300)]))
+
+    def test_stations_without_a_usable_area_or_position_are_skipped(self):
+        self.assertEqual(hp.choose_by_area_km2([self.cand("X", None), {"site_no": "Y", "area_km2": 100}, self.cand("Z", 90)])["site_no"], "Z")
+
+    def test_uk_regions_are_fixed_boxes(self):
+        self.assertEqual(hp.uk_region(57.18, -3.11), "UK-Scotland-north")
+        self.assertEqual(hp.uk_region(51.652, -3.332), "UK-Wales-west")
+        self.assertEqual(hp.uk_region(50.78, -3.257), "UK-England-south-west")
+        self.assertEqual(hp.uk_region(51.642, -0.461), "UK-England-midlands-east")

@@ -48,7 +48,7 @@ class TestSummary(unittest.TestCase):
         self.assertIn("do not estimate contamination", out["message"])
 
     def test_when_everything_found_is_old_the_reply_says_to_state_how_old(self):
-        out = sf.summarise_security("security_incidents", [pkg("x", "2023-03-01T00:00:00", org="ocha-ukraine")], 1, date(2026, 12, 5))
+        out = sf.summarise_security("security_incidents", [pkg("ukraine-security-incidents", "2023-03-01T00:00:00", org="ocha-ukraine")], 1, date(2026, 12, 5))
         self.assertIn("more than 24 months", out["staleness_warning"])
 
     def test_duplicates_and_records_without_a_name_are_dropped(self):
@@ -73,3 +73,16 @@ class TestTool(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTopicRelevance(unittest.TestCase):
+    def test_an_unrelated_dataset_that_matched_the_words_is_set_aside_for_publisher_free_topics(self):
+        pk = [{"name": "roads-sd", "title": "Sudan roads", "notes": "Road network lines.", "last_modified": "2026-11-01"},
+              {"name": "incidents-sd", "title": "Sudan security incidents 2026", "notes": "", "last_modified": "2026-11-01"}]
+        out = sf.summarise_security("security_incidents", pk, today=date(2026, 12, 6))
+        self.assertEqual([d["name"] for d in out["datasets"]], ["incidents-sd"])
+        self.assertIn("1 search result", out["set_aside"])
+
+    def test_with_nothing_relevant_the_reply_says_no_data(self):
+        out = sf.summarise_security("explosive_ordnance", [{"name": "roads", "title": "Roads", "notes": ""}])
+        self.assertTrue(out.get("no_data"))

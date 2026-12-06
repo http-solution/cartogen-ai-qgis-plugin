@@ -4431,7 +4431,7 @@
       "tests/test_watershed_tools_live.py::TestDelineateWatershedLive::test_a_bad_stream_layer_is_refused_in_plain_words"
     ],
     "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) with real National Hydrography lines on 24 USGS gauges (docs/validation/hydrology_stream_burn_2026-12-05.json, report section in HYDROLOGY_PORTABILITY_2026-12-04.md). Not seen in desktop QGIS on Windows; only US lines tested; the depth is a fixed cut, not a hydraulic correction.",
-    "hand_row": null
+    "hand_row": "C37-stream-burn"
   },
   {
     "id": "watershed-growing-window",
@@ -4451,7 +4451,7 @@
       "tests/test_watershed_growing.py::TestGrowing::test_a_carried_outlet_searches_further_out_until_it_drains_the_area_the_last_window_gave",
       "tests/test_hydrology_portability.py::TestTheCommittedStudy::test_every_committed_verdict_follows_the_fixed_rule"
     ],
-    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) on real Copernicus DEM data for eighteen USGS gauges (three sets of six, each frozen before its run): 15 of 18 pass, Arizona flagged, Montana +12.1 and Pennsylvania -17.2 percent misses (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md). Not seen in desktop QGIS on Windows; not tested outside the United States; basin size only, no discharge or depth validation.",
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) on real Copernicus DEM data for eighteen USGS gauges (three sets of six, each frozen before its run): 15 of 18 pass, Arizona flagged, Montana +12.1 and Pennsylvania -17.2 percent misses (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md). Not seen in desktop QGIS on Windows; not tested outside the United States; basin size only, no discharge or depth validation. Outside the US (12 stations, 6 Canadian provinces and 6 UK regions, rule fixed first): 7 within 10 percent, 1 flagged, 4 wrong, four of the five problem sites reported as confirmed whole; upland catchments within 6 percent, low-relief or modified ones unreliable (docs/validation/hydrology_portability_international_run_2026-12-06.json).",
     "hand_row": null
   }
 ]

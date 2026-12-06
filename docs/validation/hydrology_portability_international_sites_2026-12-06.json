@@ -1,0 +1,150 @@
+{
+ "rule": "per Canadian province (active Environment and Climate Change Canada station, DRAINAGE_AREA_GROSS) and per fixed UK region (UK National River Flow Archive, catchment-area): published area 25.9-207.2 km2 (10-80 sq mi), closest to 103.6 km2 (40 sq mi), ties by the lowest station id; chosen BEFORE any run",
+ "pass_band": "computed area within 10 percent of the published drainage area",
+ "sites": [
+  {
+   "state": "CA-BC",
+   "climate": "mountains and coast",
+   "site_no": "08KB006",
+   "name": "MULLER CREEK NEAR THE MOUTH",
+   "lat": 54.29677963256836,
+   "lon": -120.9774169921875,
+   "published_area_sqmi": 39.6,
+   "published_area_km2": 102.6,
+   "coord_datum": null,
+   "n_candidates": 102
+  },
+  {
+   "state": "CA-AB",
+   "climate": "prairie and foothills",
+   "site_no": "07BA003",
+   "name": "LOVETT RIVER NEAR THE MOUTH",
+   "lat": 52.999881744384766,
+   "lon": -116.65601348876952,
+   "published_area_sqmi": 40.3,
+   "published_area_km2": 104.5,
+   "coord_datum": null,
+   "n_candidates": 86
+  },
+  {
+   "state": "CA-ON",
+   "climate": "shield and lowland",
+   "site_no": "02FD003",
+   "name": "NORTH PENETANGORE RIVER AT KINCARDINE",
+   "lat": 44.17280960083008,
+   "lon": -81.63105773925781,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.1,
+   "coord_datum": null,
+   "n_candidates": 192
+  },
+  {
+   "state": "CA-QC",
+   "climate": "boreal",
+   "site_no": "02PC019",
+   "name": "AUX POMMES  (RIVIERE) A 1.6KM EN AVAL DE LA NOIRE",
+   "lat": 46.695831298828125,
+   "lon": -71.68888854980469,
+   "published_area_sqmi": 39.2,
+   "published_area_km2": 101.4,
+   "coord_datum": null,
+   "n_candidates": 41
+  },
+  {
+   "state": "CA-NS",
+   "climate": "maritime",
+   "site_no": "01DG003",
+   "name": "BEAVERBANK RIVER NEAR KINSAC",
+   "lat": 44.85110855102539,
+   "lon": -63.66389083862305,
+   "published_area_sqmi": 36.8,
+   "published_area_km2": 95.35,
+   "coord_datum": null,
+   "n_candidates": 14
+  },
+  {
+   "state": "CA-NL",
+   "climate": "oceanic boreal",
+   "site_no": "02ZK004",
+   "name": "LITTLE SALMONIER RIVER NEAR NORTH HARBOUR",
+   "lat": 47.121829986572266,
+   "lon": -53.731781005859375,
+   "published_area_sqmi": 39.7,
+   "published_area_km2": 102.8,
+   "coord_datum": null,
+   "n_candidates": 33
+  },
+  {
+   "state": "UK-Scotland-north",
+   "climate": "Scottish highlands",
+   "site_no": "11006",
+   "name": "Don at Culfork",
+   "lat": 57.18022,
+   "lon": -3.11016,
+   "published_area_sqmi": 39.9,
+   "published_area_km2": 103.4,
+   "coord_datum": null,
+   "n_candidates": 104
+  },
+  {
+   "state": "UK-Scotland-south",
+   "climate": "southern uplands",
+   "site_no": "84017",
+   "name": "Black Cart Water at Milliken Park",
+   "lat": 55.82523,
+   "lon": -4.53779,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.1,
+   "coord_datum": null,
+   "n_candidates": 82
+  },
+  {
+   "state": "UK-England-north",
+   "climate": "Pennines and Cumbria",
+   "site_no": "27076",
+   "name": "Bielby Beck at Thornton Lock",
+   "lat": 53.89047,
+   "lon": -0.84417,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.1,
+   "coord_datum": null,
+   "n_candidates": 134
+  },
+  {
+   "state": "UK-Wales-west",
+   "climate": "Welsh uplands",
+   "site_no": "57004",
+   "name": "Cynon at Abercynon",
+   "lat": 51.65209,
+   "lon": -3.33209,
+   "published_area_sqmi": 39.9,
+   "published_area_km2": 103.3,
+   "coord_datum": null,
+   "n_candidates": 83
+  },
+  {
+   "state": "UK-England-midlands-east",
+   "climate": "lowland east England",
+   "site_no": "39088",
+   "name": "Chess at Rickmansworth",
+   "lat": 51.64199,
+   "lon": -0.46126,
+   "published_area_sqmi": 40.5,
+   "published_area_km2": 105.0,
+   "coord_datum": null,
+   "n_candidates": 188
+  },
+  {
+   "state": "UK-England-south-west",
+   "climate": "south-west England",
+   "site_no": "45008",
+   "name": "Otter at Fenny Bridges",
+   "lat": 50.77995,
+   "lon": -3.2573,
+   "published_area_sqmi": 40.2,
+   "published_area_km2": 104.2,
+   "coord_datum": null,
+   "n_candidates": 68
+  }
+ ]
+}

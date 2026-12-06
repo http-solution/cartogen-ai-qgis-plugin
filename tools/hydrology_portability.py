@@ -68,6 +68,83 @@ def select(states=None, target=TARGET_SQMI):
             "pass_band": f"computed area within {PASS_PERCENT:g} percent of the published drainage area", "sites": sites}
 
 
+# Outside the United States (audit 2026-12-05: "validated at US sites only"). Same rule, same pass band, other countries' own published drainage areas: Environment and Climate Change Canada's
+# hydrometric stations (DRAINAGE_AREA_GROSS) in six provinces and the UK National River Flow Archive (catchment-area) in six regions. The rule is fixed before any run.
+CANADA_PROVINCES = {"BC": "mountains and coast", "AB": "prairie and foothills", "ON": "shield and lowland", "QC": "boreal", "NS": "maritime", "NL": "oceanic boreal"}
+UK_REGIONS = {
+    "UK-Scotland-north": "Scottish highlands", "UK-Scotland-south": "southern uplands", "UK-England-north": "Pennines and Cumbria", "UK-Wales-west": "Welsh uplands",
+    "UK-England-midlands-east": "lowland east England", "UK-England-south-west": "south-west England",
+}
+
+
+def uk_region(lat, lon):
+    """The UK region of a point by fixed boxes (the boxes are part of the rule). Pure."""
+    if lat >= 56.0:
+        return "UK-Scotland-north"
+    if lat >= 54.9:
+        return "UK-Scotland-south"
+    if lat >= 53.4 and lon > -3.4:
+        return "UK-England-north"
+    if lon <= -2.9 and 51.3 <= lat < 53.4:
+        return "UK-Wales-west"
+    if lat < 51.3 and lon <= -2.0:
+        return "UK-England-south-west"
+    if 51.5 <= lat < 53.4 and lon > -1.8:
+        return "UK-England-midlands-east"
+    return None
+
+
+def choose_by_area_km2(candidates, target_km2=TARGET_SQMI * SQMI_TO_KM2, low_km2=LOW_SQMI * SQMI_TO_KM2, high_km2=HIGH_SQMI * SQMI_TO_KM2):
+    """The candidate (dicts with site_no, area_km2, lat, lon, name) whose published area is in the band and closest to the target, ties by the lowest site number, or None. Pure."""
+    ok = []
+    for c in candidates:
+        try:
+            a = float(c.get("area_km2"))
+            lat, lon = float(c["lat"]), float(c["lon"])
+        except (TypeError, ValueError, KeyError):
+            continue
+        if low_km2 <= a <= high_km2:
+            ok.append((abs(a - target_km2), str(c["site_no"]), a, lat, lon, c))
+    if not ok:
+        return None
+    _, site_no, a, lat, lon, c = sorted(ok, key=lambda x: (x[0], x[1]))[0]
+    return {"site_no": site_no, "name": c.get("name"), "lat": lat, "lon": lon, "published_area_sqmi": round(a / SQMI_TO_KM2, 1), "published_area_km2": round(a, 2), "coord_datum": c.get("datum"), "n_candidates": len(ok)}
+
+
+def _get_json(url):
+    with urllib.request.urlopen(url, timeout=120) as response:  # noqa: S310 - https URLs written in this file
+        return json.loads(response.read().decode())
+
+
+def select_international():
+    sites = []
+    stations = _get_json("https://api.weather.gc.ca/collections/hydrometric-stations/items?f=json&limit=5000&STATUS_EN=Active")
+    by_prov = {}
+    for f in stations.get("features", []):
+        pr = f.get("properties") or {}
+        coords = (f.get("geometry") or {}).get("coordinates") or [None, None]
+        if pr.get("PROV_TERR_STATE_LOC") in CANADA_PROVINCES and pr.get("DRAINAGE_AREA_GROSS") and coords[0] is not None:
+            by_prov.setdefault(pr["PROV_TERR_STATE_LOC"], []).append({"site_no": pr["STATION_NUMBER"], "name": pr["STATION_NAME"], "area_km2": pr["DRAINAGE_AREA_GROSS"], "lat": coords[1], "lon": coords[0]})
+    for prov, climate in CANADA_PROVINCES.items():
+        s = choose_by_area_km2(by_prov.get(prov, []))
+        if s:
+            sites.append({"state": "CA-" + prov, "climate": climate, **s})
+    uk = _get_json("https://nrfaapps.ceh.ac.uk/nrfa/ws/station-info?station=*&fields=id,name,catchment-area,latitude,longitude&format=json-object")
+    by_region = {}
+    for r in uk.get("data", []):
+        if r.get("catchment-area") and r.get("latitude") is not None and r.get("longitude") is not None:
+            region = uk_region(r["latitude"], r["longitude"])
+            if region:
+                by_region.setdefault(region, []).append({"site_no": r["id"], "name": r["name"], "area_km2": r["catchment-area"], "lat": r["latitude"], "lon": r["longitude"]})
+    for region, climate in UK_REGIONS.items():
+        s = choose_by_area_km2(by_region.get(region, []))
+        if s:
+            sites.append({"state": region, "climate": climate, **s})
+    return {"rule": "per Canadian province (active Environment and Climate Change Canada station, DRAINAGE_AREA_GROSS) and per fixed UK region (UK National River Flow Archive, catchment-area): published area 25.9-207.2 km2 "
+                    "(10-80 sq mi), closest to 103.6 km2 (40 sq mi), ties by the lowest station id; chosen BEFORE any run",
+            "pass_band": f"computed area within {PASS_PERCENT:g} percent of the published drainage area", "sites": sites}
+
+
 def run(sites_path, out_path):
     """Inside real QGIS only: the plugin's own tools on every site. Records the area, the window report and the tool's warnings."""
     from qgis.core import QgsApplication, QgsProject
@@ -82,6 +159,8 @@ def run(sites_path, out_path):
         QgsProject.instance().clear()
         dem = dem_tools.fetch_dem(lat=s["lat"], lon=s["lon"], radius_km=DEM_RADIUS_KM, output_path=str(work / f"dem_{s['site_no']}.tif"), output_name=f"dem_{s['site_no']}")
         rec["fetch_dem_ok"] = bool(dem.get("success"))
+        if not dem.get("success"):
+            rec["fetch_dem_error"] = dem.get("error")
         if dem.get("success"):
             w = watershed_tools.delineate_watershed(lat=s["lat"], lon=s["lon"], dem_layer=dem.get("layer_name"), layer_prefix=f"W{s['site_no']}")
             rec["delineate"] = {k: w.get(k) for k in ("success", "error", "measurements", "outlet", "window", "warnings", "measurements_status")}
@@ -116,6 +195,8 @@ def main(argv=None):
         opts = dict(zip(argv[1::2], argv[2::2], strict=False))
         states = dict.fromkeys(opts["--states"].split(","), "holdout") if "--states" in opts else None
         print(json.dumps(select(states, float(opts.get("--target", TARGET_SQMI))), indent=1))
+    elif argv[0] == "select-intl":
+        print(json.dumps(select_international(), indent=1))
     elif argv[0] == "run" and len(argv) == 3:
         run(argv[1], argv[2])
     elif argv[0] == "report" and len(argv) == 3:

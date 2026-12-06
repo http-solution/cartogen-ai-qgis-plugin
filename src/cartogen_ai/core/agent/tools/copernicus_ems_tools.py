@@ -239,6 +239,22 @@ def load_copernicus_ems_activation_network_phase(code=None, product_type=None, i
     return load_ems_network_with(_get_json, _download, code, product_type, include_vectors)
 
 
+def sld_is_safe(path, max_bytes=256 * 1024):
+    """True when a style file is a small, plain SLD: no DOCTYPE or ENTITY (external-entity reads) and no href to a web or file address (an SLD can name remote symbols or images that QGIS would then fetch from a
+    host the product never vouched for). A product's style that fails this is skipped and the layer keeps QGIS's default look. Audit 2026-12-05. Pure apart from reading the file."""
+    try:
+        if os.path.getsize(path) > max_bytes:
+            return False
+        with open(path, "rb") as f:
+            text = f.read().decode("utf-8", "replace").lower()
+    except OSError:
+        return False
+    if "<!doctype" in text or "<!entity" in text:
+        return False
+    # namespace and schemaLocation addresses (xmlns="http://www.opengis.net/sld") are ordinary in an SLD and are not fetched; an href that points off the file is what is refused
+    return not re.search(r"href\s*=\s*[\"']\s*(?:https?:|ftp:|file:|//|\\\\)", text)
+
+
 def extract_layers(zip_path, folder, limit=MAX_LAYERS):
     """([{'file', 'kind', 'name', 'sld'}], note) of the vector and raster layers inside a product zip, extracted into `folder`. Only .shp/.dbf/.shx/.prj/.cpg, .tif and .sld members are read, by plain
     names with no path (a member with a path or '..' is skipped), and the extracted size is capped. Areas of interest and image footprints are skipped (the activation's own area layer covers them). Pure
@@ -262,7 +278,7 @@ def extract_layers(zip_path, folder, limit=MAX_LAYERS):
                 if stem + sibling in members and (ext.lower() == ".shp" or sibling in (".tif", ".sld")):
                     z.extract(members[stem + sibling], folder)
             sld = os.path.join(folder, stem + ".sld")
-            layers.append({"file": os.path.join(folder, name), "kind": "raster" if ext.lower() == ".tif" else "vector", "name": stem, "sld": sld if os.path.exists(sld) else None})
+            layers.append({"file": os.path.join(folder, name), "kind": "raster" if ext.lower() == ".tif" else "vector", "name": stem, "sld": sld if os.path.exists(sld) and sld_is_safe(sld) else None})
     return layers, (f"{skipped} more layer(s) in the product were not loaded (limit {limit})" if skipped else None)
 
 

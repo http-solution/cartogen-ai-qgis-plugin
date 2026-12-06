@@ -150,3 +150,24 @@ class TestZip(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSldSafety(unittest.TestCase):
+    def _write(self, text):
+        import tempfile
+        fd, path = tempfile.mkstemp(suffix=".sld")
+        os.close(fd)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        self.addCleanup(os.remove, path)
+        return path
+
+    def test_an_ordinary_sld_with_namespace_addresses_is_kept(self):
+        self.assertTrue(ems.sld_is_safe(self._write('<StyledLayerDescriptor xmlns="http://www.opengis.net/sld" xmlns:xlink="http://www.w3.org/1999/xlink" xsi:schemaLocation="http://x/y.xsd"/>')))
+
+    def test_remote_references_entities_and_oversize_styles_are_skipped(self):
+        self.assertFalse(ems.sld_is_safe(self._write('<S><OnlineResource xlink:href="https://evil.example/s.png"/></S>')))
+        self.assertFalse(ems.sld_is_safe(self._write('<S><OnlineResource xlink:href="file:///etc/passwd"/></S>')))
+        self.assertFalse(ems.sld_is_safe(self._write('<!DOCTYPE s [<!ENTITY x SYSTEM "file:///etc/passwd">]><S/>')))
+        self.assertFalse(ems.sld_is_safe(self._write("<S>" + "a" * 300000 + "</S>")))
+        self.assertFalse(ems.sld_is_safe("/nonexistent/x.sld"))

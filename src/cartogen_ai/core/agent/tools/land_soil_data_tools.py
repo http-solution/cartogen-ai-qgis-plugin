@@ -213,6 +213,15 @@ def _count_classes(path, mask_layer):
     keywords=["land cover", "worldcover", "esa worldcover", "land use", "landcover", "cropland share", "built-up area share", "runoff cover", "vegetation cover of the basin"],
 )
 def fetch_worldcover(lat: float, lon: float, radius_km: float, mask_layer: str | None = None, output_path: str | None = None, output_name: str | None = None):
+    prep = worldcover_prepare(lat, lon, radius_km, mask_layer, output_path)
+    if prep.get("error"):
+        return prep
+    return worldcover_finish(prep, worldcover_download(prep), mask_layer, output_name)
+
+
+def worldcover_prepare(lat, lon, radius_km, mask_layer=None, output_path=None):
+    """Step 1 of 3, main thread and fast: the window (the mask polygon's own extent when one is named) and the output path. Split from the download so the orchestrator can run the
+    download off the GUI thread (audit 2026-12-05: a 20 km window fetched 10 m tiles over the network with QGIS frozen)."""
     if not QGIS_AVAILABLE:
         return {"error": "QGIS not available"}
     if mask_layer:
@@ -222,17 +231,25 @@ def fetch_worldcover(lat: float, lon: float, radius_km: float, mask_layer: str |
         plan, err = _plan(lat, lon, radius_km)
     if err or plan is None:
         return {"error": err or "The window could not be planned."}
-    try:
-        from osgeo import gdal
-    except ImportError:
-        return {"error": "GDAL python bindings are not available."}
-    found, missing = _open_tiles(plan["tiles"])
-    if not found:
-        return {"error": "No WorldCover tile answers for this area (open sea has none) or the data host could not be reached. Check the area and the network connection."}
     path = resolve_output_path(output_path) if output_path else None
     if not path:
         import tempfile
         path = os.path.join(tempfile.mkdtemp(prefix="cartogen_worldcover_"), "worldcover_2021.tif")
+    return {"plan": plan, "path": path}
+
+
+def worldcover_download(prep):
+    """Step 2 of 3, GDAL only (no QGIS objects), safe on a worker thread: open the tiles and write the window."""
+    if prep.get("error"):
+        return prep
+    try:
+        from osgeo import gdal
+    except ImportError:
+        return {"error": "GDAL python bindings are not available."}
+    plan, path = prep["plan"], prep["path"]
+    found, missing = _open_tiles(plan["tiles"])
+    if not found:
+        return {"error": "No WorldCover tile answers for this area (open sea has none) or the data host could not be reached. Check the area and the network connection."}
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     box = plan["box"]
     try:
@@ -245,6 +262,16 @@ def fetch_worldcover(lat: float, lon: float, radius_km: float, mask_layer: str |
         out = vrt = None
     except Exception as e:      # any GDAL failure is reported with its own text
         return {"error": f"Downloading the land-cover window failed: {e}"}
+    return {"missing": missing, "cols": cols, "rows": rows}
+
+
+def worldcover_finish(prep, dl, mask_layer=None, output_name=None):
+    """Step 3 of 3, main thread: add the layer, style it, count the classes."""
+    if prep.get("error"):
+        return prep
+    if dl.get("error"):
+        return dl
+    plan, path, missing, cols, rows = prep["plan"], prep["path"], dl["missing"], dl["cols"], dl["rows"]
     name = output_name or "ESA WorldCover 2021"
     layer = QgsRasterLayer(path, name)
     if not layer.isValid():

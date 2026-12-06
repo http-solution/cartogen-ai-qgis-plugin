@@ -106,3 +106,24 @@ USGS's own basin outlines for the two gauges (NLDI service, `nldi_basin_*.json` 
 - **Eighteen sites, one country.** All are USGS gauges in the United States because that is where an independent published area is easy to get. Outside it, this has not been tested; the Copernicus DEM and the method are global, but only US sites have been checked here.
 - **Size only.** This checks the basin area. It says nothing about discharge, stage or flood depth: the hydraulic model (`calculate_water_surface_profile`) has not been validated against HEC-RAS or a gauge, and a surface model such as Copernicus GLO-30 shows the water surface, not the channel bed, so in-bank hydraulics cannot come from it.
 - **Resolution cost.** Larger basins are analysed on coarser cells (about 60 to 120 m). The five passes were within 2.4 percent at that resolution, but the boundary and the flow path are less precise, and the reply says so.
+
+## Outside the United States (2026-12-06)
+
+Fixed before the run (`hydrology_portability_international_sites_2026-12-06.json`, committed first): one station per Canadian province (BC, AB, ON, QC, NS, NL; Environment and Climate Change Canada, gross drainage area) and per fixed UK region (six; UK National River Flow Archive catchment area), the same band (25.9 to 207.2 km2) and target (103.6 km2) as the US study, same pass band of 10 percent, the tool exactly as merged, nothing adjusted afterwards. Results: `hydrology_portability_international_run_2026-12-06.json`.
+
+| Station | Region | Published km2 | Computed km2 | Error | Confirmed whole | Verdict |
+|---|---|---|---|---|---|---|
+| 08KB006 | CA-BC | 102.6 | 107.2 | +4.5 | yes | pass |
+| 07BA003 | CA-AB | 104.5 | 101.7 | -2.7 | yes | pass |
+| 02FD003 | CA-ON | 103.1 | 179.1 | +73.7 | yes | **fail** |
+| 02PC019 | CA-QC | 101.4 | 6.6 | -93.5 | yes | **fail** |
+| 01DG003 | CA-NS | 95.35 | 51.0 | -46.5 | yes | **fail** |
+| 02ZK004 | CA-NL | 102.8 | 106.0 | +3.1 | yes | pass |
+| 11006 | UK Scotland north | 103.4 | 100.9 | -2.4 | yes | pass |
+| 84017 | UK Scotland south | 103.1 | 104.2 | +1.1 | yes | pass |
+| 27076 | UK England north | 103.1 | 15.8 | -84.7 | no | flagged |
+| 57004 | UK Wales west | 103.3 | 106.9 | +3.5 | yes | pass |
+| 39088 | UK England midlands/east | 105.0 | 579.4 | +451.8 | yes | **fail** |
+| 45008 | UK England south-west | 104.2 | 109.6 | +5.2 | yes | pass |
+
+**Honest reading.** 7 of 12 within 10 percent (US: 15 of 18, then 20 of 24 with the burn); one flagged by the tool itself as not confirmed whole; four wrong, and **four of the five problem sites were reported as confirmed whole** (three outright misses: Ontario, Quebec, Nova Scotia, plus the English midlands site), which is the dangerous kind because the tool's own check did not catch them. The upland and hilly sites (BC, AB, NL, Scotland, Wales, south-west England) are all within 6 percent. The four misses are small, low-relief or modified catchments (a lake-shore stream in Ontario, a small Quebec stream, a Nova Scotia site, the Chess in the Chilterns/Thames edge with chalk groundwater and a canal nearby). Causes were not investigated: the stream-burn option was not tried here, because no UK or Canadian hydrography was loaded. So: the tool is credible on defined-valley terrain in these countries and unreliable on low-relief or modified ones, and a size from it needs the published area beside it wherever one exists. No tool change was made.

@@ -15,7 +15,6 @@ TOOLS = Path(__file__).resolve().parents[1] / "src" / "cartogen_ai" / "core" / "
 COSMETIC = "styling or output naming only; the callee's default is the intended look"
 # (composite, called tool, parameter) -> why the composite does not pass it on. Nothing here changes a number in the answer.
 INTENTIONALLY_FIXED = {
-    ("fetch_worldcover", "apply_land_cover_look", "field"): "the look is applied to a raster the tool has just written, which has no field; field is for vector layers",
     ("calculate_population_in_need", "estimate_population_exposure", "output_layer_name"): "the exposure result is read, not kept as a layer",
     ("population_access_gap", "estimate_population_exposure", "output_layer_name"): "the exposure result is read, not kept as a layer",
     ("calculate_damage_exposure_severity", "calculate_raster_change_detection", "align_to_first"): "the callee's default alignment is the intended one for a before/after pair",

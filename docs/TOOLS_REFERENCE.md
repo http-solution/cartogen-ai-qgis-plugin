@@ -2845,7 +2845,7 @@ Get the soil texture at a point from ISRIC SoilGrids (250 m, global, free, no ke
 | `lon` | number | yes |  |
 | `depths` | array[string] | no | Some of 0-5cm, 5-15cm, 15-30cm, 30-60cm, 60-100cm, 100-200cm (default the first four). |
 
-### `fetch_worldcover`
+### `fetch_worldcover` _(two-phase)_
 
 Download a window of ESA WorldCover 2021 land cover (10 m, 11 classes: tree cover, shrubland, grassland, cropland, built-up, bare, snow, water, wetland, mangroves, moss) around a point and add it to the project in the official colours. Free, no key; global between 60 S and 84 N. Give lat, lon and radius_km (at most 20). Optional mask_layer: the name of a polygon layer (a delineated basin) to count the class shares INSIDE (the window is then that layer's own extent, lat/lon/radius_km only locate it, and the reply says what percent of the polygon the window reaches); otherwise they are counted over the whole window. The reply gives the area and share of each class. It is a satellite classification (about 75 to 77 percent accurate overall, per ESA's validation), and it does NOT give a curve number or runoff coefficient: those need the engineer's table for the soil group and cover.
 
