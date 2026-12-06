@@ -4444,6 +4444,8 @@
       "tools/hydrology_portability.py"
     ],
     "guards": [
+      "tests/test_watershed_growing.py::TestReferenceArea::test_the_stream_cell_whose_basin_matches_the_reference_is_chosen_not_the_biggest_one",
+      "tests/test_watershed_growing.py::TestReferenceArea::test_with_no_cell_near_the_reference_the_current_outlet_is_kept",
       "tests/test_watershed_growing.py::TestGrowing::test_a_small_first_window_cuts_the_basin_and_growth_recovers_it",
       "tests/test_watershed_growing.py::TestGrowing::test_a_basin_is_not_called_closed_until_a_larger_window_agrees",
       "tests/test_watershed_growing.py::TestNextStep::test_a_basin_that_did_not_close_is_never_sent_on_to_a_peak_flow",
@@ -4451,7 +4453,7 @@
       "tests/test_watershed_growing.py::TestGrowing::test_a_carried_outlet_searches_further_out_until_it_drains_the_area_the_last_window_gave",
       "tests/test_hydrology_portability.py::TestTheCommittedStudy::test_every_committed_verdict_follows_the_fixed_rule"
     ],
-    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) on real Copernicus DEM data for eighteen USGS gauges (three sets of six, each frozen before its run): 15 of 18 pass, Arizona flagged, Montana +12.1 and Pennsylvania -17.2 percent misses (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md). Not seen in desktop QGIS on Windows; not tested outside the United States; basin size only, no discharge or depth validation. Outside the US (12 stations, 6 Canadian provinces and 6 UK regions, rule fixed first): 7 within 10 percent, 1 flagged, 4 wrong, four of the five problem sites reported as confirmed whole; upland catchments within 6 percent, low-relief or modified ones unreliable (docs/validation/hydrology_portability_international_run_2026-12-06.json).",
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) on real Copernicus DEM data for eighteen USGS gauges (three sets of six, each frozen before its run): 15 of 18 pass, Arizona flagged, Montana +12.1 and Pennsylvania -17.2 percent misses (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md). Not seen in desktop QGIS on Windows; not tested outside the United States; basin size only, no discharge or depth validation. Outside the US (12 stations, 6 Canadian provinces and 6 UK regions, rule fixed first): 7 within 10 percent, 1 flagged, 4 wrong, four of the five problem sites reported as confirmed whole; upland catchments within 6 percent, low-relief or modified ones unreliable (docs/validation/hydrology_portability_international_run_2026-12-06.json). Optional reference_area_km2 (a known gauge area): the outlet is chosen among stream cells within 1.5 km by it, and a basin that matches nothing is marked DOES NOT MATCH THE REFERENCE AREA and gets no design inputs; on the 12 non-US stations 8 within 10 percent, 4 flagged, none confidently wrong (areas that the reference chose are circular evidence); ungauged points unchanged.",
     "hand_row": null
   }
 ]

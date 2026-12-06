@@ -141,7 +141,36 @@ def upstream_cells(down, outlet_index):
     return queue
 
 
-def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=DEFAULT_MIN_ACCUMULATION, snap_mode="highest", keep_area_km2=None):
+REFERENCE_TOLERANCE = 0.10      # a basin within 10 percent of a known (published) area counts as the same basin: the pass band of the portability studies
+REFERENCE_SEARCH_M = 1500.0
+
+
+def pick_by_reference(acc, row, col, cell_km2, reference_km2, current_rc, min_accumulation=DEFAULT_MIN_ACCUMULATION, radius_m=REFERENCE_SEARCH_M, cell_m=30.0):
+    """(row, col, picked): the channel cell within `radius_m` of (row, col) whose drainage area is closest to `reference_km2`, ties toward the point, but only when it is within
+    REFERENCE_TOLERANCE of the reference and better than the current outlet; otherwise the current outlet, picked False. Pure.
+
+    Why (2026-12-06, four closed-and-wrong basins outside the US: Ontario +74, Quebec -94, Nova Scotia -47, English midlands +452 percent, all reported 'confirmed whole'): the tool cannot tell
+    which of several streams near a gauge is the gauged one. A person with a gauge knows its published drainage area; that is the one independent fact that says which cell is meant."""
+    np = _np()
+    h, w = acc.shape
+    radius = max(1, round(radius_m / max(cell_m, 1e-9)))
+    r0, r1, c0, c1 = max(0, row - radius), min(h, row + radius + 1), max(0, col - radius), min(w, col + radius + 1)
+    window = acc[r0:r1, c0:c1].astype(np.float64)
+    rr, cc = np.indices(window.shape)
+    dist = np.hypot(rr + r0 - row, cc + c0 - col)
+    err = np.abs(window * cell_km2 - reference_km2) / reference_km2
+    ok = (dist <= radius) & (window >= min_accumulation) & (err <= REFERENCE_TOLERANCE)
+    if not ok.any():
+        return current_rc[0], current_rc[1], False
+    cur_err = abs(float(acc[current_rc]) * cell_km2 - reference_km2) / reference_km2
+    score = np.where(ok, err + dist * 1e-4, np.inf)
+    k = int(np.argmin(score))
+    if err.ravel()[k] >= cur_err:
+        return current_rc[0], current_rc[1], False
+    return int(rr.ravel()[k] + r0), int(cc.ravel()[k] + c0), True
+
+
+def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=DEFAULT_MIN_ACCUMULATION, snap_mode="highest", keep_area_km2=None, reference_area_km2=None):
     """Delineate the basin draining to the point (row, col) of `dem` (2-D array of metres, NaN = no data; cell sizes dx_m, dy_m in metres).
 
     Returns a dict (see the keys below) or {"error": ...}. Pure."""
@@ -172,6 +201,14 @@ def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=D
             if acc2d[orow, ocol] >= floor:
                 break
             orow, ocol, moved_cells, on_channel = snap_to_channel(acc2d, row, col, radius * widen, min_accumulation, mode=snap_mode)
+    reference_picked = False
+    if reference_area_km2:
+        cell_km2 = dx_m * dy_m / 1e6
+        if abs(float(acc2d[orow, ocol]) * cell_km2 - reference_area_km2) / reference_area_km2 > REFERENCE_TOLERANCE:
+            prow, pcol, reference_picked = pick_by_reference(acc2d, row, col, cell_km2, reference_area_km2, (orow, ocol), min_accumulation, cell_m=min(dx_m, dy_m))
+            if reference_picked:
+                orow, ocol = prow, pcol
+                moved_cells, on_channel = math.hypot(orow - row, ocol - col), True
     outlet = orow * w + ocol
     cells = upstream_cells(down, outlet)
     mask = np.zeros(h * w, dtype=bool)
@@ -205,6 +242,7 @@ def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=D
         "requested_rc": (row, col),
         "snap_moved_m": moved_cells * min(dx_m, dy_m),
         "snapped_to_channel": on_channel,
+        "reference_picked": reference_picked,
         "outlet_accumulation_cells": int(acc2d[orow, ocol]),
         "longest_flow_path_m": length,
         "path_rc": path,                         # upstream end first, outlet last
@@ -351,7 +389,7 @@ def growth_radii(first_km, max_km):
     return radii
 
 
-def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, snap_radius_m=300.0, read_streams=None, burn_depth_m=0.0):
+def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, snap_radius_m=300.0, read_streams=None, burn_depth_m=0.0, reference_area_km2=None):
     """Delineate with a window that grows until the basin is closed, instead of one fixed window.
 
     Why (2026-12-04 portability study on six USGS gauges, areas published by USGS): with a fixed 8 km window, four of six sites were refused by the cell limit and the other two came out
@@ -389,7 +427,7 @@ def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, s
         snap_here = snap_radius_m if anchor is None else max(snap_radius_m, 1.5 * max(dx_m, dy_m) * factor)
         result = delineate(array, dx_m * factor, dy_m * factor, min(max((req_row - y0) // factor, 0), array.shape[0] - 1), min(max((req_col - x0) // factor, 0), array.shape[1] - 1),
                            snap_radius_m=snap_here, snap_mode="highest" if anchor is None else "nearest_main",
-                           keep_area_km2=previous_area)
+                           keep_area_km2=previous_area, reference_area_km2=reference_area_km2)
         if "error" in result:
             if last is not None:
                 attempts.append({"radius_km": radius_km, "stopped": result["error"]})

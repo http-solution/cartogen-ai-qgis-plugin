@@ -181,3 +181,30 @@ class TestNextStep(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(np is None, "numpy is not installed here")
+class TestReferenceArea(unittest.TestCase):
+    """A known (published) area picks the gauged stream among nearby ones, and says so when none matches."""
+
+    def _acc(self):
+        acc = np.ones((41, 41))
+        acc[20, 10:31] = np.arange(1, 22) * 10          # a stream along row 20, drainage growing to the east
+        acc[24, 10:31] = 600                            # a bigger parallel stream four cells south
+        return acc
+
+    def test_the_stream_cell_whose_basin_matches_the_reference_is_chosen_not_the_biggest_one(self):
+        acc = self._acc()
+        r, c, picked = wd.pick_by_reference(acc, 20, 20, 0.001, 0.1, (24, 20), min_accumulation=5, radius_m=300, cell_m=30)
+        self.assertTrue(picked)
+        self.assertAlmostEqual(acc[r, c] * 0.001, 0.1, delta=0.01)
+
+    def test_with_no_cell_near_the_reference_the_current_outlet_is_kept(self):
+        acc = self._acc()
+        r, c, picked = wd.pick_by_reference(acc, 20, 20, 0.001, 50.0, (24, 20), min_accumulation=5, radius_m=300, cell_m=30)
+        self.assertEqual((r, c, picked), (24, 20, False))
+
+    def test_a_current_outlet_already_within_tolerance_is_not_replaced(self):
+        acc = self._acc()
+        r, c, picked = wd.pick_by_reference(acc, 20, 20, 0.001, 0.6, (24, 20), min_accumulation=5, radius_m=300, cell_m=30)
+        self.assertEqual((r, c, picked), (24, 20, False))

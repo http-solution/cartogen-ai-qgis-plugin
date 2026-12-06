@@ -4271,6 +4271,7 @@ Delineate the watershed upstream of an outlet point on a DEM in the project and 
 | `layer_prefix` | string | no | Prefix for the new layers (default 'Watershed'). |
 | `stream_layer` | string | no | Optional: name of a LINE layer in the project holding the real stream network (national hydrography, or OpenStreetMap waterways from fetch_osm_features with key waterway). It is burned into the DEM before the flow directions are computed, so water follows the supplied lines. Use it where the DEM alone is unreliable (flat, urban or pond-rich ground, culverts) or a published area disagrees with the result. The reply states that it was used. |
 | `burn_depth_m` | number | no | How many metres are cut from the DEM along stream_layer (default 5, 1 to 50). A fixed cut, not a hydraulic correction. |
+| `reference_area_km2` | number | no | Optional: a drainage area you already know for this point (a gauge's published area), in km2. The outlet is then chosen, within 1.5 km of the point, as the stream cell whose basin is within 10 percent of it; if no cell is, the result is marked as NOT matching the reference and no design inputs are asked for. Use it for gauged points; it is a check, not independent proof of the basin's shape. |
 
 ## web_research_tools
 
