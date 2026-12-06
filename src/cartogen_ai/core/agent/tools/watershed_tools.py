@@ -338,8 +338,9 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
         return vl
 
     area = result["area_km2"]
-    add_layer("Polygon", f"{prefix} basin", "&field=area_km2:double&field=cells:integer&field=dem:string", basin_geom,
-              [round(area, 4), result["cells"], layer.name()], _style_basin)
+    basin_vl = add_layer("Polygon", f"{prefix} basin", "&field=area_km2:double&field=cells:integer&field=dem:string", basin_geom,
+                         [round(area, 4), result["cells"], layer.name()], _style_basin)
+    _record_request(basin_vl, result, lat_, lon_, snap_distance_m, radius_km)
     path_pts = [QgsPointXY(*xy(r, c)) for r, c in result["path_rc"]]
     add_layer("LineString", f"{prefix} longest flow path", "&field=length_m:double&field=H_m:double", QgsGeometry.fromPolylineXY(path_pts),
               [round(result["longest_flow_path_m"], 1), round(result["H_m"], 2)], _style_path)
@@ -386,6 +387,12 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
     elif not confirmed:
         out["measurements_status"] = "DOES NOT MATCH THE REFERENCE AREA: the basin may be the wrong stream or the surface model may misroute the water; not for design use"
     return out
+
+
+def _record_request(basin_layer, result, lat, lon, snap_m, radius_km):
+    """Store on the basin layer what check_watershed_second_surface needs to repeat this delineation on another surface."""
+    for key, value in (("closed", bool(result["growth"]["closed"])), ("lat", lat), ("lon", lon), ("snap_m", snap_m), ("radius_km", radius_km)):
+        basin_layer.setCustomProperty(f"cartogen/basin_{key}", str(value))
 
 
 def _reference_check(out, result, area, reference_area_km2):

@@ -33,6 +33,7 @@
    "title": "Basin and peak flow screening",
    "tools": [
     "delineate_watershed",
+    "check_watershed_second_surface",
     "extract_stream_network",
     "calculate_hand",
     "assess_watershed_hydrology_request",

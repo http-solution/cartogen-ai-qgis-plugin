@@ -5,6 +5,7 @@
     python tools/hydrology_portability.py select --target 25 --states GA,VT,OR,NM,MT,KY > holdout.json   (a second, different set: new states and a smaller target size)
     python tools/hydrology_portability.py run sites.json out.json  (inside real QGIS: runs the plugin's own fetch_dem and delineate_watershed)
     python tools/hydrology_portability.py run sites.json out.json --use-reference   (the same, giving each site's published area as reference_area_km2: a check, see delineate_watershed)
+    python tools/hydrology_portability.py run sites.json out.json --second-surface   (the same, then check_watershed_second_surface on each basin; recorded as second_surface)
     python tools/hydrology_portability.py report sites.json out.json   (a plain table)
 
 The rule is fixed BEFORE any run (docs/validation/hydrology_portability_sites_2026-12-04.json holds the sites it chose): for each of six states with very different terrain and climate, the
@@ -72,7 +73,8 @@ def select(states=None, target=TARGET_SQMI):
 
 # Outside the United States (audit 2026-12-05: "validated at US sites only"). Same rule, same pass band, other countries' own published drainage areas: Environment and Climate Change Canada's
 # hydrometric stations (DRAINAGE_AREA_GROSS) in six provinces and the UK National River Flow Archive (catchment-area) in six regions. The rule is fixed before any run.
-CANADA_PROVINCES = {"BC": "mountains and coast", "AB": "prairie and foothills", "ON": "shield and lowland", "QC": "boreal", "NS": "maritime", "NL": "oceanic boreal"}
+CANADA_PROVINCES = {"BC": "mountains and coast", "AB": "prairie and foothills", "ON": "shield and lowland", "QC": "boreal", "NS": "maritime", "NL": "oceanic boreal", "MB": "prairie and lake plain", "SK": "prairie", "NB": "maritime lowland"}
+FIRST_SIX_PROVINCES = ("BC", "AB", "ON", "QC", "NS", "NL")
 UK_REGIONS = {
     "UK-Scotland-north": "Scottish highlands", "UK-Scotland-south": "southern uplands", "UK-England-north": "Pennines and Cumbria", "UK-Wales-west": "Welsh uplands",
     "UK-England-midlands-east": "lowland east England", "UK-England-south-west": "south-west England",
@@ -118,7 +120,7 @@ def _get_json(url):
         return json.loads(response.read().decode())
 
 
-def select_international():
+def select_international(target_sqmi=TARGET_SQMI, provinces=FIRST_SIX_PROVINCES):
     sites = []
     stations = _get_json("https://api.weather.gc.ca/collections/hydrometric-stations/items?f=json&limit=5000&STATUS_EN=Active")
     by_prov = {}
@@ -127,8 +129,8 @@ def select_international():
         coords = (f.get("geometry") or {}).get("coordinates") or [None, None]
         if pr.get("PROV_TERR_STATE_LOC") in CANADA_PROVINCES and pr.get("DRAINAGE_AREA_GROSS") and coords[0] is not None:
             by_prov.setdefault(pr["PROV_TERR_STATE_LOC"], []).append({"site_no": pr["STATION_NUMBER"], "name": pr["STATION_NAME"], "area_km2": pr["DRAINAGE_AREA_GROSS"], "lat": coords[1], "lon": coords[0]})
-    for prov, climate in CANADA_PROVINCES.items():
-        s = choose_by_area_km2(by_prov.get(prov, []))
+    for prov, climate in ((k, v) for k, v in CANADA_PROVINCES.items() if k in provinces):
+        s = choose_by_area_km2(by_prov.get(prov, []), target_km2=target_sqmi * SQMI_TO_KM2)
         if s:
             sites.append({"state": "CA-" + prov, "climate": climate, **s})
     uk = _get_json("https://nrfaapps.ceh.ac.uk/nrfa/ws/station-info?station=*&fields=id,name,catchment-area,latitude,longitude&format=json-object")
@@ -139,7 +141,7 @@ def select_international():
             if region:
                 by_region.setdefault(region, []).append({"site_no": r["id"], "name": r["name"], "area_km2": r["catchment-area"], "lat": r["latitude"], "lon": r["longitude"]})
     for region, climate in UK_REGIONS.items():
-        s = choose_by_area_km2(by_region.get(region, []))
+        s = choose_by_area_km2(by_region.get(region, []), target_km2=target_sqmi * SQMI_TO_KM2)
         if s:
             sites.append({"state": region, "climate": climate, **s})
     return {"rule": "per Canadian province (active Environment and Climate Change Canada station, DRAINAGE_AREA_GROSS) and per fixed UK region (UK National River Flow Archive, catchment-area): published area 25.9-207.2 km2 "
@@ -147,7 +149,7 @@ def select_international():
             "pass_band": f"computed area within {PASS_PERCENT:g} percent of the published drainage area", "sites": sites}
 
 
-def run(sites_path, out_path, use_reference=False):
+def run(sites_path, out_path, use_reference=False, second_surface=False):
     """Inside real QGIS only: the plugin's own tools on every site. Records the area, the window report and the tool's warnings."""
     from qgis.core import QgsApplication, QgsProject
     app = QgsApplication([], True)
@@ -171,6 +173,10 @@ def run(sites_path, out_path, use_reference=False):
                 rec["computed_km2"] = w["measurements"]["watershed_area_km2"]
                 rec["error_percent"] = error_percent(rec["computed_km2"], s["published_area_km2"])
                 rec["basin_closed"] = w["window"]["basin_closed"]
+                if second_surface:
+                    from cartogen_ai.core.agent.tools import watershed_second_surface
+                    c = watershed_second_surface.check_watershed_second_surface(basin_layer=f"W{s['site_no']} basin")
+                    rec["second_surface"] = {k: c.get(k) for k in ("verdict", "first_km2", "second_km2", "difference_percent_of_larger", "reason", "error")}
         rec["verdict"] = verdict(rec)
         rec["seconds"] = round(time.time() - started, 1)
         results.append(rec)
@@ -201,9 +207,11 @@ def main(argv=None):
         states = dict.fromkeys(opts["--states"].split(","), "holdout") if "--states" in opts else None
         print(json.dumps(select(states, float(opts.get("--target", TARGET_SQMI))), indent=1))
     elif argv[0] == "select-intl":
-        print(json.dumps(select_international(), indent=1))
+        opts = dict(zip(argv[1::2], argv[2::2], strict=False))
+        provinces = tuple(opts["--provinces"].split(",")) if "--provinces" in opts else FIRST_SIX_PROVINCES
+        print(json.dumps(select_international(float(opts.get("--target", TARGET_SQMI)), provinces), indent=1))
     elif argv[0] == "run" and len(argv) in (3, 4):
-        run(argv[1], argv[2], use_reference=len(argv) == 4 and argv[3] == "--use-reference")
+        run(argv[1], argv[2], use_reference=len(argv) == 4 and argv[3] == "--use-reference", second_surface=len(argv) == 4 and argv[3] == "--second-surface")
     elif argv[0] == "report" and len(argv) == 3:
         print(report(argv[1], argv[2]))
     else:
