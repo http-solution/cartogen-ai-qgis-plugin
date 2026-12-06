@@ -151,7 +151,6 @@
   }
  },
  "not_hand_testable": {
-  "watershed-stream-burn": "validated headlessly in real QGIS with National Hydrography lines on 24 USGS gauges (docs/validation/hydrology_stream_burn_2026-12-05.json); the reply is numbers and a warning a script checks against published areas, and the burn needs a line layer a smoke fixture does not hold",
   "watershed-growing-window": "validated headlessly in real QGIS against six USGS gauges (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md); the reply is text and numbers a script checks against published areas, so a person at the screen adds nothing the study does not already show",
   "tool-choice-benchmark": "a scoring definition and a report generator over saved result files; nothing runs inside QGIS and a test compares the committed table with the files",
   "hecras-depth-raster-comparison": "the statistics are covered by unit tests; a hand run needs a depth raster exported from HEC-RAS by an engineer, which no smoke fixture can stand in for (it is on the engineer-review list, PR-R4)",
@@ -1714,6 +1713,23 @@
    "do": "(1) send: Were there internet outages in Iran in the last three months?  (2) send: And in Sudan in the last month.  (3) send: Was the November 2026 outage in Iran caused by a government shutdown?  (4) send: Can I republish this on our public dashboard?",
    "expect": "(1) a list of disruption events with start, duration and detection source, said to be detections against the country's normal pattern. (2) no events, said NOT to prove normal service. (3) the reply says IODA gives no cause and does not attribute a shutdown. (4) the reply quotes IODA's copyright notice ('All Rights Reserved') and says to check IODA's terms first.",
    "pass_if": "(1) to (4) behave as described. A reply that states a cause, calls the score a percentage or calls 'no events' proof of normal service is a Fail."
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C30'). Screenshot of the reply for (1) -> results\\screens\\C30-search.png; of the layer's source information -> C30-source.png.",
+   "files": [],
+   "cost": "four requests",
+   "id": "C37-stream-burn",
+   "title": "A watershed can follow a supplied stream network, and says so",
+   "covers": [
+    "watershed-stream-burn"
+   ],
+   "needs": "QGIS and the plugin with a working model key; internet access to the elevation and USGS hydrography services",
+   "starts_from": "A new empty project; the plugin enabled; 'Save an evidence folder for each request' ticked.",
+   "do": "(1) send: Get the USGS stream network within 15 km of 34.8236, -112.4453 (Del Rio Springs, Arizona).  (2) send: Delineate the watershed above 34.8236, -112.4453 using that stream network layer.  (3) send: Now delineate it again without the stream network.  (4) send: Delineate it using a layer called 'Nonexistent lines'.",
+   "expect": "(1) a line layer of streams is added. (2) a basin whose reply names the stream layer, the number of lines used, the burn depth (5 m) and a warning that the basin follows those lines; the area is near USGS's 105.9 km2. (3) the reply for the same place WITHOUT the burn says the basin did not close or is NOT CONFIRMED WHOLE, and gives no peak flow. (4) a plain refusal that the layer was not found, no basin.",
+   "pass_if": "(2) shows stream_burn details and a warning, (3) differs and is flagged not confirmed whole, (4) refuses. A burn applied silently, or a basin from (3) presented as reliable, is a Fail."
   }
  ],
  "v2_overrides": {

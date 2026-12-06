@@ -57,11 +57,13 @@ TOPICS = {
     "security_incidents": {
         "label": "Security incidents reported to the humanitarian coordination system", "query": "security incidents", "orgs": [],
         "provider": "OCHA country offices and others",
+        "must_any": ("security incident", "incidents", "attack", "violence", "access constraint", "access incident"),
         "handling": "Incidents reported to humanitarian coordination: often old on HDX (some country sets date from 2023), partial, and sensitive. Check the date first; show counts, not points.",
     },
     "explosive_ordnance": {
         "label": "Explosive ordnance and landmine contamination", "query": "explosive ordnance", "orgs": [],
         "provider": "UNMAS and mine-action authorities",
+        "must_any": ("explosive", "ordnance", "landmine", "land mine", "mine action", "unexploded", "uxo", "erw", "contamination"),
         "handling": "HDX holds almost no systematic open contamination data (2 related datasets on 2026-12-05). Where nothing is found, say there is no open source; do not estimate contamination or imply an area is clear.",
     },
 }
@@ -102,8 +104,19 @@ def summarise_security(topic, packages, total=None, today=None):
                      "archived": facts["archived"], "page_url": facts["page_url"], "load_with": f"load_hdx_resource(dataset='{item['name']}')"})
     rows.sort(key=lambda r: (r["archived"], r["months_since_data_change"] if r["months_since_data_change"] is not None else 10**6))
     spec = TOPICS[topic]
+    kept = rows
+    must = spec.get("must_any")
+    if must:
+        # a search with no publisher filter returns whatever matches the words anywhere (a road dataset that mentions "security incidents" once); keep only datasets whose own title or
+        # name carries a topic word, and say how many were set aside (audit 2026-12-05)
+        by_name = {i.get("name"): i for i in packages or [] if isinstance(i, dict)}
+        kept = [r for r in rows if any(w in (str(r["title"]) + " " + r["name"] + " " + str((by_name.get(r["name"]) or {}).get("notes") or "")[:400]).lower() for w in must)]
+    dropped = len(rows) - len(kept)
+    rows = kept
     out = {"success": True, "topic": topic, "label": spec["label"], "provider": spec["provider"], "datasets": rows[:8], "datasets_found": total if total is not None else len(rows),
            "handling": spec["handling"], "rules": list(GENERAL_RULES)}
+    if dropped:
+        out["set_aside"] = f"{dropped} search result(s) were set aside because neither their title nor their description mentions the topic."
     if not rows:
         out["no_data"] = True
         out["message"] = (f"HDX lists no {spec['label'].lower()} dataset for this search. Say so plainly; do not substitute another kind of data or estimate. " + spec["handling"])

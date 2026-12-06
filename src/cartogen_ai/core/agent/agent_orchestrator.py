@@ -101,7 +101,7 @@ MAX_FOUND_TOOLS_PER_CALL = 5
 MAX_FOUND_TOOLS_PER_TURN = 12
 
 TWO_PHASE_TOOLS = frozenset({
-    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource", "fetch_hapi_data", "load_copernicus_ems_activation", "fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines",
+    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource", "fetch_hapi_data", "load_copernicus_ems_activation", "fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines", "fetch_worldcover",
     "fetch_worldpop_population", "gemini_grounded_search", "openai_grounded_search",
     "fetch_nasa_active_fires", "fetch_nasa_eonet_events", "fetch_gdacs_disaster_alerts",
     "fetch_usgs_earthquakes", "fetch_ucdp_conflict_events", "find_incident_reports", "generate_situation_dashboard",
@@ -1559,6 +1559,17 @@ class CartogenAi:
             self._log_tool_success(name, filtered_args, res)
             return res
 
+        if name == "fetch_worldcover":
+            from .tools.land_soil_data_tools import worldcover_download, worldcover_finish, worldcover_prepare
+            prep = self._run_current_turn_on_main_thread(lambda a: worldcover_prepare(a["lat"], a["lon"], a["radius_km"], a["mask_layer"], a["output_path"]),
+                                                         {"lat": filtered_args.get("lat"), "lon": filtered_args.get("lon"), "radius_km": filtered_args.get("radius_km"),
+                                                          "mask_layer": filtered_args.get("mask_layer"), "output_path": filtered_args.get("output_path")})
+            dl = worldcover_download(prep)          # the tile download runs on this (worker) thread, not the GUI thread
+            res = self._run_current_turn_on_main_thread(lambda a: worldcover_finish(a["prep"], a["dl"], a["mask_layer"], a["output_name"]),
+                                                        {"prep": prep, "dl": dl, "mask_layer": filtered_args.get("mask_layer"), "output_name": filtered_args.get("output_name")})
+            self._log_tool_success(name, filtered_args, res)
+            return res
+
         if name == "fetch_nhd_flowlines":
             from .tools.us_hydrology_data_tools import add_flowlines_layer_main_thread_phase, fetch_nhd_flowlines_network_phase
             fetch_result = fetch_nhd_flowlines_network_phase(filtered_args.get("lat"), filtered_args.get("lon"), filtered_args.get("radius_km", 10),
@@ -2417,7 +2428,7 @@ class CartogenAi:
                 _duration_ms = int((time.monotonic() - _tool_start) * 1000)
                 # Put "this call did not run" into the data the model reasons over, not only
                 # in a rule it may not weigh (rc7 smoke test F03: it invented the missing rows).
-                tool_result = response_guard.annotate_not_run(tool_result)
+                tool_result = response_guard.mark_external_text(name, response_guard.annotate_not_run(tool_result))
                 is_error = tool_results.is_error(tool_result)
                 turn_tool_log.append((name, is_error, tool_results.error_of(tool_result)))
                 guard.record_call(name, arguments, is_error, tool_results.error_of(tool_result) or "",

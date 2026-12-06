@@ -4431,7 +4431,7 @@
       "tests/test_watershed_tools_live.py::TestDelineateWatershedLive::test_a_bad_stream_layer_is_refused_in_plain_words"
     ],
     "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) with real National Hydrography lines on 24 USGS gauges (docs/validation/hydrology_stream_burn_2026-12-05.json, report section in HYDROLOGY_PORTABILITY_2026-12-04.md). Not seen in desktop QGIS on Windows; only US lines tested; the depth is a fixed cut, not a hydraulic correction.",
-    "hand_row": null
+    "hand_row": "C37-stream-burn"
   },
   {
     "id": "watershed-growing-window",

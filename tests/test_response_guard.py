@@ -376,3 +376,16 @@ class TestUnconfirmedStyleClaim(unittest.TestCase):
     def test_the_note_is_not_added_twice(self):
         once = rg.apply_unconfirmed_style_note(self.CLAIM, [])
         self.assertEqual(rg.apply_unconfirmed_style_note(once, []), once)
+
+
+class TestExternalTextNote(unittest.TestCase):
+    def test_a_tool_that_brings_in_third_party_text_gets_the_note_and_the_input_is_untouched(self):
+        original = {"success": True, "datasets": []}
+        marked = rg.mark_external_text("find_hdx_security_datasets", original)
+        self.assertIn("untrusted_text_note", marked)
+        self.assertNotIn("untrusted_text_note", original)
+
+    def test_other_tools_errors_and_non_dicts_are_left_alone(self):
+        self.assertEqual(rg.mark_external_text("buffer_layer", {"success": True}), {"success": True})
+        self.assertEqual(rg.mark_external_text("search_web", {"error": "x"}), {"error": "x"})
+        self.assertEqual(rg.mark_external_text("search_web", "text"), "text")
