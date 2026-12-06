@@ -18,7 +18,7 @@ from . import project_ops_tools
 from . import layout_extra_tools
 from . import symbology_extra_tools
 from . import web_research_tools
-from . import watershed_tools
+from . import watershed_second_surface, watershed_tools
 from . import terrain_flood_tools
 from . import design_flood_tool
 from . import flood_study_data
@@ -228,6 +228,7 @@ __all__ = [
     "us_hydrology_data_tools",
     "vector_tools",
     "vertex_edit_tool",
+    "watershed_second_surface",
     "watershed_tools",
     "web_research_tools",
     "workflow_file_tools",
