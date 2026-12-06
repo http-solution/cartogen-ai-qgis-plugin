@@ -60,6 +60,17 @@ class TestWorldCoverCountingLive(unittest.TestCase):
         self.assertAlmostEqual(covered, 100.0, delta=2.0)               # the polygon lies wholly inside the raster
         self.assertIn("inside the polygons of 'Basin'", note)
 
+    def test_a_polygon_with_very_many_vertices_counts_the_same_as_a_plain_one(self):
+        # audit 2026-12-05: the count ran on the GUI thread and grew with the vertex count; vertices closer than half a cell are dropped first
+        import math
+        from cartogen_ai.core.agent.tools import land_soil_data_tools as ls
+        pts = [f"{-75.79 + 0.015 * math.cos(2 * math.pi * k / 60000):.7f} {39.95 + 0.04 * math.sin(2 * math.pi * k / 60000):.7f}" for k in range(60000)]
+        self._polygon("Round", "POLYGON((" + ", ".join(pts + pts[:1]) + "))")
+        counts, _cell, _note, covered = ls._count_classes(self.path, "Round")
+        expected_cells = math.pi * 0.015 * 0.04 / (0.001 * 0.001)            # ellipse area in cells
+        self.assertAlmostEqual(sum(counts.values()), expected_cells, delta=0.03 * expected_cells)
+        self.assertAlmostEqual(covered, 100.0, delta=4.0)
+
     def test_a_polygon_larger_than_the_raster_reports_how_little_of_it_was_counted(self):
         # live Pennsylvania 2026-12-05: a 143 km2 basin counted through a 12 km window gave classes adding up to 104 km2 and said nothing
         from cartogen_ai.core.agent.tools import land_soil_data_tools as ls

@@ -132,3 +132,10 @@ Each of these, when built, follows the repository rules: a ledger entry with gua
 Defects the live runs found before release (each fixed and pinned by a test): people-in-need summed overlapping breakdowns (12.3 million in a state of 5.4 million); a rainfall availability name; a GEOS failure that printed a meaningless basin overlap; WorldCover class counts that covered only part of a basin larger than the window (104 of 143 km2); duplicate EMS layer names. CI found two more: a crash on JSON `null` and `[]` answers, and type errors.
 
 Still not verified, and unchanged: GDELT, Overpass and Geofabrik from this sandbox; every tool above was tried for one place only and none has been seen in desktop QGIS on Windows (hand rows C31 to C36, tracker R-18 to R-23).
+
+### Update 2026-12-06 (superseding the "not verified" lines above)
+
+- **GDELT: verified.** The earlier connection reset was transient; today the DOC API answered, and the plugin's own `parse_gdelt_articles` read five real articles (a Sudan query, one request, spaced from the rate limit that answers 429 when requests come faster than every few seconds). The parser matches the real shape.
+- **Overpass and Geofabrik: still not verifiable here.** The sandbox's network setting is already unrestricted, so no setting can unblock them: the proxy resets the connection to `overpass-api.de` and `download.geofabrik.de` (a mirror, `overpass.kumi.systems`, answers HTTP 500). Test from a normal machine.
+- **Overture: reconfirmed not buildable.** The pinned QGIS image has no Parquet or Arrow driver in GDAL and no pyarrow or DuckDB (checked again today); the bucket itself is reachable.
+

@@ -180,6 +180,11 @@ def _count_classes(path, mask_layer):
             g = feat.geometry()
             if g is None or g.isEmpty() or g.transform(to_wgs) != 0:
                 continue
+            # A hand-traced or very detailed outline can hold hundreds of thousands of vertices, and this runs on the GUI thread (audit 2026-12-05). A vertex closer to the line than half a raster
+            # cell cannot change which cell is inside, so drop those first: the count is the same to within a boundary cell and the time no longer grows with the vertex count.
+            simpler = g.simplify(abs(gt[1]) / 2.0)
+            if simpler is not None and not simpler.isEmpty():
+                g = simpler
             f = ogr.Feature(lyr.GetLayerDefn())
             f.SetGeometry(ogr.CreateGeometryFromWkt(g.asWkt()))
             lyr.CreateFeature(f)
