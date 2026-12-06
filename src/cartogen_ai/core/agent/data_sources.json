@@ -382,6 +382,28 @@
    ]
   },
   {
+   "id": "terrain_tiles",
+   "label": "AWS Open Data Terrain Tiles (second elevation surface)",
+   "personas": [
+    "disaster_risk",
+    "engineering"
+   ],
+   "kind": "API",
+   "access": "open",
+   "licence": "composite of SRTM and national elevation models; attribution required (see the registry page); each reply names the source and the date",
+   "size_class": "variable",
+   "size_guard": null,
+   "egress_class": "area",
+   "egress_note": "the window around the basin's outlet is requested from AWS",
+   "hosts": [
+    "s3.amazonaws.com"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "check_watershed_second_surface"
+   ]
+  },
+  {
    "id": "usgs_water",
    "label": "USGS National Water Information System and NLDI (US)",
    "personas": [

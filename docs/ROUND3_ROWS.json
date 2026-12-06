@@ -79,6 +79,7 @@
   "C34-security-finder": "1 feature(s) never seen live (hdx-security-finder). Added 2026-12-05; not yet run.",
   "C35-ems": "1 feature(s) never seen live (copernicus-ems-tools). Added 2026-12-05; not yet run.",
   "C36-ioda": "1 feature(s) never seen live (ioda-internet-outage-events). Added 2026-12-05; not yet run.",
-  "C37-stream-burn": "1 feature(s) never seen live (watershed-stream-burn). Added 2026-12-06; not yet run."
+  "C37-stream-burn": "1 feature(s) never seen live (watershed-stream-burn). Added 2026-12-06; not yet run.",
+  "C38-second-surface": "1 feature(s) never seen live (watershed-second-surface-check). Added 2026-12-06; not yet run."
  }
 }

@@ -109,6 +109,7 @@
   "usgs",
   "worldpop",
   "noaa_atlas14",
+  "terrain_tiles",
   "usgs_water",
   "usgs_nhd",
   "soilgrids",

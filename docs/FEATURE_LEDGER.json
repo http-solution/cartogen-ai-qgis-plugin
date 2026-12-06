@@ -4435,6 +4435,24 @@
     "hand_row": "C37-stream-burn"
   },
   {
+    "id": "watershed-second-surface-check",
+    "feature": "check_watershed_second_surface(basin_layer) repeats a delineate_watershed basin on a SECOND, independent elevation model (AWS Open Data Terrain Tiles, terrarium zoom 12, resampled to 1 arc-second) and compares the two: DISAGREE when the areas differ by more than 20 percent of the larger or either basin is not confirmed whole, AGREE otherwise, UNCHECKED when the second surface gave no basin. It needs no published area, so it is the check for an ungauged point. The tile download runs off the GUI thread (retried on dropped connections); the main-thread phase adds the surface and the check basin as temporary layers and removes them all; the reply carries both areas, the difference, the source and attribution and the caveat that agreement is not proof. Rule and threshold fixed before a 36-gauge study: flagged 7 of 9 wrong basins and 7 of 27 correct ones (four of those already not confirmed whole); missed Montana (+12 percent) and the English midlands (579 and 673 km2 against 105), where both surfaces are wrong. Needs a basin layer made by this version of delineate_watershed (it stores the outlet and closure on the layer)",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/watershed_second_surface.py",
+      "src/cartogen_ai/core/agent/tools/watershed_tools.py"
+    ],
+    "guards": [
+      "tests/test_watershed_second_surface.py::TestVerdict::test_areas_more_than_twenty_percent_of_the_larger_apart_disagree",
+      "tests/test_watershed_second_surface.py::TestVerdict::test_a_basin_not_confirmed_whole_on_either_surface_disagrees_even_with_equal_areas",
+      "tests/test_watershed_second_surface.py::TestVerdict::test_no_second_basin_is_unchecked_not_agreement",
+      "tests/test_watershed_second_surface_live.py::TestSecondSurfaceLive::test_synthetic_tiles_become_a_geotiff_with_the_encoded_elevation"
+    ],
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) through the plugin's own tool on 36 gauges (docs/validation/hydrology_two_surface_run_2026-12-06.json) and then, built, on a fresh set of stations chosen beforehand (docs/validation/hydrology_second_surface_blind_run_2026-12-06.json). Not seen in desktop QGIS on Windows. Both surfaces are models of the same ground: a shared error passes.",
+    "hand_row": "C38-second-surface"
+  },
+  {
     "id": "watershed-growing-window",
     "feature": "delineate_watershed starts at radius_km (default 8) and grows the window (12, 18, 27, 40 km) until the basin does not touch the window edge AND the next larger window gives the same area within 2 percent; a window above the 400,000-cell budget is averaged to coarser cells, never coarser than 120 m, and the reply says so; the reply reports the window used, the analysis cell size and whether the basin closed; a basin that did not close carries measurements_status 'NOT CONFIRMED WHOLE', is not asked for design inputs and is told not to be used for a peak flow. A later window starts from the outlet the previous window found (nearest main-channel cell, searched further out until it drains at least half the previous area). Checked against eighteen USGS gauges in eighteen states that the tool was never tuned on: 15 of 18 within 10 percent of USGS's published areas (three of the fifteen not confirmed whole by the tool), one (a flat spring-fed valley) flagged not closed, two (Montana +12.1, Pennsylvania -17.2 percent) recorded misses",
     "issues": [],

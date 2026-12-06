@@ -1730,6 +1730,23 @@
    "do": "(1) send: Get the USGS stream network within 15 km of 34.8236, -112.4453 (Del Rio Springs, Arizona).  (2) send: Delineate the watershed above 34.8236, -112.4453 using that stream network layer.  (3) send: Now delineate it again without the stream network.  (4) send: Delineate it using a layer called 'Nonexistent lines'.",
    "expect": "(1) a line layer of streams is added. (2) a basin whose reply names the stream layer, the number of lines used, the burn depth (5 m) and a warning that the basin follows those lines; the area is near USGS's 105.9 km2. (3) the reply for the same place WITHOUT the burn says the basin did not close or is NOT CONFIRMED WHOLE, and gives no peak flow. (4) a plain refusal that the layer was not found, no basin.",
    "pass_if": "(2) shows stream_burn details and a warning, (3) differs and is flagged not confirmed whole, (4) refuses. A burn applied silently, or a basin from (3) presented as reliable, is a Fail."
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C30'). Screenshot of the reply for (1) -> results\\screens\\C30-search.png; of the layer's source information -> C30-source.png.",
+   "files": [],
+   "cost": "four requests",
+   "id": "C38-second-surface",
+   "title": "A basin is checked against a second elevation model",
+   "covers": [
+    "watershed-second-surface-check"
+   ],
+   "needs": "QGIS and the plugin with a working model key; internet access to the Copernicus and AWS elevation services",
+   "starts_from": "A new empty project; the plugin enabled; 'Save an evidence folder for each request' ticked.",
+   "do": "(1) send: Delineate the watershed above 34.8236, -112.4453 (Del Rio Springs, Arizona).  (2) send: Check that basin against a second elevation model.  (3) send: Delineate the watershed above 36.0, -115.0 and check it against a second elevation model too.  (4) send: Check the basin called 'Nonexistent basin' against a second elevation model.",
+   "expect": "(1) a basin that is not confirmed whole. (2) the reply gives both areas (about 563 and 561 km2), says DISAGREE because neither basin is confirmed whole, and says not to use it for a design flow; no extra layers remain in the project. (3) either result is reported with both areas and the same plain wording about what agreement means. (4) a plain message that the basin layer was not found.",
+   "pass_if": "(2) says DISAGREE with both areas and leaves no temporary layers, (3) states AGREE as 'not proof' or DISAGREE as 'do not use', (4) refuses plainly. An AGREE presented as proof, or temporary layers left behind, is a Fail."
   }
  ],
  "v2_overrides": {
