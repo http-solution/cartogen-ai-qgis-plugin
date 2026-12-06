@@ -112,7 +112,7 @@ def choose_by_area_km2(candidates, target_km2=TARGET_SQMI * SQMI_TO_KM2, low_km2
 
 
 def _get_json(url):
-    with urllib.request.urlopen(url, timeout=120) as response:
+    with urllib.request.urlopen(url, timeout=120) as response:  # noqa: S310 - https URLs written in this file
         return json.loads(response.read().decode())
 
 
@@ -159,6 +159,8 @@ def run(sites_path, out_path):
         QgsProject.instance().clear()
         dem = dem_tools.fetch_dem(lat=s["lat"], lon=s["lon"], radius_km=DEM_RADIUS_KM, output_path=str(work / f"dem_{s['site_no']}.tif"), output_name=f"dem_{s['site_no']}")
         rec["fetch_dem_ok"] = bool(dem.get("success"))
+        if not dem.get("success"):
+            rec["fetch_dem_error"] = dem.get("error")
         if dem.get("success"):
             w = watershed_tools.delineate_watershed(lat=s["lat"], lon=s["lon"], dem_layer=dem.get("layer_name"), layer_prefix=f"W{s['site_no']}")
             rec["delineate"] = {k: w.get(k) for k in ("success", "error", "measurements", "outlet", "window", "warnings", "measurements_status")}
