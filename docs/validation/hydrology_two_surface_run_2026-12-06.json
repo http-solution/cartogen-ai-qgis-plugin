@@ -1,0 +1,827 @@
+[
+ {
+  "site": {
+   "state": "NC",
+   "climate": "humid hills",
+   "site_no": "03441000",
+   "name": "DAVIDSON RIVER NEAR BREVARD, NC",
+   "lat": 35.27305556,
+   "lon": -82.7058333,
+   "published_area_sqmi": 40.4,
+   "published_area_km2": 104.64,
+   "coord_datum": "NAD83",
+   "n_candidates": 94
+  },
+  "cop": {
+   "area": 104.5371,
+   "closed": true
+  },
+  "ter": {
+   "area": 105.0086,
+   "closed": true
+  },
+  "seconds": 39.5
+ },
+ {
+  "site": {
+   "state": "IA",
+   "climate": "flat plains",
+   "site_no": "05388310",
+   "name": "Waterloo Creek near Dorchester, IA",
+   "lat": 43.45108357,
+   "lon": -91.5051407,
+   "published_area_sqmi": 43.6,
+   "published_area_km2": 112.92,
+   "coord_datum": "NAD83",
+   "n_candidates": 37
+  },
+  "cop": {
+   "area": 113.718,
+   "closed": true
+  },
+  "ter": {
+   "area": 112.3942,
+   "closed": true
+  },
+  "seconds": 45.6
+ },
+ {
+  "site": {
+   "state": "AZ",
+   "climate": "arid",
+   "site_no": "09502900",
+   "name": "DEL RIO SPRINGS NEAR CHINO VALLEY, AZ",
+   "lat": 34.823614,
+   "lon": -112.445253,
+   "published_area_sqmi": 40.9,
+   "published_area_km2": 105.93,
+   "coord_datum": "NAD83",
+   "n_candidates": 27
+  },
+  "cop": {
+   "area": 563.3064,
+   "closed": false
+  },
+  "ter": {
+   "area": 561.4102,
+   "closed": false
+  },
+  "seconds": 39.0
+ },
+ {
+  "site": {
+   "state": "CO",
+   "climate": "mountains",
+   "site_no": "402114105350101",
+   "name": "BIG THOMPSON BL MORAINE PARK NR ESTES PARK, CO",
+   "lat": 40.3538611,
+   "lon": -105.5841389,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.08,
+   "coord_datum": "NAD83",
+   "n_candidates": 96
+  },
+  "cop": {
+   "area": 105.5223,
+   "closed": true
+  },
+  "ter": {
+   "area": 105.4296,
+   "closed": true
+  },
+  "seconds": 39.2
+ },
+ {
+  "site": {
+   "state": "WA",
+   "climate": "maritime humid",
+   "site_no": "12025700",
+   "name": "SKOOKUMCHUCK RIVER NEAR VAIL, WA",
+   "lat": 46.77260276,
+   "lon": -122.5940086,
+   "published_area_sqmi": 40.0,
+   "published_area_km2": 103.6,
+   "coord_datum": "NAD83",
+   "n_candidates": 76
+  },
+  "cop": {
+   "area": 102.9744,
+   "closed": true
+  },
+  "ter": {
+   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  },
+  "seconds": 44.5
+ },
+ {
+  "site": {
+   "state": "TX",
+   "climate": "subhumid",
+   "site_no": "08065925",
+   "name": "Nelson Ck at FM 247 nr Huntsville, TX",
+   "lat": 30.8222611,
+   "lon": -95.5946306,
+   "published_area_sqmi": 40.3,
+   "published_area_km2": 104.38,
+   "coord_datum": "NAD83",
+   "n_candidates": 134
+  },
+  "cop": {
+   "area": 102.4465,
+   "closed": true
+  },
+  "ter": {
+   "area": 104.2082,
+   "closed": true
+  },
+  "seconds": 37.5
+ },
+ {
+  "site": {
+   "state": "GA",
+   "climate": "holdout",
+   "site_no": "02392950",
+   "name": "NOONDAY CREEK AT HAWKINS STORE RD, NR WOODSTOCK,GA",
+   "lat": 34.0565833,
+   "lon": -84.5362778,
+   "published_area_sqmi": 25.5,
+   "published_area_km2": 66.04,
+   "coord_datum": "NAD83",
+   "n_candidates": 90
+  },
+  "cop": {
+   "area": 64.9621,
+   "closed": true
+  },
+  "ter": {
+   "area": 65.6191,
+   "closed": true
+  },
+  "seconds": 37.2
+ },
+ {
+  "site": {
+   "state": "VT",
+   "climate": "holdout",
+   "site_no": "01150900",
+   "name": "OTTAUQUECHEE RIVER NEAR WEST BRIDGEWATER, VT",
+   "lat": 43.62229069,
+   "lon": -72.7589899,
+   "published_area_sqmi": 23.4,
+   "published_area_km2": 60.61,
+   "coord_datum": "NAD83",
+   "n_candidates": 19
+  },
+  "cop": {
+   "area": 55.7841,
+   "closed": true
+  },
+  "ter": {
+   "area": 61.4213,
+   "closed": true
+  },
+  "seconds": 44.2
+ },
+ {
+  "site": {
+   "state": "OR",
+   "climate": "holdout",
+   "site_no": "14200100",
+   "name": "DRIFT CREEK NEAR SILVERTON, OR",
+   "lat": 44.97680556,
+   "lon": -122.830111,
+   "published_area_sqmi": 25.0,
+   "published_area_km2": 64.75,
+   "coord_datum": "NAD83",
+   "n_candidates": 63
+  },
+  "cop": {
+   "area": 65.0365,
+   "closed": true
+  },
+  "ter": {
+   "area": 64.456,
+   "closed": true
+  },
+  "seconds": 50.3
+ },
+ {
+  "site": {
+   "state": "NM",
+   "climate": "holdout",
+   "site_no": "08252500",
+   "name": "COSTILLA CREEK ABOVE COSTILLA DAM, NM",
+   "lat": 36.8983611,
+   "lon": -105.2546667,
+   "published_area_sqmi": 25.1,
+   "published_area_km2": 65.01,
+   "coord_datum": "NAD83",
+   "n_candidates": 20
+  },
+  "cop": {
+   "area": 65.2352,
+   "closed": true
+  },
+  "ter": {
+   "area": 65.1015,
+   "closed": true
+  },
+  "seconds": 45.2
+ },
+ {
+  "site": {
+   "state": "MT",
+   "climate": "holdout",
+   "site_no": "12323840",
+   "name": "Lost Creek near Anaconda MT",
+   "lat": 46.161325,
+   "lon": -112.8937972,
+   "published_area_sqmi": 26.5,
+   "published_area_km2": 68.63,
+   "coord_datum": "NAD83",
+   "n_candidates": 30
+  },
+  "cop": {
+   "area": 76.9203,
+   "closed": true
+  },
+  "ter": {
+   "area": 78.9728,
+   "closed": true
+  },
+  "seconds": 49.3
+ },
+ {
+  "site": {
+   "state": "KY",
+   "climate": "holdout",
+   "site_no": "03293500",
+   "name": "M FK BEARGRASS CR AT LEXINGTON RD AT LOUISVILLE,KY",
+   "lat": 38.25034895,
+   "lon": -85.7166287,
+   "published_area_sqmi": 24.8,
+   "published_area_km2": 64.23,
+   "coord_datum": "NAD83",
+   "n_candidates": 51
+  },
+  "cop": {
+   "area": 65.1474,
+   "closed": true
+  },
+  "ter": {
+   "area": 64.2643,
+   "closed": true
+  },
+  "seconds": 48.3
+ },
+ {
+  "site": {
+   "state": "PA",
+   "climate": "holdout",
+   "site_no": "01480617",
+   "name": "West Branch Brandywine Creek at Modena, PA",
+   "lat": 39.9617734,
+   "lon": -75.8013341,
+   "published_area_sqmi": 55.0,
+   "published_area_km2": 142.45,
+   "coord_datum": "NAD83",
+   "n_candidates": 118
+  },
+  "cop": {
+   "area": 117.8996,
+   "closed": true
+  },
+  "ter": {
+   "area": 147.9833,
+   "closed": true
+  },
+  "seconds": 47.8
+ },
+ {
+  "site": {
+   "state": "WI",
+   "climate": "holdout",
+   "site_no": "04073468",
+   "name": "GREEN LAKE INLET AT CT HIGHWAY A NR GREEN LAKE, WI",
+   "lat": 43.82444444,
+   "lon": -88.9266667,
+   "published_area_sqmi": 53.5,
+   "published_area_km2": 138.56,
+   "coord_datum": "NAD83",
+   "n_candidates": 56
+  },
+  "cop": {
+   "area": 144.6219,
+   "closed": false
+  },
+  "ter": {
+   "area": 118.9669,
+   "closed": false
+  },
+  "seconds": 54.7
+ },
+ {
+  "site": {
+   "state": "CA",
+   "climate": "holdout",
+   "site_no": "10336610",
+   "name": "UPPER TRUCKEE RV AT SOUTH LAKE TAHOE, CA",
+   "lat": 38.9224078,
+   "lon": -119.9915706,
+   "published_area_sqmi": 54.9,
+   "published_area_km2": 142.19,
+   "coord_datum": "NAD83",
+   "n_candidates": 141
+  },
+  "cop": {
+   "area": 139.5679,
+   "closed": true
+  },
+  "ter": {
+   "area": 140.3245,
+   "closed": true
+  },
+  "seconds": 48.7
+ },
+ {
+  "site": {
+   "state": "OK",
+   "climate": "holdout",
+   "site_no": "07191322",
+   "name": "Saline Ck at CR 490 nr Kenwood, OK",
+   "lat": 36.311619,
+   "lon": -94.989214,
+   "published_area_sqmi": 57.14,
+   "published_area_km2": 147.99,
+   "coord_datum": "NAD83",
+   "n_candidates": 35
+  },
+  "cop": {
+   "area": 145.7937,
+   "closed": true
+  },
+  "ter": {
+   "area": 151.3776,
+   "closed": true
+  },
+  "seconds": 38.7
+ },
+ {
+  "site": {
+   "state": "ME",
+   "climate": "holdout",
+   "site_no": "01030350",
+   "name": "Wytopitlock Stream near Wytopitlock Maine",
+   "lat": 45.7086111,
+   "lon": -68.1580556,
+   "published_area_sqmi": 48.9,
+   "published_area_km2": 126.65,
+   "coord_datum": "NAD83",
+   "n_candidates": 10
+  },
+  "cop": {
+   "area": 128.0523,
+   "closed": false
+  },
+  "ter": {
+   "area": 127.5111,
+   "closed": true
+  },
+  "seconds": 46.9
+ },
+ {
+  "site": {
+   "state": "UT",
+   "climate": "holdout",
+   "site_no": "10133800",
+   "name": "EAST CANYON CREEK NEAR JEREMY RANCH, UT",
+   "lat": 40.75966979,
+   "lon": -111.5640912,
+   "published_area_sqmi": 57.2,
+   "published_area_km2": 148.15,
+   "coord_datum": "NAD83",
+   "n_candidates": 32
+  },
+  "cop": {
+   "area": 143.33,
+   "closed": false
+  },
+  "ter": {
+   "area": 148.8896,
+   "closed": true
+  },
+  "seconds": 42.5
+ },
+ {
+  "site": {
+   "state": "NY",
+   "climate": "holdout",
+   "site_no": "04245840",
+   "name": "SCRIBA CREEK NEAR CONSTANTIA NY",
+   "lat": 43.25980556,
+   "lon": -76.00277778,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.08,
+   "coord_datum": "NAD83",
+   "n_candidates": 112
+  },
+  "cop": {
+   "area": 100.8964,
+   "closed": false
+  },
+  "ter": {
+   "area": 115.0952,
+   "closed": false
+  },
+  "seconds": 51.2
+ },
+ {
+  "site": {
+   "state": "TN",
+   "climate": "holdout",
+   "site_no": "03430550",
+   "name": "MILL CREEK NEAR NOLENSVILLE, TN",
+   "lat": 36.00923625,
+   "lon": -86.7015087,
+   "published_area_sqmi": 40.53,
+   "published_area_km2": 104.97,
+   "coord_datum": "NAD83",
+   "n_candidates": 29
+  },
+  "cop": {
+   "area": 104.8262,
+   "closed": true
+  },
+  "ter": {
+   "area": 105.2894,
+   "closed": true
+  },
+  "seconds": 42.3
+ },
+ {
+  "site": {
+   "state": "MN",
+   "climate": "holdout",
+   "site_no": "05208010",
+   "name": "BALL CLUB RIVER NEAR BALL CLUB, MN",
+   "lat": 47.331833,
+   "lon": -93.892694,
+   "published_area_sqmi": 43.6,
+   "published_area_km2": 112.92,
+   "coord_datum": "NAD83",
+   "n_candidates": 10
+  },
+  "cop": {
+   "area": 143.7486,
+   "closed": false
+  },
+  "ter": {
+   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  },
+  "seconds": 33.2
+ },
+ {
+  "site": {
+   "state": "NV",
+   "climate": "holdout",
+   "site_no": "10322150",
+   "name": "MARYS CK AT CARLIN, NV",
+   "lat": 40.710473,
+   "lon": -116.1259112,
+   "published_area_sqmi": 45.4,
+   "published_area_km2": 117.59,
+   "coord_datum": "NAD83",
+   "n_candidates": 24
+  },
+  "cop": {
+   "area": 115.5252,
+   "closed": true
+  },
+  "ter": {
+   "error": "IncompleteRead: IncompleteRead(16923 bytes read, 94277 more expected)"
+  },
+  "seconds": 29.3
+ },
+ {
+  "site": {
+   "state": "NE",
+   "climate": "holdout",
+   "site_no": "06803510",
+   "name": "Little Salt Creek near Lincoln, Nebr.",
+   "lat": 40.893219,
+   "lon": -96.681672,
+   "published_area_sqmi": 43.6,
+   "published_area_km2": 112.92,
+   "coord_datum": "NAD83",
+   "n_candidates": 11
+  },
+  "cop": {
+   "area": 113.7716,
+   "closed": true
+  },
+  "ter": {
+   "area": 113.5763,
+   "closed": true
+  },
+  "seconds": 49.9
+ },
+ {
+  "site": {
+   "state": "VA",
+   "climate": "holdout",
+   "site_no": "03165000",
+   "name": "CHESTNUT CREEK AT GALAX, VA",
+   "lat": 36.6459613,
+   "lon": -80.9192444,
+   "published_area_sqmi": 39.4,
+   "published_area_km2": 102.05,
+   "coord_datum": "NAD83",
+   "n_candidates": 69
+  },
+  "cop": {
+   "area": 100.0158,
+   "closed": true
+  },
+  "ter": {
+   "area": 102.3202,
+   "closed": true
+  },
+  "seconds": 40.6
+ },
+ {
+  "site": {
+   "state": "CA-BC",
+   "climate": "mountains and coast",
+   "site_no": "08KB006",
+   "name": "MULLER CREEK NEAR THE MOUTH",
+   "lat": 54.29677963256836,
+   "lon": -120.9774169921875,
+   "published_area_sqmi": 39.6,
+   "published_area_km2": 102.6,
+   "coord_datum": null,
+   "n_candidates": 102
+  },
+  "cop": {
+   "area": 107.1827,
+   "closed": true
+  },
+  "ter": {
+   "area": 107.502,
+   "closed": true
+  },
+  "seconds": 55.5
+ },
+ {
+  "site": {
+   "state": "CA-AB",
+   "climate": "prairie and foothills",
+   "site_no": "07BA003",
+   "name": "LOVETT RIVER NEAR THE MOUTH",
+   "lat": 52.999881744384766,
+   "lon": -116.65601348876952,
+   "published_area_sqmi": 40.3,
+   "published_area_km2": 104.5,
+   "coord_datum": null,
+   "n_candidates": 86
+  },
+  "cop": {
+   "area": 101.6569,
+   "closed": true
+  },
+  "ter": {
+   "area": 108.6572,
+   "closed": true
+  },
+  "seconds": 58.3
+ },
+ {
+  "site": {
+   "state": "CA-ON",
+   "climate": "shield and lowland",
+   "site_no": "02FD003",
+   "name": "NORTH PENETANGORE RIVER AT KINCARDINE",
+   "lat": 44.17280960083008,
+   "lon": -81.63105773925781,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.1,
+   "coord_datum": null,
+   "n_candidates": 192
+  },
+  "cop": {
+   "area": 179.1224,
+   "closed": true
+  },
+  "ter": {
+   "area": 179.1551,
+   "closed": false
+  },
+  "seconds": 47.0
+ },
+ {
+  "site": {
+   "state": "CA-QC",
+   "climate": "boreal",
+   "site_no": "02PC019",
+   "name": "AUX POMMES  (RIVIERE) A 1.6KM EN AVAL DE LA NOIRE",
+   "lat": 46.695831298828125,
+   "lon": -71.68888854980469,
+   "published_area_sqmi": 39.2,
+   "published_area_km2": 101.4,
+   "coord_datum": null,
+   "n_candidates": 41
+  },
+  "cop": {
+   "area": 6.625,
+   "closed": true
+  },
+  "ter": {
+   "area": 4.5365,
+   "closed": true
+  },
+  "seconds": 41.6
+ },
+ {
+  "site": {
+   "state": "CA-NS",
+   "climate": "maritime",
+   "site_no": "01DG003",
+   "name": "BEAVERBANK RIVER NEAR KINSAC",
+   "lat": 44.85110855102539,
+   "lon": -63.66389083862305,
+   "published_area_sqmi": 36.8,
+   "published_area_km2": 95.35,
+   "coord_datum": null,
+   "n_candidates": 14
+  },
+  "cop": {
+   "area": 50.9709,
+   "closed": true
+  },
+  "ter": {
+   "area": 92.4396,
+   "closed": true
+  },
+  "seconds": 46.7
+ },
+ {
+  "site": {
+   "state": "CA-NL",
+   "climate": "oceanic boreal",
+   "site_no": "02ZK004",
+   "name": "LITTLE SALMONIER RIVER NEAR NORTH HARBOUR",
+   "lat": 47.121829986572266,
+   "lon": -53.731781005859375,
+   "published_area_sqmi": 39.7,
+   "published_area_km2": 102.8,
+   "coord_datum": null,
+   "n_candidates": 33
+  },
+  "cop": {
+   "area": 106.0188,
+   "closed": true
+  },
+  "ter": {
+   "area": 107.663,
+   "closed": true
+  },
+  "seconds": 49.6
+ },
+ {
+  "site": {
+   "state": "UK-Scotland-north",
+   "climate": "Scottish highlands",
+   "site_no": "11006",
+   "name": "Don at Culfork",
+   "lat": 57.18022,
+   "lon": -3.11016,
+   "published_area_sqmi": 39.9,
+   "published_area_km2": 103.4,
+   "coord_datum": null,
+   "n_candidates": 104
+  },
+  "cop": {
+   "area": 100.9251,
+   "closed": true
+  },
+  "ter": {
+   "area": 102.7907,
+   "closed": true
+  },
+  "seconds": 77.8
+ },
+ {
+  "site": {
+   "state": "UK-Scotland-south",
+   "climate": "southern uplands",
+   "site_no": "84017",
+   "name": "Black Cart Water at Milliken Park",
+   "lat": 55.82523,
+   "lon": -4.53779,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.1,
+   "coord_datum": null,
+   "n_candidates": 82
+  },
+  "cop": {
+   "area": 104.226,
+   "closed": true
+  },
+  "ter": {
+   "area": 114.1023,
+   "closed": true
+  },
+  "seconds": 68.3
+ },
+ {
+  "site": {
+   "state": "UK-England-north",
+   "climate": "Pennines and Cumbria",
+   "site_no": "27076",
+   "name": "Bielby Beck at Thornton Lock",
+   "lat": 53.89047,
+   "lon": -0.84417,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.1,
+   "coord_datum": null,
+   "n_candidates": 134
+  },
+  "cop": {
+   "area": 15.7576,
+   "closed": false
+  },
+  "ter": {
+   "area": 4.6598,
+   "closed": false
+  },
+  "seconds": 66.0
+ },
+ {
+  "site": {
+   "state": "UK-Wales-west",
+   "climate": "Welsh uplands",
+   "site_no": "57004",
+   "name": "Cynon at Abercynon",
+   "lat": 51.65209,
+   "lon": -3.33209,
+   "published_area_sqmi": 39.9,
+   "published_area_km2": 103.3,
+   "coord_datum": null,
+   "n_candidates": 83
+  },
+  "cop": {
+   "area": 106.8702,
+   "closed": true
+  },
+  "ter": {
+   "area": 300.8128,
+   "closed": true
+  },
+  "seconds": 60.8
+ },
+ {
+  "site": {
+   "state": "UK-England-midlands-east",
+   "climate": "lowland east England",
+   "site_no": "39088",
+   "name": "Chess at Rickmansworth",
+   "lat": 51.64199,
+   "lon": -0.46126,
+   "published_area_sqmi": 40.5,
+   "published_area_km2": 105.0,
+   "coord_datum": null,
+   "n_candidates": 188
+  },
+  "cop": {
+   "area": 579.4235,
+   "closed": true
+  },
+  "ter": {
+   "area": 673.0164,
+   "closed": true
+  },
+  "seconds": 58.4
+ },
+ {
+  "site": {
+   "state": "UK-England-south-west",
+   "climate": "south-west England",
+   "site_no": "45008",
+   "name": "Otter at Fenny Bridges",
+   "lat": 50.77995,
+   "lon": -3.2573,
+   "published_area_sqmi": 40.2,
+   "published_area_km2": 104.2,
+   "coord_datum": null,
+   "n_candidates": 68
+  },
+  "cop": {
+   "area": 109.6275,
+   "closed": true
+  },
+  "ter": {
+   "area": 110.2406,
+   "closed": true
+  },
+  "seconds": 53.9
+ }
+]
