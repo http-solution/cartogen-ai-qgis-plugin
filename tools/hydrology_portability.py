@@ -4,6 +4,7 @@
     python tools/hydrology_portability.py select > sites.json      (needs the internet; USGS NWIS site service)
     python tools/hydrology_portability.py select --target 25 --states GA,VT,OR,NM,MT,KY > holdout.json   (a second, different set: new states and a smaller target size)
     python tools/hydrology_portability.py run sites.json out.json  (inside real QGIS: runs the plugin's own fetch_dem and delineate_watershed)
+    python tools/hydrology_portability.py run sites.json out.json --use-reference   (the same, giving each site's published area as reference_area_km2: a check, see delineate_watershed)
     python tools/hydrology_portability.py report sites.json out.json   (a plain table)
 
 The rule is fixed BEFORE any run (docs/validation/hydrology_portability_sites_2026-12-04.json holds the sites it chose): for each of six states with very different terrain and climate, the
@@ -51,7 +52,8 @@ def verdict(record):
         return "refused"
     if abs(record["error_percent"]) <= PASS_PERCENT:
         return "pass"
-    return "flagged" if record.get("basin_closed") is False else "fail"
+    unmatched = str((record.get("delineate") or {}).get("measurements_status") or "").startswith("DOES NOT MATCH")
+    return "flagged" if (record.get("basin_closed") is False or unmatched) else "fail"
 
 
 def select(states=None, target=TARGET_SQMI):
@@ -145,7 +147,7 @@ def select_international():
             "pass_band": f"computed area within {PASS_PERCENT:g} percent of the published drainage area", "sites": sites}
 
 
-def run(sites_path, out_path):
+def run(sites_path, out_path, use_reference=False):
     """Inside real QGIS only: the plugin's own tools on every site. Records the area, the window report and the tool's warnings."""
     from qgis.core import QgsApplication, QgsProject
     app = QgsApplication([], True)
@@ -162,8 +164,9 @@ def run(sites_path, out_path):
         if not dem.get("success"):
             rec["fetch_dem_error"] = dem.get("error")
         if dem.get("success"):
-            w = watershed_tools.delineate_watershed(lat=s["lat"], lon=s["lon"], dem_layer=dem.get("layer_name"), layer_prefix=f"W{s['site_no']}")
-            rec["delineate"] = {k: w.get(k) for k in ("success", "error", "measurements", "outlet", "window", "warnings", "measurements_status")}
+            w = watershed_tools.delineate_watershed(lat=s["lat"], lon=s["lon"], dem_layer=dem.get("layer_name"), layer_prefix=f"W{s['site_no']}",
+                                                  reference_area_km2=s["published_area_km2"] if use_reference else None)
+            rec["delineate"] = {k: w.get(k) for k in ("success", "error", "measurements", "outlet", "window", "warnings", "measurements_status", "reference_check")}
             if w.get("success"):
                 rec["computed_km2"] = w["measurements"]["watershed_area_km2"]
                 rec["error_percent"] = error_percent(rec["computed_km2"], s["published_area_km2"])
@@ -178,6 +181,8 @@ def run(sites_path, out_path):
 
 def report(sites_path, out_path):
     results = json.loads(Path(out_path).read_text(encoding="utf-8"))
+    for r in results:
+        r["verdict"] = verdict(r)          # recomputed, so a file written before a rule change reads by the current rule
     lines = ["| Site | State | Published km2 | Computed km2 | Error | Basin closed | Verdict |", "|---|---|---|---|---|---|---|"]
     for r in results:
         s = r["site"]
@@ -197,8 +202,8 @@ def main(argv=None):
         print(json.dumps(select(states, float(opts.get("--target", TARGET_SQMI))), indent=1))
     elif argv[0] == "select-intl":
         print(json.dumps(select_international(), indent=1))
-    elif argv[0] == "run" and len(argv) == 3:
-        run(argv[1], argv[2])
+    elif argv[0] == "run" and len(argv) in (3, 4):
+        run(argv[1], argv[2], use_reference=len(argv) == 4 and argv[3] == "--use-reference")
     elif argv[0] == "report" and len(argv) == 3:
         print(report(argv[1], argv[2]))
     else:

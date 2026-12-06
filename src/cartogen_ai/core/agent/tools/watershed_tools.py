@@ -235,7 +235,8 @@ def _find_dem(name, lon, lat):
         "snap_distance_m": {"type": "number", "description": "How far the outlet may move onto the derived channel (default 300)."},
         "layer_prefix": {"type": "string", "description": "Prefix for the new layers (default 'Watershed')."},
         "stream_layer": {"type": "string", "description": "Optional: name of a LINE layer in the project holding the real stream network (national hydrography, or OpenStreetMap waterways from fetch_osm_features with key waterway). It is burned into the DEM before the flow directions are computed, so water follows the supplied lines. Use it where the DEM alone is unreliable (flat, urban or pond-rich ground, culverts) or a published area disagrees with the result. The reply states that it was used."},
-        "burn_depth_m": {"type": "number", "description": "How many metres are cut from the DEM along stream_layer (default 5, 1 to 50). A fixed cut, not a hydraulic correction."}},
+        "burn_depth_m": {"type": "number", "description": "How many metres are cut from the DEM along stream_layer (default 5, 1 to 50). A fixed cut, not a hydraulic correction."},
+        "reference_area_km2": {"type": "number", "description": "Optional: a drainage area you already know for this point (a gauge's published area), in km2. The outlet is then chosen, within 1.5 km of the point, as the stream cell whose basin is within 10 percent of it; if no cell is, the result is marked as NOT matching the reference and no design inputs are asked for. Use it for gauged points; it is a check, not independent proof of the basin's shape."}},
      "required": []},
     keywords=[
         "watershed", "catchment", "drainage basin", "basin area", "delineate the basin", "flow path", "stream length",
@@ -244,7 +245,7 @@ def _find_dem(name, lon, lat):
     ],
 )
 def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, return_period_years=None, radius_km=8, snap_distance_m=300,
-                        layer_prefix="Watershed", stream_layer=None, burn_depth_m=BURN_DEPTH_DEFAULT_M):
+                        layer_prefix="Watershed", stream_layer=None, burn_depth_m=BURN_DEPTH_DEFAULT_M, reference_area_km2=None):
     if not QGIS_AVAILABLE:
         return {"error": "QGIS not available"}
     outlet, err = parse_outlet(location, lat, lon)
@@ -255,6 +256,9 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
         radius_km = min(max(float(radius_km), 1.0), MAX_RADIUS_KM)
         snap_distance_m = min(max(float(snap_distance_m), 0.0), 2000.0)
         burn_depth_m = min(max(float(burn_depth_m), 1.0), BURN_DEPTH_MAX_M)
+        reference_area_km2 = float(reference_area_km2) if reference_area_km2 not in (None, "") else None
+        if reference_area_km2 is not None and not (0.01 <= reference_area_km2 <= 1_000_000):
+            return {"error": "reference_area_km2 must be a drainage area in km2 between 0.01 and 1,000,000."}
     except (TypeError, ValueError):
         return {"error": "radius_km, snap_distance_m and burn_depth_m must be numbers."}
     streams = None
@@ -300,7 +304,7 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
         if err:
             return {"error": err}
     result = wd.delineate_growing(read, (dataset.RasterXSize, dataset.RasterYSize), row, col, dx_m, dy_m, wd.growth_radii(radius_km, GROWTH_MAX_KM), MAX_CELLS,
-                                  snap_radius_m=snap_distance_m, read_streams=read_streams, burn_depth_m=burn_depth_m if streams is not None else 0.0)
+                                  snap_radius_m=snap_distance_m, read_streams=read_streams, burn_depth_m=burn_depth_m if streams is not None else 0.0, reference_area_km2=reference_area_km2)
     if "error" in result:
         return result
 
@@ -368,15 +372,35 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
         out["stream_burn"] = {"layer": streams.name(), "lines_used": stream_count, "depth_m": burn_depth_m, "cells_burned_in_last_window": result.get("burned_cells", 0)}
         out["warnings"].append(f"The stream layer '{streams.name()}' ({stream_count} lines) was burned {burn_depth_m:g} m into the DEM before the flow directions were computed, so the basin follows "
                                "those lines, not only the terrain. Its result is only as good as that network: check the lines against the area and the outlet you mean.")
+    confirmed = bool(result["growth"]["closed"])
+    if reference_area_km2:
+        confirmed = _reference_check(out, result, area, reference_area_km2) and confirmed
     if slope:
         tc = kirpich_tc_minutes(length_m, slope)
         out["time_of_concentration_kirpich_min"] = round(tc, 2)
-        if result["growth"]["closed"]:
+        if confirmed:
             out["design_inputs_needed"] = design_inputs_needed(tc, return_period_years)       # asked for only when the basin is whole
-    out["next_step"] = next_step_text(result["growth"]["closed"])
+    out["next_step"] = next_step_text(confirmed)
     if not result["growth"]["closed"]:
         out["measurements_status"] = "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size"
+    elif not confirmed:
+        out["measurements_status"] = "DOES NOT MATCH THE REFERENCE AREA: the basin may be the wrong stream or the surface model may misroute the water; not for design use"
     return out
+
+
+def _reference_check(out, result, area, reference_area_km2):
+    """Adds the reference check and its warning to `out`; True when the basin matches the reference."""
+    err_pct = (area - reference_area_km2) / reference_area_km2 * 100.0
+    matched = abs(err_pct) <= wd.REFERENCE_TOLERANCE * 100.0
+    out["reference_check"] = {"reference_km2": reference_area_km2, "computed_km2": round(area, 3), "error_percent": round(err_pct, 1), "matched": matched, "outlet_chosen_by_reference": bool(result.get("reference_picked"))}
+    if matched:
+        out["warnings"].append("The basin agrees with the reference area" + (", and the outlet was chosen among the stream cells near the point because its basin does" if result.get("reference_picked") else "")
+                               + ". The area is therefore not independent evidence; only the shape and the other measurements are the DEM's own.")
+        return True
+    out["warnings"].append(f"The basin ({area:.1f} km2) does NOT match the reference area ({reference_area_km2:g} km2, {err_pct:+.0f} percent), and no stream cell within {wd.REFERENCE_SEARCH_M:g} m of the point "
+                           "drains an area within 10 percent of it. Either the point is not on the gauged stream, the reference includes area the surface model does not see, or the surface model "
+                           "misroutes the water here. Do not use this basin for a design flow; say so.")
+    return False
 
 
 def _rect(x0, y0, x1, y1):
