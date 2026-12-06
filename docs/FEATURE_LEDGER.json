@@ -4358,6 +4358,7 @@
       "src/cartogen_ai/core/agent/data_sources.json"
     ],
     "guards": [
+      "tests/test_land_soil_data_tools_live.py::TestWorldCoverCountingLive::test_a_polygon_with_very_many_vertices_counts_the_same_as_a_plain_one",
       "tests/test_land_soil_data_tools.py::TestUsdaTexture::test_the_twelve_classes_at_canonical_points",
       "tests/test_land_soil_data_tools.py::TestSoilGrids::test_the_reply_says_it_is_a_texture_and_not_a_soil_group_and_cites_soilgrids",
       "tests/test_land_soil_data_tools.py::TestSoilGrids::test_grams_per_kilogram_become_percent_and_each_depth_gets_a_texture",
