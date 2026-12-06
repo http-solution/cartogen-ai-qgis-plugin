@@ -33,6 +33,7 @@
    "title": "Basin and peak flow screening",
    "tools": [
     "delineate_watershed",
+    "check_watershed_second_surface",
     "extract_stream_network",
     "calculate_hand",
     "assess_watershed_hydrology_request",
@@ -155,6 +156,7 @@
  "data_sources": [
   "geocoding",
   "noaa_atlas14",
+  "terrain_tiles",
   "usgs_water",
   "usgs_nhd",
   "soilgrids",

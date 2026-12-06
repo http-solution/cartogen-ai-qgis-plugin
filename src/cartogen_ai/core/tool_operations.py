@@ -143,6 +143,7 @@ TOOL_OPERATION_TYPES = {
     "get_usgs_peak_flows": READ,            # one read-only USGS request; adds no layer
     "fetch_usgs_gauges": CREATE,
     "fetch_usgs_basin_outline": CREATE,
+    "check_watershed_second_surface": READ,
     "fetch_nhd_flowlines": CREATE,
     "fetch_worldcover": CREATE,             # a downloaded land-cover raster added as a new layer; changes no existing layer
     "fetch_soilgrids_texture": READ,        # one read-only ISRIC request; adds no layer

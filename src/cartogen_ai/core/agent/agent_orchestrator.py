@@ -77,6 +77,14 @@ import contextlib
 # the BlockingQueuedConnection dispatch that every other tool needs for
 # main-thread PyQGIS safety. Routing these through it too would just freeze
 # the QGIS GUI for the duration of each request/render.
+def _second_surface_first_basin(basin_layer):
+    """Main thread: the outlet record of a basin layer, for the second-surface check's download. ({'lat','lon'}, or {'error'})."""
+    from qgis.core import QgsProject
+    from .tools.watershed_second_surface import _first_basin
+    first, err = _first_basin(QgsProject.instance(), basin_layer)
+    return {"error": err} if err else first
+
+
 NETWORK_ONLY_TOOLS = frozenset({
     "search_web", "geocode_and_enrich", "geocode_batch", "search_hdx_datasets", "find_hdx_official_datasets", "find_hdx_security_datasets", "find_copernicus_ems_activations", "fetch_internet_outage_events", "fetch_atlas14_rainfall", "get_usgs_peak_flows", "fetch_soilgrids_texture",
     "fetch_osm_features", "search_stac_satellite_imagery", "fetch_fts_funding_data",
@@ -101,7 +109,7 @@ MAX_FOUND_TOOLS_PER_CALL = 5
 MAX_FOUND_TOOLS_PER_TURN = 12
 
 TWO_PHASE_TOOLS = frozenset({
-    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource", "fetch_hapi_data", "load_copernicus_ems_activation", "fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines", "fetch_worldcover",
+    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource", "fetch_hapi_data", "load_copernicus_ems_activation", "fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines", "fetch_worldcover", "check_watershed_second_surface",
     "fetch_worldpop_population", "gemini_grounded_search", "openai_grounded_search",
     "fetch_nasa_active_fires", "fetch_nasa_eonet_events", "fetch_gdacs_disaster_alerts",
     "fetch_usgs_earthquakes", "fetch_ucdp_conflict_events", "find_incident_reports", "generate_situation_dashboard",
@@ -1556,6 +1564,18 @@ class CartogenAi:
             fetch_result = fetch_usgs_basin_outline_network_phase(filtered_args.get("site_no"))
             res = self._run_current_turn_on_main_thread(lambda a: add_basin_outline_layer_main_thread_phase(a["fetch_result"], a["layer_name"], a["compare_with"]),
                                                         {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name"), "compare_with": filtered_args.get("compare_with")})
+            self._log_tool_success(name, filtered_args, res)
+            return res
+
+        if name == "check_watershed_second_surface":
+            from .tools.watershed_second_surface import check_main_thread_phase, check_network_phase
+            first = self._run_current_turn_on_main_thread(lambda a: _second_surface_first_basin(a["basin_layer"]), {"basin_layer": filtered_args.get("basin_layer")})
+            if isinstance(first, dict) and first.get("error"):
+                self._log_tool_success(name, filtered_args, first)
+                return first
+            fetch_result = check_network_phase(first["lat"], first["lon"], filtered_args.get("radius_km", 30))      # the tile download runs on this (worker) thread
+            res = self._run_current_turn_on_main_thread(lambda a: check_main_thread_phase(a["fetch_result"], a["basin_layer"]),
+                                                        {"fetch_result": fetch_result, "basin_layer": filtered_args.get("basin_layer")})
             self._log_tool_success(name, filtered_args, res)
             return res
 
