@@ -4449,7 +4449,7 @@
       "tests/test_watershed_second_surface.py::TestVerdict::test_no_second_basin_is_unchecked_not_agreement",
       "tests/test_watershed_second_surface_live.py::TestSecondSurfaceLive::test_synthetic_tiles_become_a_geotiff_with_the_encoded_elevation"
     ],
-    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) through the plugin's own tool on 36 gauges (docs/validation/hydrology_two_surface_run_2026-12-06.json) and then, built, on a fresh set of stations chosen beforehand (docs/validation/hydrology_second_surface_blind_run_2026-12-06.json). Not seen in desktop QGIS on Windows. Both surfaces are models of the same ground: a shared error passes.",
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) through the plugin's own tool on 36 gauges (docs/validation/hydrology_two_surface_run_2026-12-06.json) and then, built, on a fresh set of stations chosen beforehand (docs/validation/hydrology_second_surface_blind_run_2026-12-06.json). Blind run of 27 new stations: 9 of 11 wrong basins flagged (three of them, Illinois, South Carolina and Ontario, were reported confirmed whole before), 2 of 16 correct basins flagged wrongly, Kansas (+19 percent) and British Columbia (+122 percent) missed because both surfaces agree. Not seen in desktop QGIS on Windows. Both surfaces are models of the same ground: a shared error passes.",
     "hand_row": "C38-second-surface"
   },
   {
