@@ -92,12 +92,15 @@ def flow_accumulation(filled, down):
     return np.array(acc, dtype=np.int64)
 
 
-def snap_to_channel(acc, row, col, radius_cells, min_accumulation=DEFAULT_MIN_ACCUMULATION, mode="highest"):
+def snap_to_channel(acc, row, col, radius_cells, min_accumulation=DEFAULT_MIN_ACCUMULATION, mode="highest", anchor_cells=None):
     """(row, col, moved_cells, on_channel): where the outlet goes within `radius_cells` of (row, col).
 
     mode "highest": the highest-accumulation cell, ties broken toward the original point (the first window, where the caller's coordinate may be off the channel).
     mode "nearest_main": the cell NEAREST to (row, col) among those holding at least half the largest accumulation in the circle. Used for the later, coarser windows of a growing
-    delineation, which already know the outlet: 'highest' would step one cell further downstream every window, and a plain re-snap can land on a tiny side channel. Pure."""
+    delineation, which already know the outlet: 'highest' would step one cell further downstream every window, and a plain re-snap can land on a tiny side channel.
+    `anchor_cells` (nearest_main only): the accumulation, in cells, the carried stream is expected to hold (half the previous window's area). When some cell in the circle holds it, the bar is the LOWER of
+    that and half the circle's largest accumulation, so a small gauged stream beside a larger river is kept instead of the river (England north 26013, 2026-12-07: the outlet was right at 12 km, 50 against 53
+    published, and jumped to a 164 km2 neighbour at 18 km). Pure."""
     np = _np()
     h, w = acc.shape
     r0, r1 = max(0, row - radius_cells), min(h, row + radius_cells + 1)
@@ -108,7 +111,10 @@ def snap_to_channel(acc, row, col, radius_cells, min_accumulation=DEFAULT_MIN_AC
     inside = dist <= radius_cells
     if mode == "nearest_main":
         values = np.where(inside, window, -1).astype(np.float64)
-        main = inside & (values >= 0.5 * values.max())
+        bar = 0.5 * values.max()
+        if anchor_cells is not None and anchor_cells <= values.max():
+            bar = min(bar, anchor_cells)
+        main = inside & (values >= bar)
         k = int(np.argmin(np.where(main, dist, np.inf)))
     else:
         score = np.where(inside, window, -1).astype(np.float64) - dist * 1e-6
@@ -141,6 +147,7 @@ def upstream_cells(down, outlet_index):
     return queue
 
 
+CREDIBLE_ANCHOR_CELLS = 200      # a carried outlet that drained fewer cells than this at the new resolution is not trusted as 'the stream'; the older, larger-stream rule applies
 REFERENCE_TOLERANCE = 0.10      # a basin within 10 percent of a known (published) area counts as the same basin: the pass band of the portability studies
 REFERENCE_SEARCH_M = 1500.0
 
@@ -192,7 +199,10 @@ def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=D
     down = flow_directions(filled, dx_m, dy_m)
     acc2d = flow_accumulation(filled, down).reshape(h, w)
     radius = max(0, round(snap_radius_m / min(dx_m, dy_m)))
-    orow, ocol, moved_cells, on_channel = snap_to_channel(acc2d, row, col, radius, min_accumulation, mode=snap_mode)
+    anchor_cells = None
+    if keep_area_km2 and snap_mode == "nearest_main" and keep_area_km2 * 1e6 / (dx_m * dy_m) >= CREDIBLE_ANCHOR_CELLS:
+        anchor_cells = 0.5 * keep_area_km2 * 1e6 / (dx_m * dy_m)          # only when the carried stream was a real channel (not the tiny side cell of the Montana holdout)
+    orow, ocol, moved_cells, on_channel = snap_to_channel(acc2d, row, col, radius, min_accumulation, mode=snap_mode, anchor_cells=anchor_cells)
     if keep_area_km2:
         # Carrying an outlet into a coarser window: the averaged channel can lie several cells from where it was. Look further out (up to 4x the distance) until the cell drains at least
         # half the area the previous window gave, so the outlet stays on the same stream instead of a side cell.
@@ -200,7 +210,7 @@ def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=D
         for widen in (2, 3, 4):
             if acc2d[orow, ocol] >= floor:
                 break
-            orow, ocol, moved_cells, on_channel = snap_to_channel(acc2d, row, col, radius * widen, min_accumulation, mode=snap_mode)
+            orow, ocol, moved_cells, on_channel = snap_to_channel(acc2d, row, col, radius * widen, min_accumulation, mode=snap_mode, anchor_cells=anchor_cells)
     reference_picked = False
     if reference_area_km2:
         cell_km2 = dx_m * dy_m / 1e6
