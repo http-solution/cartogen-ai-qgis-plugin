@@ -149,3 +149,16 @@ Same 12 stations, run once with each station's published area as the reference (
 - Correct basins: 16, **3 flagged**: Saskatchewan (the tool had already said not confirmed whole), Alberta (second surface 22 percent larger and not closed, first basin right) and New Brunswick (second surface not confirmed whole, areas within 4.5 percent): two real false alarms.
 
 **Across both studies, basins that were wrong while the tool called them confirmed whole:** 11 (six in the first, five in the blind run); the check catches 7 (Pennsylvania, Ontario twice, Quebec, Nova Scotia, Illinois, South Carolina) and misses 4 (Montana, English midlands, Kansas, British Columbia). So: **it catches about two in three of the confidently wrong basins, and a basin that passes it can still be wrong.** The tool states this in every reply. Nothing was tuned between the studies.
+
+## Real national stream networks (2026-12-07)
+
+Fixed before the run (`tools/hydrology_real_streams.py`, committed first): the 27 Canadian and UK stations of the two outside-the-US studies (`hydrology_portability_international_sites_2026-12-06.json`, and the 15 non-US ones of `hydrology_second_surface_blind_sites_2026-12-06.json`); for each, delineate_watershed on the same Copernicus DEM without lines and with the country's own hydrography burned in at the 5 m default: Ordnance Survey Open Rivers (United Kingdom) and the National Hydro Network network-linear-flow lines (Canada; the work units with the station's four-character prefix and the letter either side). Results: `hydrology_real_streams_run_2026-12-07.json`.
+
+| | pass (within 10 percent) | flagged (wrong, tool said not confirmed whole) | closed and wrong |
+|---|---|---|---|
+| without lines | 16 | 5 | **6** |
+| with real lines | **20** | 5 | **2** |
+
+No basin that passed without lines failed with them. Nova Scotia's two basins went from -46 and +79 percent to +0.7 and -0.2; the English north basin from -85 percent (open) to +4; Manitoba from +10 (open) to +5. Not fixed: Ontario 02FD003 (+71 percent), British Columbia 08NM165 (+125, the case on which both elevation models agree), and the English midlands site 39088 (+453, still open, so flagged), Ontario 02HD009, Quebec 02PC019 and 02PD024 (still wrong, but now open or flagged, not confidently wrong).
+
+**Honest reading.** This is the same 27 stations that were seen before, with the rule fixed beforehand and no per-site choice, so it shows the burn works where the DEM misroutes water, not that it works on any river. The earlier US run with National Hydrography lines was mixed (four closed-and-wrong basins against two without); here nothing got worse. The two remaining closed-and-wrong basins are exactly the ones a second elevation model also cannot catch for British Columbia, which suggests the published area or the gauge position is the issue rather than the stream lines.
