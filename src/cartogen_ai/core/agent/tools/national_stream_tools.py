@@ -70,13 +70,41 @@ def nhn_url(unit):
     return f"{NHN_BASE}/shp_en/{unit[:2]}/nhn_rhn_{unit}_shp_en.zip"
 
 
-def _cached(download, url, cache_dir, name):
-    """The local path of `url`, downloaded once into cache_dir. `download(url)` returns a temp file path."""
+def _cached(download, url, cache_dir, name, tries=3, pause=1.5):
+    """The local path of `url`, downloaded once into cache_dir. `download(url)` returns a temp file path. A .zip is checked before it is kept or reused: a download cut short (a dropped connection, a full disk)
+    used to be cached as it was, and every later run then failed with 'File is not a zip file' (2026-12-08, 4 of 30 stations in the fresh-station run). A bad cached zip is deleted and fetched again; a failed
+    download is retried with a growing pause."""
+    import time
     os.makedirs(cache_dir, exist_ok=True)
     dest = os.path.join(cache_dir, name)
-    if not os.path.exists(dest):
-        shutil.move(download(url), dest)
+    is_zip = name.lower().endswith((".zip", ".kmz"))
+    for attempt in range(tries):
+        if os.path.exists(dest):
+            if not is_zip or _zip_ok(dest):
+                return dest
+            os.remove(dest)
+        try:
+            shutil.move(download(url), dest)
+        except (OSError, ConnectionError) as e:
+            if attempt == tries - 1:
+                raise StreamDataError(f"{name} could not be downloaded after {tries} tries ({type(e).__name__}).") from e
+            time.sleep(pause * (attempt + 1))
+            continue
+        if is_zip and not _zip_ok(dest):
+            os.remove(dest)
+            if attempt == tries - 1:
+                raise StreamDataError(f"{name} downloaded incomplete {tries} times (not a complete zip file).")
+            time.sleep(pause * (attempt + 1))
     return dest
+
+
+def _zip_ok(path):
+    """True when the file is a readable zip (its central directory, written last, is present; a truncated download fails here). Pure apart from reading the file."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            return bool(z.namelist())
+    except (zipfile.BadZipFile, OSError):
+        return False
 
 
 def _write_gb(download, cache_dir, box, out):
