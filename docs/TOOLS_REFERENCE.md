@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (364 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (365 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -3275,6 +3275,19 @@ Run a model made in QGIS's graphical modeler (a .model3 file in the project fold
 | `inputs` | object | no | {input name: layer name or plain value} for the model's inputs. |
 | `output_name` | string | no | Name for the result layer(s) (default: the model's name). |
 
+## national_stream_tools
+
+### `fetch_national_stream_network` _(two-phase)_
+
+Add the country's own mapped stream network around a point as a line layer, for delineate_watershed's stream_layer: Great Britain (Ordnance Survey Open Rivers) and Canada (National Hydro Network). Use it where the elevation model alone gives a doubtful basin (flat, lake-rich or modified ground, a basin that will not close, or a published area that disagrees). The first use in a project downloads the national file (Open Rivers 52 MB; Canada one 8 to 50 MB file per area). US points: use fetch_nhd_flowlines. Free, no key. The lines are a mapped network, not a survey.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `radius_km` | number | no | Half-width of the window (default 20, at most 40); cover the whole basin. |
+| `layer_name` | string | no |  |
+
 ## new_layer_tools
 
 ### `add_3d_tiles_layer`
@@ -4280,7 +4293,7 @@ Delineate the watershed upstream of an outlet point on a DEM in the project and 
 | `radius_km` | number | no | Half-width of the FIRST window read around the outlet (default 8, at most 15). The window then grows by itself (up to 40 km, coarsening the cells but never beyond 120 m) until the basin is whole; the reply says whether it closed. |
 | `snap_distance_m` | number | no | How far the outlet may move onto the derived channel (default 300). |
 | `layer_prefix` | string | no | Prefix for the new layers (default 'Watershed'). |
-| `stream_layer` | string | no | Optional: name of a LINE layer in the project holding the real stream network (national hydrography, or OpenStreetMap waterways from fetch_osm_features with key waterway). It is burned into the DEM before the flow directions are computed, so water follows the supplied lines. Use it where the DEM alone is unreliable (flat, urban or pond-rich ground, culverts) or a published area disagrees with the result. The reply states that it was used. |
+| `stream_layer` | string | no | Optional: name of a LINE layer in the project holding the real stream network (national hydrography: fetch_nhd_flowlines in the US, fetch_national_stream_network in Great Britain and Canada; or OpenStreetMap waterways from fetch_osm_features with key waterway). It is burned into the DEM before the flow directions are computed, so water follows the supplied lines. Use it where the DEM alone is unreliable (flat, urban or pond-rich ground, culverts) or a published area disagrees with the result. The reply states that it was used. |
 | `burn_depth_m` | number | no | How many metres are cut from the DEM along stream_layer (default 5, 1 to 50). A fixed cut, not a hydraulic correction. |
 | `reference_area_km2` | number | no | Optional: a drainage area you already know for this point (a gauge's published area), in km2. The outlet is then chosen, within 1.5 km of the point, as the stream cell whose basin is within 10 percent of it; if no cell is, the result is marked as NOT matching the reference and no design inputs are asked for. Use it for gauged points; it is a check, not independent proof of the basin's shape. |
 

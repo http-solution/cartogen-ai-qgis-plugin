@@ -28,7 +28,7 @@ from . import hdx_security_finder
 from . import copernicus_ems_tools
 from . import ioda_tools
 from . import hapi_tools
-from . import us_hydrology_data_tools
+from . import national_stream_tools, us_hydrology_data_tools
 from . import land_soil_data_tools
 from . import hecras_exchange_tool
 from . import hydraulic_profile_tool
@@ -186,6 +186,7 @@ __all__ = [
     "model_tool",
     "monitoring_tools",
     "multimodal_remote_sensing",
+    "national_stream_tools",
     "new_layer_tools",
     "parts_edit_tool",
     "pcode_validation_tools",

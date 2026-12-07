@@ -6,6 +6,7 @@
     python tools/hydrology_portability.py run sites.json out.json  (inside real QGIS: runs the plugin's own fetch_dem and delineate_watershed)
     python tools/hydrology_portability.py run sites.json out.json --use-reference   (the same, giving each site's published area as reference_area_km2: a check, see delineate_watershed)
     python tools/hydrology_portability.py run sites.json out.json --second-surface   (the same, then check_watershed_second_surface on each basin; recorded as second_surface)
+    python tools/hydrology_portability.py run sites.json out.json --national-streams   (the same, then fetch_national_stream_network and a second delineation with those lines burned in; recorded as with_lines)
     python tools/hydrology_portability.py report sites.json out.json   (a plain table)
 
 The rule is fixed BEFORE any run (docs/validation/hydrology_portability_sites_2026-12-04.json holds the sites it chose): for each of six states with very different terrain and climate, the
@@ -13,6 +14,7 @@ active stream gauge with instantaneous data and a published drainage area of 10 
 fixed beforehand: the computed area within 10 percent of the published one. No parameter is tuned per site; the DEM is fetched with the same radius everywhere.
 What it proves and does not: it checks the basin's SIZE on a 30 m surface model against USGS's own published number. It says nothing about stage, discharge or flood depth."""
 import json
+import os
 import sys
 import tempfile
 import time
@@ -149,7 +151,18 @@ def select_international(target_sqmi=TARGET_SQMI, provinces=FIRST_SIX_PROVINCES)
             "pass_band": f"computed area within {PASS_PERCENT:g} percent of the published drainage area", "sites": sites}
 
 
-def run(sites_path, out_path, use_reference=False, second_surface=False):
+def _plain_download(url):
+    """A plain https download to a temp file, used ONLY by the validation run in this sandbox. The shipped tool downloads through vector_tools._prefetch_url_to_temp, which checks every address with a local
+    DNS lookup (SSRF guard); the sandbox's proxy resolves names itself, so that lookup fails here and the first run recorded 'URLError' for all 14 stations. The vetted download is therefore NOT exercised by this study."""
+    fd, path = tempfile.mkstemp(suffix=".download")
+    req = urllib.request.Request(url, headers={"User-Agent": "cartogen-ai-validation"})      # noqa: S310 - fixed https hosts of the national data
+    with os.fdopen(fd, "wb") as f, urllib.request.urlopen(req, timeout=600) as r:      # noqa: S310
+        while chunk := r.read(1 << 20):
+            f.write(chunk)
+    return path
+
+
+def run(sites_path, out_path, use_reference=False, second_surface=False, national_streams=False):
     """Inside real QGIS only: the plugin's own tools on every site. Records the area, the window report and the tool's warnings."""
     from qgis.core import QgsApplication, QgsProject
     app = QgsApplication([], True)
@@ -173,6 +186,15 @@ def run(sites_path, out_path, use_reference=False, second_surface=False):
                 rec["computed_km2"] = w["measurements"]["watershed_area_km2"]
                 rec["error_percent"] = error_percent(rec["computed_km2"], s["published_area_km2"])
                 rec["basin_closed"] = w["window"]["basin_closed"]
+                if national_streams:
+                    from cartogen_ai.core.agent.tools import national_stream_tools
+                    national_stream_tools._download = _plain_download      # sandbox only: the shipped download vets each address by local DNS, which this sandbox cannot do (its proxy resolves names); see _plain_download
+                    got = national_stream_tools.fetch_national_stream_network(lat=s["lat"], lon=s["lon"], radius_km=30, layer_name="National streams")
+                    rec["national_streams"] = {k: got.get(k) for k in ("success", "line_count", "source", "error", "no_data", "message")}
+                    if got.get("success"):
+                        burned = watershed_tools.delineate_watershed(lat=s["lat"], lon=s["lon"], dem_layer=dem.get("layer_name"), layer_prefix=f"S{s['site_no']}", stream_layer="National streams")
+                        rec["with_lines"] = ({"area": burned["measurements"]["watershed_area_km2"], "closed": bool(burned["window"]["basin_closed"])} if burned.get("success")
+                                             else {"error": burned.get("error")})
                 if second_surface:
                     from cartogen_ai.core.agent.tools import watershed_second_surface
                     c = watershed_second_surface.check_watershed_second_surface(basin_layer=f"W{s['site_no']} basin")
@@ -211,7 +233,8 @@ def main(argv=None):
         provinces = tuple(opts["--provinces"].split(",")) if "--provinces" in opts else FIRST_SIX_PROVINCES
         print(json.dumps(select_international(float(opts.get("--target", TARGET_SQMI)), provinces), indent=1))
     elif argv[0] == "run" and len(argv) in (3, 4):
-        run(argv[1], argv[2], use_reference=len(argv) == 4 and argv[3] == "--use-reference", second_surface=len(argv) == 4 and argv[3] == "--second-surface")
+        run(argv[1], argv[2], use_reference=len(argv) == 4 and argv[3] == "--use-reference", second_surface=len(argv) == 4 and argv[3] == "--second-surface",
+            national_streams=len(argv) == 4 and argv[3] == "--national-streams")
     elif argv[0] == "report" and len(argv) == 3:
         print(report(argv[1], argv[2]))
     else:

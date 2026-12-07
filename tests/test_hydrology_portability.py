@@ -107,3 +107,25 @@ class TestInternationalRule(unittest.TestCase):
         self.assertEqual(hp.uk_region(51.652, -3.332), "UK-Wales-west")
         self.assertEqual(hp.uk_region(50.78, -3.257), "UK-England-south-west")
         self.assertEqual(hp.uk_region(51.642, -0.461), "UK-England-midlands-east")
+
+
+class TestRealStreamsRule(unittest.TestCase):
+    @staticmethod
+    def _load():
+        s = importlib.util.spec_from_file_location("hydrology_real_streams", ROOT / "tools" / "hydrology_real_streams.py")
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        return m
+
+    def test_nhn_work_units_are_the_stations_prefix_and_the_letter_either_side(self):
+        m = self._load()
+        units = ["02PA000", "02PB000", "02PC000", "02PD001", "02PD002", "02PE000", "02QA000", "01DG000"]
+        self.assertEqual(m.nhn_units("02PC", units), ["02PB000", "02PC000", "02PD001", "02PD002"])
+        self.assertEqual(m.nhn_units("bogus", units), [])
+
+    def test_a_closed_and_wrong_basin_is_a_fail_and_an_open_one_is_flagged(self):
+        m = self._load()
+        self.assertEqual(m.verdict(105.0, True, 100.0), "pass")
+        self.assertEqual(m.verdict(200.0, True, 100.0), "fail")
+        self.assertEqual(m.verdict(200.0, False, 100.0), "flagged")
+        self.assertEqual(m.verdict(None, None, 100.0), "refused")

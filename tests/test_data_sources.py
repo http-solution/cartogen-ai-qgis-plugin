@@ -33,7 +33,7 @@ class TestTheShippedCatalogue(unittest.TestCase):
         self.assertEqual(used, {s["id"] for s in ds.load()})
 
     def test_the_fourteen_sources_the_plan_names_are_there(self):
-        self.assertEqual({s["id"] for s in ds.load()}, {"hdx", "hapi", "noaa_atlas14", "terrain_tiles", "usgs_water", "usgs_nhd", "soilgrids", "copernicus_ems", "ioda", "geoboundaries", "osm", "footprints", "worldpop", "gdacs", "eonet", "firms", "fts", "usgs", "ucdp", "stac_search", "geocoding", "web_search"})
+        self.assertEqual({s["id"] for s in ds.load()}, {"hdx", "hapi", "noaa_atlas14", "terrain_tiles", "national_hydrography", "usgs_water", "usgs_nhd", "soilgrids", "copernicus_ems", "ioda", "geoboundaries", "osm", "footprints", "worldpop", "gdacs", "eonet", "firms", "fts", "usgs", "ucdp", "stac_search", "geocoding", "web_search"})
 
     def test_a_tool_belongs_to_one_source_only(self):
         names = [t for s in ds.load() for t in s["tools"]]
@@ -78,7 +78,7 @@ class TestTheShippedCatalogue(unittest.TestCase):
         self.assertEqual(sorted(s["id"] for s in ds.load() if s["egress_class"] == "text"), ["geocoding", "hdx", "web_search"])
 
     def test_the_cache_folders_are_the_ones_the_loaders_use(self):
-        self.assertEqual({s["id"]: s["cache_folder"] for s in ds.load() if s["cache_folder"]}, {"osm": "osm", "worldpop": "worldpop"})
+        self.assertEqual({s["id"]: s["cache_folder"] for s in ds.load() if s["cache_folder"]}, {"osm": "osm", "worldpop": "worldpop", "national_hydrography": "hydrography"})
 
 
 class TestAccessors(unittest.TestCase):
