@@ -123,6 +123,30 @@ def snap_to_channel(acc, row, col, radius_cells, min_accumulation=DEFAULT_MIN_AC
     return r, c, float(math.hypot(r - row, c - col)), bool(acc[r, c] >= min_accumulation)
 
 
+def snap_to_line(acc, line_mask, row, col, radius_cells, min_accumulation=DEFAULT_MIN_ACCUMULATION, anchor_cells=None):
+    """(row, col, moved_cells, True) of the cell of a SUPPLIED stream line nearest to (row, col) within `radius_cells`, or None when no line cell qualifies. Pure.
+
+    A qualifying cell drains at least `min_accumulation` cells and, when `anchor_cells` is given (a later window that already knows the stream's size), at least that many; if none holds the anchor the
+    ones that hold `min_accumulation` are used. Why (R-16, 2026-12-07): with a real network burned in, the gauged river IS the nearest mapped line, but the default snap still takes the highest
+    accumulation in the circle, which is a bigger neighbouring river when there is one (England north, Manitoba, Ontario)."""
+    np = _np()
+    h, w = acc.shape
+    r0, r1 = max(0, row - radius_cells), min(h, row + radius_cells + 1)
+    c0, c1 = max(0, col - radius_cells), min(w, col + radius_cells + 1)
+    window = acc[r0:r1, c0:c1]
+    lines = np.asarray(line_mask, dtype=bool)[r0:r1, c0:c1]
+    rr, cc = np.indices(window.shape)
+    dist = np.hypot(rr + r0 - row, cc + c0 - col)
+    ok = lines & (dist <= radius_cells) & (window >= min_accumulation)
+    if anchor_cells is not None and (ok & (window >= anchor_cells)).any():
+        ok = ok & (window >= anchor_cells)
+    if not ok.any():
+        return None
+    k = int(np.argmin(np.where(ok, dist, np.inf)))
+    r, c = int(rr.ravel()[k] + r0), int(cc.ravel()[k] + c0)
+    return r, c, float(math.hypot(r - row, c - col)), True
+
+
 def upstream_cells(down, outlet_index):
     """Flat indices of every cell that drains to `outlet_index` (itself included), in breadth-first order from the outlet."""
     np = _np()
@@ -177,7 +201,7 @@ def pick_by_reference(acc, row, col, cell_km2, reference_km2, current_rc, min_ac
     return int(rr.ravel()[k] + r0), int(cc.ravel()[k] + c0), True
 
 
-def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=DEFAULT_MIN_ACCUMULATION, snap_mode="highest", keep_area_km2=None, reference_area_km2=None):
+def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=DEFAULT_MIN_ACCUMULATION, snap_mode="highest", keep_area_km2=None, reference_area_km2=None, line_mask=None):
     """Delineate the basin draining to the point (row, col) of `dem` (2-D array of metres, NaN = no data; cell sizes dx_m, dy_m in metres).
 
     Returns a dict (see the keys below) or {"error": ...}. Pure."""
@@ -202,7 +226,11 @@ def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=D
     anchor_cells = None
     if keep_area_km2 and snap_mode == "nearest_main" and keep_area_km2 * 1e6 / (dx_m * dy_m) >= CREDIBLE_ANCHOR_CELLS:
         anchor_cells = 0.5 * keep_area_km2 * 1e6 / (dx_m * dy_m)          # only when the carried stream was a real channel (not the tiny side cell of the Montana holdout)
-    orow, ocol, moved_cells, on_channel = snap_to_channel(acc2d, row, col, radius, min_accumulation, mode=snap_mode, anchor_cells=anchor_cells)
+    def snap(rad):
+        found = snap_to_line(acc2d, line_mask, row, col, rad, min_accumulation, anchor_cells) if line_mask is not None else None
+        return found or snap_to_channel(acc2d, row, col, rad, min_accumulation, mode=snap_mode, anchor_cells=anchor_cells)
+
+    orow, ocol, moved_cells, on_channel = snap(radius)
     if keep_area_km2:
         # Carrying an outlet into a coarser window: the averaged channel can lie several cells from where it was. Look further out (up to 4x the distance) until the cell drains at least
         # half the area the previous window gave, so the outlet stays on the same stream instead of a side cell.
@@ -210,7 +238,7 @@ def delineate(dem, dx_m, dy_m, row, col, snap_radius_m=300.0, min_accumulation=D
         for widen in (2, 3, 4):
             if acc2d[orow, ocol] >= floor:
                 break
-            orow, ocol, moved_cells, on_channel = snap_to_channel(acc2d, row, col, radius * widen, min_accumulation, mode=snap_mode, anchor_cells=anchor_cells)
+            orow, ocol, moved_cells, on_channel = snap(radius * widen)
     reference_picked = False
     if reference_area_km2:
         cell_km2 = dx_m * dy_m / 1e6
@@ -424,7 +452,7 @@ def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, s
                 break
             return {"error": f"A {radius_km:g} km window needs {min(dx_m, dy_m) * factor:.0f} m cells to fit the {max_cells:,}-cell limit, coarser than the {MAX_ANALYSIS_CELL_M:.0f} m allowed; use a smaller radius_km."}
         array = block_mean(read(x0, y0, x1, y1), factor)
-        burned = 0
+        burned, lines = 0, None
         if read_streams is not None and burn_depth_m:
             lines = block_any(read_streams(x0, y0, x1, y1), factor)[:array.shape[0], :array.shape[1]]      # burned AFTER averaging: averaging first would dilute the cut over the block
             array = burn_streams(array, lines, burn_depth_m)
@@ -437,7 +465,7 @@ def delineate_growing(read, extent, row, col, dx_m, dy_m, radii_km, max_cells, s
         snap_here = snap_radius_m if anchor is None else max(snap_radius_m, 1.5 * max(dx_m, dy_m) * factor)
         result = delineate(array, dx_m * factor, dy_m * factor, min(max((req_row - y0) // factor, 0), array.shape[0] - 1), min(max((req_col - x0) // factor, 0), array.shape[1] - 1),
                            snap_radius_m=snap_here, snap_mode="highest" if anchor is None else "nearest_main",
-                           keep_area_km2=previous_area, reference_area_km2=reference_area_km2)
+                           keep_area_km2=previous_area, reference_area_km2=reference_area_km2, line_mask=lines)
         if "error" in result:
             if last is not None:
                 attempts.append({"radius_km": radius_km, "stopped": result["error"]})
