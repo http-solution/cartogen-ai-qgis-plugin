@@ -1,0 +1,704 @@
+[
+ {
+  "site": {
+   "state": "CA-BC",
+   "climate": "mountains and coast",
+   "site_no": "08KB006",
+   "name": "MULLER CREEK NEAR THE MOUTH",
+   "lat": 54.29677963256836,
+   "lon": -120.9774169921875,
+   "published_area_sqmi": 39.6,
+   "published_area_km2": 102.6,
+   "coord_datum": null,
+   "n_candidates": 102
+  },
+  "baseline": {
+   "area": 107.1827,
+   "closed": true
+  },
+  "lines_source": "NHN NLFLOW work units ['08KA002', '08KA0X1', '08KB001', '08KB002', '08KC001', '08KC002', '08KC003']",
+  "lines_valid": true,
+  "line_count": 21311,
+  "burn": {
+   "area": 107.7888,
+   "closed": true,
+   "lines_used": 16929
+  }
+ },
+ {
+  "site": {
+   "state": "CA-AB",
+   "climate": "prairie and foothills",
+   "site_no": "07BA003",
+   "name": "LOVETT RIVER NEAR THE MOUTH",
+   "lat": 52.999881744384766,
+   "lon": -116.65601348876952,
+   "published_area_sqmi": 40.3,
+   "published_area_km2": 104.5,
+   "coord_datum": null,
+   "n_candidates": 86
+  },
+  "baseline": {
+   "area": 101.6569,
+   "closed": true
+  },
+  "lines_source": "NHN NLFLOW work units ['07BA000', '07BB000']",
+  "lines_valid": true,
+  "line_count": 735,
+  "burn": {
+   "area": 104.2994,
+   "closed": true,
+   "lines_used": 638
+  }
+ },
+ {
+  "site": {
+   "state": "CA-ON",
+   "climate": "shield and lowland",
+   "site_no": "02FD003",
+   "name": "NORTH PENETANGORE RIVER AT KINCARDINE",
+   "lat": 44.17280960083008,
+   "lon": -81.63105773925781,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.1,
+   "coord_datum": null,
+   "n_candidates": 192
+  },
+  "baseline": {
+   "area": 179.1224,
+   "closed": true
+  },
+  "lines_source": "NHN NLFLOW work units ['02FC000', '02FD000', '02FE000']",
+  "lines_valid": true,
+  "line_count": 7506,
+  "burn": {
+   "area": 175.8743,
+   "closed": true,
+   "lines_used": 5493
+  }
+ },
+ {
+  "site": {
+   "state": "CA-QC",
+   "climate": "boreal",
+   "site_no": "02PC019",
+   "name": "AUX POMMES  (RIVIERE) A 1.6KM EN AVAL DE LA NOIRE",
+   "lat": 46.695831298828125,
+   "lon": -71.68888854980469,
+   "published_area_sqmi": 39.2,
+   "published_area_km2": 101.4,
+   "coord_datum": null,
+   "n_candidates": 41
+  },
+  "baseline": {
+   "area": 6.625,
+   "closed": true
+  },
+  "lines_source": "NHN NLFLOW work units ['02PB000', '02PC000', '02PD001', '02PD002']",
+  "lines_valid": true,
+  "line_count": 13726,
+  "burn": {
+   "area": 15.4674,
+   "closed": false,
+   "lines_used": 9541
+  }
+ },
+ {
+  "site": {
+   "state": "CA-NS",
+   "climate": "maritime",
+   "site_no": "01DG003",
+   "name": "BEAVERBANK RIVER NEAR KINSAC",
+   "lat": 44.85110855102539,
+   "lon": -63.66389083862305,
+   "published_area_sqmi": 36.8,
+   "published_area_km2": 95.35,
+   "coord_datum": null,
+   "n_candidates": 14
+  },
+  "baseline": {
+   "area": 50.9709,
+   "closed": true
+  },
+  "lines_source": "NHN NLFLOW work units ['01DF000', '01DG000', '01DH000']",
+  "lines_valid": true,
+  "line_count": 8126,
+  "burn": {
+   "area": 96.0271,
+   "closed": true,
+   "lines_used": 6616
+  }
+ },
+ {
+  "site": {
+   "state": "CA-NL",
+   "climate": "oceanic boreal",
+   "site_no": "02ZK004",
+   "name": "LITTLE SALMONIER RIVER NEAR NORTH HARBOUR",
+   "lat": 47.121829986572266,
+   "lon": -53.731781005859375,
+   "published_area_sqmi": 39.7,
+   "published_area_km2": 102.8,
+   "coord_datum": null,
+   "n_candidates": 33
+  },
+  "baseline": {
+   "area": 106.0188,
+   "closed": true
+  },
+  "lines_source": "NHN NLFLOW work units ['02ZJ000', '02ZK000', '02ZL000']",
+  "lines_valid": true,
+  "line_count": 17559,
+  "burn": {
+   "area": 107.1459,
+   "closed": true,
+   "lines_used": 14759
+  }
+ },
+ {
+  "site": {
+   "state": "UK-Scotland-north",
+   "climate": "Scottish highlands",
+   "site_no": "11006",
+   "name": "Don at Culfork",
+   "lat": 57.18022,
+   "lon": -3.11016,
+   "published_area_sqmi": 39.9,
+   "published_area_km2": 103.4,
+   "coord_datum": null,
+   "n_candidates": 104
+  },
+  "baseline": {
+   "area": 100.9251,
+   "closed": true
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 3763,
+  "burn": {
+   "area": 102.5189,
+   "closed": true,
+   "lines_used": 2617
+  }
+ },
+ {
+  "site": {
+   "state": "UK-Scotland-south",
+   "climate": "southern uplands",
+   "site_no": "84017",
+   "name": "Black Cart Water at Milliken Park",
+   "lat": 55.82523,
+   "lon": -4.53779,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.1,
+   "coord_datum": null,
+   "n_candidates": 82
+  },
+  "baseline": {
+   "area": 104.226,
+   "closed": true
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 4101,
+  "burn": {
+   "area": 102.5999,
+   "closed": true,
+   "lines_used": 3211
+  }
+ },
+ {
+  "site": {
+   "state": "UK-England-north",
+   "climate": "Pennines and Cumbria",
+   "site_no": "27076",
+   "name": "Bielby Beck at Thornton Lock",
+   "lat": 53.89047,
+   "lon": -0.84417,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.1,
+   "coord_datum": null,
+   "n_candidates": 134
+  },
+  "baseline": {
+   "area": 15.7576,
+   "closed": false
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 2797,
+  "burn": {
+   "area": 106.9312,
+   "closed": false,
+   "lines_used": 2037
+  }
+ },
+ {
+  "site": {
+   "state": "UK-Wales-west",
+   "climate": "Welsh uplands",
+   "site_no": "57004",
+   "name": "Cynon at Abercynon",
+   "lat": 51.65209,
+   "lon": -3.33209,
+   "published_area_sqmi": 39.9,
+   "published_area_km2": 103.3,
+   "coord_datum": null,
+   "n_candidates": 83
+  },
+  "baseline": {
+   "area": 106.8702,
+   "closed": true
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 6169,
+  "burn": {
+   "area": 105.2792,
+   "closed": true,
+   "lines_used": 5172
+  }
+ },
+ {
+  "site": {
+   "state": "UK-England-midlands-east",
+   "climate": "lowland east England",
+   "site_no": "39088",
+   "name": "Chess at Rickmansworth",
+   "lat": 51.64199,
+   "lon": -0.46126,
+   "published_area_sqmi": 40.5,
+   "published_area_km2": 105.0,
+   "coord_datum": null,
+   "n_candidates": 188
+  },
+  "baseline": {
+   "area": 579.4235,
+   "closed": true
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 2537,
+  "burn": {
+   "area": 580.2439,
+   "closed": false,
+   "lines_used": 1758
+  }
+ },
+ {
+  "site": {
+   "state": "UK-England-south-west",
+   "climate": "south-west England",
+   "site_no": "45008",
+   "name": "Otter at Fenny Bridges",
+   "lat": 50.77995,
+   "lon": -3.2573,
+   "published_area_sqmi": 40.2,
+   "published_area_km2": 104.2,
+   "coord_datum": null,
+   "n_candidates": 68
+  },
+  "baseline": {
+   "area": 109.6275,
+   "closed": true
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 3429,
+  "burn": {
+   "area": 109.4248,
+   "closed": true,
+   "lines_used": 2772
+  }
+ },
+ {
+  "site": {
+   "state": "CA-BC",
+   "climate": "mountains and coast",
+   "site_no": "08NM165",
+   "name": "LAMBLY CREEK ABOVE TERRACE CREEK",
+   "lat": 49.99692153930664,
+   "lon": -119.61572265625,
+   "published_area_sqmi": 29.9,
+   "published_area_km2": 77.54,
+   "coord_datum": null,
+   "n_candidates": 102
+  },
+  "baseline": {
+   "area": 172.4663,
+   "closed": true
+  },
+  "lines_source": "NHN NLFLOW work units ['08NL000', '08NM000', '08NN000']",
+  "lines_valid": true,
+  "line_count": 7427,
+  "burn": {
+   "area": 174.7741,
+   "closed": true,
+   "lines_used": 5401
+  }
+ },
+ {
+  "site": {
+   "state": "CA-AB",
+   "climate": "prairie and foothills",
+   "site_no": "05FC007",
+   "name": "YOUNG CREEK NEAR CASTOR",
+   "lat": 52.25918960571289,
+   "lon": -111.7301025390625,
+   "published_area_sqmi": 29.9,
+   "published_area_km2": 77.52,
+   "coord_datum": null,
+   "n_candidates": 86
+  },
+  "baseline": {
+   "area": 73.2046,
+   "closed": true
+  },
+  "lines_source": "NHN NLFLOW work units ['05FB000', '05FC000', '05FD000']",
+  "lines_valid": true,
+  "line_count": 7022,
+  "burn": {
+   "area": 74.9835,
+   "closed": true,
+   "lines_used": 4609
+  }
+ },
+ {
+  "site": {
+   "state": "CA-ON",
+   "climate": "shield and lowland",
+   "site_no": "02HD009",
+   "name": "WILMOT CREEK NEAR NEWCASTLE",
+   "lat": 43.93022155761719,
+   "lon": -78.61881256103516,
+   "published_area_sqmi": 30.5,
+   "published_area_km2": 78.9,
+   "coord_datum": null,
+   "n_candidates": 192
+  },
+  "baseline": {
+   "area": 41.2522,
+   "closed": true
+  },
+  "lines_source": "NHN NLFLOW work units ['02HC000', '02HD000']",
+  "lines_valid": true,
+  "line_count": 4833,
+  "burn": {
+   "area": 43.5143,
+   "closed": false,
+   "lines_used": 4316
+  }
+ },
+ {
+  "site": {
+   "state": "CA-QC",
+   "climate": "boreal",
+   "site_no": "02PD024",
+   "name": "HURONS (RIVIERE DES) A STONEHAM",
+   "lat": 47.027000427246094,
+   "lon": -71.36160278320312,
+   "published_area_sqmi": 29.1,
+   "published_area_km2": 75.33,
+   "coord_datum": null,
+   "n_candidates": 41
+  },
+  "baseline": {
+   "area": 0.3626,
+   "closed": false
+  },
+  "lines_source": "NHN NLFLOW work units ['02PC000', '02PD001', '02PD002', '02PE001', '02PE002']",
+  "lines_valid": true,
+  "line_count": 14813,
+  "burn": {
+   "area": 0.7044,
+   "closed": false,
+   "lines_used": 11945
+  }
+ },
+ {
+  "site": {
+   "state": "CA-NS",
+   "climate": "maritime",
+   "site_no": "01DD002",
+   "name": "CORNWALLIS RIVER AT CAMBRIDGE STATION",
+   "lat": 45.06478118896485,
+   "lon": -64.63533020019531,
+   "published_area_sqmi": 32.2,
+   "published_area_km2": 83.33,
+   "coord_datum": null,
+   "n_candidates": 14
+  },
+  "baseline": {
+   "area": 149.4509,
+   "closed": false
+  },
+  "lines_source": "NHN NLFLOW work units ['01DC000', '01DD000', '01DE000']",
+  "lines_valid": true,
+  "line_count": 13715,
+  "burn": {
+   "area": 83.1404,
+   "closed": true,
+   "lines_used": 11851
+  }
+ },
+ {
+  "site": {
+   "state": "CA-NL",
+   "climate": "oceanic boreal",
+   "site_no": "02YL012",
+   "name": "STEADY BROOK ABOVE CONFLUENCE TO HUMBER RIVER",
+   "lat": 48.95318984985352,
+   "lon": -57.82775115966797,
+   "published_area_sqmi": 30.1,
+   "published_area_km2": 78.07,
+   "coord_datum": null,
+   "n_candidates": 33
+  },
+  "baseline": {
+   "area": 76.3602,
+   "closed": true
+  },
+  "lines_source": "NHN NLFLOW work units ['02YK000', '02YL000', '02YM000']",
+  "lines_valid": true,
+  "line_count": 12144,
+  "burn": {
+   "area": 79.5535,
+   "closed": true,
+   "lines_used": 9539
+  }
+ },
+ {
+  "site": {
+   "state": "CA-MB",
+   "climate": "prairie and lake plain",
+   "site_no": "05ME803",
+   "name": "SPEAR LAKE NEAR RUSSELL",
+   "lat": 50.79972076416016,
+   "lon": -101.3258285522461,
+   "published_area_sqmi": 30.4,
+   "published_area_km2": 78.69,
+   "coord_datum": null,
+   "n_candidates": 40
+  },
+  "baseline": {
+   "area": 86.8595,
+   "closed": false
+  },
+  "lines_source": "NHN NLFLOW work units ['05MD000', '05ME000', '05MF000']",
+  "lines_valid": true,
+  "line_count": 11671,
+  "burn": {
+   "area": 82.6815,
+   "closed": true,
+   "lines_used": 8542
+  }
+ },
+ {
+  "site": {
+   "state": "CA-SK",
+   "climate": "prairie",
+   "site_no": "05KJ014",
+   "name": "PASQUIA RIVER AT HIGHWAY NO. 9",
+   "lat": 53.25667190551758,
+   "lon": -102.1119384765625,
+   "published_area_sqmi": 30.5,
+   "published_area_km2": 79.07,
+   "coord_datum": null,
+   "n_candidates": 38
+  },
+  "baseline": {
+   "area": 74.7278,
+   "closed": false
+  },
+  "lines_source": "NHN NLFLOW work units ['05KJ001', '05KK001']",
+  "lines_valid": true,
+  "line_count": 829,
+  "burn": {
+   "area": 76.0233,
+   "closed": false,
+   "lines_used": 499
+  }
+ },
+ {
+  "site": {
+   "state": "CA-NB",
+   "climate": "maritime lowland",
+   "site_no": "01BJ012",
+   "name": "EEL RIVER NEAR DUNDEE",
+   "lat": 47.98788833618164,
+   "lon": -66.49060821533203,
+   "published_area_sqmi": 17.3,
+   "published_area_km2": 44.92,
+   "coord_datum": null,
+   "n_candidates": 7
+  },
+  "baseline": {
+   "area": 46.0228,
+   "closed": true
+  },
+  "lines_source": "NHN NLFLOW work units ['01BJ001', '01BK000']",
+  "lines_valid": true,
+  "line_count": 2693,
+  "burn": {
+   "area": 45.9312,
+   "closed": true,
+   "lines_used": 1995
+  }
+ },
+ {
+  "site": {
+   "state": "UK-Scotland-north",
+   "climate": "Scottish highlands",
+   "site_no": "95006",
+   "name": "Rhidorroch at Rhidorroch",
+   "lat": 57.91091,
+   "lon": -5.11716,
+   "published_area_sqmi": 29.9,
+   "published_area_km2": 77.38,
+   "coord_datum": null,
+   "n_candidates": 104
+  },
+  "baseline": {
+   "area": 78.6987,
+   "closed": true
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 4181,
+  "burn": {
+   "area": 78.7471,
+   "closed": true,
+   "lines_used": 2922
+  }
+ },
+ {
+  "site": {
+   "state": "UK-Scotland-south",
+   "climate": "southern uplands",
+   "site_no": "81007",
+   "name": "Water of Fleet at Rusko",
+   "lat": 54.90579,
+   "lon": -4.19762,
+   "published_area_sqmi": 29.7,
+   "published_area_km2": 77.0,
+   "coord_datum": null,
+   "n_candidates": 82
+  },
+  "baseline": {
+   "area": 76.7732,
+   "closed": true
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 3887,
+  "burn": {
+   "area": 76.4587,
+   "closed": true,
+   "lines_used": 3149
+  }
+ },
+ {
+  "site": {
+   "state": "UK-England-north",
+   "climate": "Pennines and Cumbria",
+   "site_no": "25007",
+   "name": "Clow Beck at Croft",
+   "lat": 54.48558,
+   "lon": -1.56645,
+   "published_area_sqmi": 30.2,
+   "published_area_km2": 78.2,
+   "coord_datum": null,
+   "n_candidates": 134
+  },
+  "baseline": {
+   "area": 444.7051,
+   "closed": false
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 3313,
+  "burn": {
+   "area": 438.4021,
+   "closed": false,
+   "lines_used": 2247
+  }
+ },
+ {
+  "site": {
+   "state": "UK-Wales-west",
+   "climate": "Welsh uplands",
+   "site_no": "60009",
+   "name": "Sawdde at Felin-y-cwm",
+   "lat": 51.92274,
+   "lon": -3.8742,
+   "published_area_sqmi": 29.9,
+   "published_area_km2": 77.5,
+   "coord_datum": null,
+   "n_candidates": 83
+  },
+  "baseline": {
+   "area": 82.5379,
+   "closed": true
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 5958,
+  "burn": {
+   "area": 82.2111,
+   "closed": true,
+   "lines_used": 4558
+  }
+ },
+ {
+  "site": {
+   "state": "UK-England-midlands-east",
+   "climate": "lowland east England",
+   "site_no": "37003",
+   "name": "Ter at Crabbs Bridge",
+   "lat": 51.76695,
+   "lon": 0.58754,
+   "published_area_sqmi": 30.0,
+   "published_area_km2": 77.8,
+   "coord_datum": null,
+   "n_candidates": 188
+  },
+  "baseline": {
+   "area": 77.3031,
+   "closed": true
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 2889,
+  "burn": {
+   "area": 77.3427,
+   "closed": true,
+   "lines_used": 2349
+  }
+ },
+ {
+  "site": {
+   "state": "UK-England-south-west",
+   "climate": "south-west England",
+   "site_no": "47010",
+   "name": "Tamar at Crowford Bridge",
+   "lat": 50.76622,
+   "lon": -4.42614,
+   "published_area_sqmi": 29.6,
+   "published_area_km2": 76.7,
+   "coord_datum": null,
+   "n_candidates": 68
+  },
+  "baseline": {
+   "area": 77.0171,
+   "closed": true
+  },
+  "lines_source": "OS Open Rivers watercourse_link",
+  "lines_valid": true,
+  "line_count": 2714,
+  "burn": {
+   "area": 77.4803,
+   "closed": true,
+   "lines_used": 2020
+  }
+ }
+]
