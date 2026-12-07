@@ -1,0 +1,102 @@
+{
+ "rule": "RETRY SUBSET of the fresh set: the 8 stations whose first run failed for infrastructure reasons (dropped connections, a truncated cached zip, a baseline that did not run) in at least one of the two modes; same stations, same adoption rule. FRESH SET for the line-snap variant, fixed before any run (2026-12-08): per Canadian province (BC AB ON QC NS NL MB SK NB) and per fixed UK region (six), the station with a published drainage area of 10-80 sq mi closest to 35 sq mi and, separately, closest to 65 sq mi, ties by the lowest id; any station already in an earlier study is dropped; pass band 10 percent. Adoption rule for the variant (snap to the supplied line cells holding at least half the largest line cell in the circle, nearest to the gauge): on this set with the national lines, (a) no station that passes with the snap off may stop passing, (b) closed-and-wrong must not increase, (c) passes must rise by at least 2; if adopted, the 41 stations of the first experiment must also show no pass turned fail",
+ "pass_band": "computed area within 10 percent of the published area",
+ "sites": [
+  {
+   "state": "CA-BC",
+   "climate": "mountains and coast",
+   "site_no": "08MG026",
+   "name": "FITZSIMMONS CREEK BELOW BLACKCOMB CREEK",
+   "lat": 50.1202507019043,
+   "lon": -122.94880676269533,
+   "published_area_sqmi": 34.9,
+   "published_area_km2": 90.35,
+   "coord_datum": null,
+   "n_candidates": 102
+  },
+  {
+   "state": "CA-ON",
+   "climate": "shield and lowland",
+   "site_no": "02HK008",
+   "name": "RAWDON CREEK NEAR WEST HUNTINGDON",
+   "lat": 44.338340759277344,
+   "lon": -77.47731018066406,
+   "published_area_sqmi": 35.0,
+   "published_area_km2": 90.75,
+   "coord_datum": null,
+   "n_candidates": 192
+  },
+  {
+   "state": "CA-QC",
+   "climate": "boreal",
+   "site_no": "02OH012",
+   "name": "MORPIONS (RIVIERE) A 3,1 KM EN AMONT DE LA RIVIERE AUX BROCHETS",
+   "lat": 45.19839859008789,
+   "lon": -73.03279876708984,
+   "published_area_sqmi": 36.5,
+   "published_area_km2": 94.56,
+   "coord_datum": null,
+   "n_candidates": 41
+  },
+  {
+   "state": "CA-NS",
+   "climate": "maritime",
+   "site_no": "01DP004",
+   "name": "MIDDLE RIVER OF PICTOU AT ROCKLIN",
+   "lat": 45.49739074707031,
+   "lon": -62.78018951416016,
+   "published_area_sqmi": 35.0,
+   "published_area_km2": 90.69,
+   "coord_datum": null,
+   "n_candidates": 14
+  },
+  {
+   "state": "CA-NL",
+   "climate": "oceanic boreal",
+   "site_no": "02ZK002",
+   "name": "NORTHEAST RIVER NEAR PLACENTIA",
+   "lat": 47.27397155761719,
+   "lon": -53.83871841430664,
+   "published_area_sqmi": 36.1,
+   "published_area_km2": 93.61,
+   "coord_datum": null,
+   "n_candidates": 33
+  },
+  {
+   "state": "CA-NS",
+   "climate": "maritime",
+   "site_no": "01DR001",
+   "name": "SOUTH RIVER AT ST. ANDREWS",
+   "lat": 45.55971908569336,
+   "lon": -61.90364074707031,
+   "published_area_sqmi": 69.6,
+   "published_area_km2": 180.3,
+   "coord_datum": null,
+   "n_candidates": 14
+  },
+  {
+   "state": "CA-MB",
+   "climate": "prairie and lake plain",
+   "site_no": "05OB801",
+   "name": "CRYSTAL CITY RESERVOIR AT CRYSTAL CITY",
+   "lat": 49.14332962036133,
+   "lon": -98.95722198486328,
+   "published_area_sqmi": 65.6,
+   "published_area_km2": 169.9,
+   "coord_datum": null,
+   "n_candidates": 40
+  },
+  {
+   "state": "CA-NB",
+   "climate": "maritime lowland",
+   "site_no": "01BS001",
+   "name": "COAL BRANCH RIVER AT BEERSVILLE",
+   "lat": 46.443939208984375,
+   "lon": -65.06494140625,
+   "published_area_sqmi": 68.6,
+   "published_area_km2": 177.7,
+   "coord_datum": null,
+   "n_candidates": 7
+  }
+ ]
+}

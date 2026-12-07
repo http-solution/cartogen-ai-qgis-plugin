@@ -98,5 +98,56 @@ class TestNationalFilesLive(unittest.TestCase):
         self.assertEqual([u.rsplit("/", 1)[-1] for u in asked if u.endswith(".zip")], ["nhn_rhn_02pc000_shp_en.zip"])          # the neighbouring unit 02pb000 was not downloaded
 
 
+@unittest.skipUnless(LIVE, "requires GDAL")
+class TestDownloadRecovery(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.good = os.path.join(self.tmp, "good.zip")
+        with zipfile.ZipFile(self.good, "w") as zf:
+            zf.writestr("a.txt", "x" * 1000)
+        with open(self.good, "rb") as f:
+            self.good_bytes = f.read()
+
+    def _write(self, name, data):
+        path = os.path.join(self.tmp, name)
+        with open(path, "wb") as f:
+            f.write(data)
+        return path
+
+    def test_a_truncated_cached_zip_is_deleted_and_fetched_again(self):
+        from cartogen_ai.core.agent.tools import national_stream_tools as ns
+        cache = os.path.join(self.tmp, "cache")
+        os.makedirs(cache)
+        self._write(os.path.join("cache", "x.zip"), self.good_bytes[:60])          # a download that was cut short, cached as it was
+        calls = []
+
+        def fetch(_url):
+            calls.append(1)
+            return self._write(f"copy{len(calls)}.zip", self.good_bytes)
+        path = ns._cached(fetch, "https://example/x.zip", cache, "x.zip", pause=0)
+        self.assertTrue(ns._zip_ok(path))
+        self.assertEqual(len(calls), 1)
+
+    def test_a_download_that_keeps_failing_is_a_plain_error_after_the_retries(self):
+        from cartogen_ai.core.agent.tools import national_stream_tools as ns
+
+        def boom(_url):
+            raise ConnectionError("reset")
+        with self.assertRaises(ns.StreamDataError):
+            ns._cached(boom, "https://example/y.zip", os.path.join(self.tmp, "c2"), "y.zip", tries=2, pause=0)
+
+    def test_a_download_that_is_cut_short_every_time_is_never_kept(self):
+        from cartogen_ai.core.agent.tools import national_stream_tools as ns
+        n = []
+
+        def cut(_url):
+            n.append(1)
+            return self._write(f"cut{len(n)}.zip", self.good_bytes[:40])
+        cache = os.path.join(self.tmp, "c3")
+        with self.assertRaises(ns.StreamDataError):
+            ns._cached(cut, "https://example/z.zip", cache, "z.zip", tries=2, pause=0)
+        self.assertFalse(os.path.exists(os.path.join(cache, "z.zip")))
+
+
 if __name__ == "__main__":
     unittest.main()
