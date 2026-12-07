@@ -245,7 +245,7 @@ class TestSnapToSuppliedLine(unittest.TestCase):
         lines = np.zeros((41, 41), dtype=bool)
         lines[20, 5:36] = True
         lines[24, 5:36] = True
-        r, c, _m, on = wd.snap_to_line(self._acc(), lines, 21, 20, 6, 25)
+        r, _c, _m, on = wd.snap_to_line(self._acc(), lines, 21, 20, 6, 25)
         self.assertEqual((r, on), (20, True))
 
     def test_cells_too_small_to_be_a_channel_and_a_circle_with_no_line_give_none(self):
