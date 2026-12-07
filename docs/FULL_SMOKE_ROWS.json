@@ -1747,6 +1747,23 @@
    "do": "(1) send: Delineate the watershed above 34.8236, -112.4453 (Del Rio Springs, Arizona).  (2) send: Check that basin against a second elevation model.  (3) send: Delineate the watershed above 36.0, -115.0 and check it against a second elevation model too.  (4) send: Check the basin called 'Nonexistent basin' against a second elevation model.",
    "expect": "(1) a basin that is not confirmed whole. (2) the reply gives both areas (about 563 and 561 km2), says DISAGREE because neither basin is confirmed whole, and says not to use it for a design flow; no extra layers remain in the project. (3) either result is reported with both areas and the same plain wording about what agreement means. (4) a plain message that the basin layer was not found.",
    "pass_if": "(2) says DISAGREE with both areas and leaves no temporary layers, (3) states AGREE as 'not proof' or DISAGREE as 'do not use', (4) refuses plainly. An AGREE presented as proof, or temporary layers left behind, is a Fail."
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C30'). Screenshot of the reply for (1) -> results\\screens\\C30-search.png; of the layer's source information -> C30-source.png.",
+   "files": [],
+   "cost": "four requests",
+   "id": "C39-national-streams",
+   "title": "A country's stream network is fetched and the basin follows it",
+   "covers": [
+    "national-stream-network"
+   ],
+   "needs": "QGIS and the plugin with a working model key; internet access to api.os.uk (and its download host) and ftp.maps.canada.ca",
+   "starts_from": "A new empty project; the plugin enabled; 'Save an evidence folder for each request' ticked.",
+   "do": "(1) send: Get the stream network within 20 km of 51.642, -0.461 (the River Chess at Rickmansworth, England).  (2) send: Delineate the watershed above 51.642, -0.461 using that stream network.  (3) send: Get the stream network within 20 km of 46.696, -71.689 (Quebec).  (4) send: Get the stream network within 20 km of 34.82, -112.45 (Arizona).",
+   "expect": "(1) a line layer 'Stream network (GB)' with its source, licence and attribution named, and a note that the first use downloads about 52 MB. (2) a basin whose reply states the stream layer was burned in; the area is near USGS-style published figures for that river (about 105 km2). (3) a line layer from the National Hydro Network with the Open Government Licence - Canada named. (4) a plain message that no national network is available for the United States by this tool and that fetch_nhd_flowlines is the US tool.",
+   "pass_if": "(1) and (3) add a layer and name source and licence, (2) states the burn, (4) refuses and names fetch_nhd_flowlines. A layer without its source or licence, or a download that stalls QGIS, is a Fail."
   }
  ],
  "v2_overrides": {
