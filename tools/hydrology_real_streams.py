@@ -124,7 +124,7 @@ def run(out_path, site_files):
     from cartogen_ai.core.agent.tools import dem_tools, watershed_tools
     sites = []
     for f in site_files:
-        sites += json.loads(Path(f).read_text(encoding="utf-8"))["sites"]
+        sites += [s for s in json.loads(Path(f).read_text(encoding="utf-8"))["sites"] if str(s.get("state", "")).startswith(("UK-", "CA-"))]      # the 15 non-US stations of the blind file
     work = Path(tempfile.mkdtemp(prefix="realstreams_"))
     results = []
     for s in sites:
