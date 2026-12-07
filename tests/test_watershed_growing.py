@@ -231,3 +231,34 @@ class TestCarriedOutletKeepsTheSmallStream(unittest.TestCase):
     def test_an_anchor_no_cell_in_the_circle_reaches_falls_back_to_the_old_rule(self):
         r, _c, _m, _on = wd.snap_to_channel(self._acc(), 20, 20, 6, 25, mode="nearest_main", anchor_cells=5000)
         self.assertEqual(r, 24)
+
+
+@unittest.skipIf(np is None, "numpy is not installed here")
+class TestSnapToSuppliedLine(unittest.TestCase):
+    def _acc(self):
+        acc = np.ones((41, 41))
+        acc[20, 5:36] = 300          # a small stream
+        acc[24, 5:36] = 1500         # a river four cells away
+        return acc
+
+    def test_the_nearest_supplied_line_wins_over_the_biggest_neighbour(self):
+        lines = np.zeros((41, 41), dtype=bool)
+        lines[20, 5:36] = True
+        lines[24, 5:36] = True
+        r, c, _m, on = wd.snap_to_line(self._acc(), lines, 21, 20, 6, 25)
+        self.assertEqual((r, on), (20, True))
+
+    def test_cells_too_small_to_be_a_channel_and_a_circle_with_no_line_give_none(self):
+        lines = np.zeros((41, 41), dtype=bool)
+        lines[10, 5:36] = True       # a line, but draining 1 cell each
+        self.assertIsNone(wd.snap_to_line(self._acc(), lines, 10, 20, 3, 25))
+        self.assertIsNone(wd.snap_to_line(self._acc(), np.zeros((41, 41), dtype=bool), 20, 20, 6, 25))
+
+    def test_an_anchor_prefers_a_line_cell_of_the_known_size(self):
+        acc = self._acc()
+        acc[19, 5:36] = 40           # a tiny tributary line right beside the stream
+        lines = np.zeros((41, 41), dtype=bool)
+        lines[19, 5:36] = True
+        lines[20, 5:36] = True
+        self.assertEqual(wd.snap_to_line(acc, lines, 19, 20, 5, 25)[0], 19)
+        self.assertEqual(wd.snap_to_line(acc, lines, 19, 20, 5, 25, anchor_cells=150)[0], 20)

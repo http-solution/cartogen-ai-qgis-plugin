@@ -232,9 +232,12 @@ def main(argv=None):
         opts = dict(zip(argv[1::2], argv[2::2], strict=False))
         provinces = tuple(opts["--provinces"].split(",")) if "--provinces" in opts else FIRST_SIX_PROVINCES
         print(json.dumps(select_international(float(opts.get("--target", TARGET_SQMI)), provinces), indent=1))
-    elif argv[0] == "run" and len(argv) in (3, 4):
-        run(argv[1], argv[2], use_reference=len(argv) == 4 and argv[3] == "--use-reference", second_surface=len(argv) == 4 and argv[3] == "--second-surface",
-            national_streams=len(argv) == 4 and argv[3] == "--national-streams")
+    elif argv[0] == "run" and len(argv) >= 3:
+        flags = set(argv[3:])
+        if "--no-line-snap" in flags:          # experiment switch: the outlet snaps as before the supplied-line rule (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md)
+            from cartogen_ai.core.agent.tools import watershed_delineation
+            watershed_delineation.snap_to_line = lambda *a, **k: None
+        run(argv[1], argv[2], use_reference="--use-reference" in flags, second_surface="--second-surface" in flags, national_streams="--national-streams" in flags)
     elif argv[0] == "report" and len(argv) == 3:
         print(report(argv[1], argv[2]))
     else:
