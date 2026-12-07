@@ -241,12 +241,12 @@ class TestSnapToSuppliedLine(unittest.TestCase):
         acc[24, 5:36] = 1500         # a river four cells away
         return acc
 
-    def test_the_nearest_supplied_line_wins_over_the_biggest_neighbour(self):
+    def test_a_line_far_smaller_than_the_main_one_in_the_circle_is_not_taken_even_when_nearer(self):
         lines = np.zeros((41, 41), dtype=bool)
-        lines[20, 5:36] = True
-        lines[24, 5:36] = True
+        lines[20, 5:36] = True          # 300 cells, nearer
+        lines[24, 5:36] = True          # 1500 cells: the main line
         r, _c, _m, on = wd.snap_to_line(self._acc(), lines, 21, 20, 6, 25)
-        self.assertEqual((r, on), (20, True))
+        self.assertEqual((r, on), (24, True))
 
     def test_cells_too_small_to_be_a_channel_and_a_circle_with_no_line_give_none(self):
         lines = np.zeros((41, 41), dtype=bool)
@@ -260,5 +260,28 @@ class TestSnapToSuppliedLine(unittest.TestCase):
         lines = np.zeros((41, 41), dtype=bool)
         lines[19, 5:36] = True
         lines[20, 5:36] = True
-        self.assertEqual(wd.snap_to_line(acc, lines, 19, 20, 5, 25)[0], 19)
+        self.assertEqual(wd.snap_to_line(acc, lines, 19, 20, 5, 25)[0], 20)          # the tiny tributary line (40 cells) is below half the main line (300)
         self.assertEqual(wd.snap_to_line(acc, lines, 19, 20, 5, 25, anchor_cells=150)[0], 20)
+
+
+@unittest.skipIf(np is None, "numpy is not installed here")
+class TestSnapToSuppliedLineMainOnly(unittest.TestCase):
+    """The second version: a small line cell beside the main river is not taken."""
+
+    def test_a_tiny_drain_line_right_beside_the_gauge_does_not_win_over_the_river_line(self):
+        acc = np.ones((41, 41))
+        acc[20, 5:36] = 1000          # the river
+        acc[21, 5:36] = 40            # a drain line one cell from the gauge point
+        lines = np.zeros((41, 41), dtype=bool)
+        lines[20, 5:36] = True
+        lines[21, 5:36] = True
+        self.assertEqual(wd.snap_to_line(acc, lines, 21, 20, 6, 25)[0], 20)
+
+    def test_two_lines_of_similar_size_pick_the_nearer_one(self):
+        acc = np.ones((41, 41))
+        acc[20, 5:36] = 1000
+        acc[24, 5:36] = 700
+        lines = np.zeros((41, 41), dtype=bool)
+        lines[20, 5:36] = True
+        lines[24, 5:36] = True
+        self.assertEqual(wd.snap_to_line(acc, lines, 23, 20, 6, 25)[0], 24)

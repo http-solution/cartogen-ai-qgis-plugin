@@ -138,10 +138,13 @@ def snap_to_line(acc, line_mask, row, col, radius_cells, min_accumulation=DEFAUL
     rr, cc = np.indices(window.shape)
     dist = np.hypot(rr + r0 - row, cc + c0 - col)
     ok = lines & (dist <= radius_cells) & (window >= min_accumulation)
-    if anchor_cells is not None and (ok & (window >= anchor_cells)).any():
-        ok = ok & (window >= anchor_cells)
     if not ok.any():
         return None
+    # VARIANT 2 (2026-12-07, declared before its run): of the supplied-line cells in the circle, only the MAIN ones count: those holding at least half the largest line-cell accumulation there. The first
+    # version took the nearest line cell of any size and picked small drains and tributaries beside the river (7 closed-and-wrong basins against 2).
+    ok = ok & (window >= 0.5 * float(window[ok].max()))
+    if anchor_cells is not None and (ok & (window >= anchor_cells)).any():
+        ok = ok & (window >= anchor_cells)
     k = int(np.argmin(np.where(ok, dist, np.inf)))
     r, c = int(rr.ravel()[k] + r0), int(cc.ravel()[k] + c0)
     return r, c, float(math.hypot(r - row, c - col)), True
