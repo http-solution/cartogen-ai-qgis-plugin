@@ -14,6 +14,7 @@ active stream gauge with instantaneous data and a published drainage area of 10 
 fixed beforehand: the computed area within 10 percent of the published one. No parameter is tuned per site; the DEM is fetched with the same radius everywhere.
 What it proves and does not: it checks the basin's SIZE on a 30 m surface model against USGS's own published number. It says nothing about stage, discharge or flood depth."""
 import json
+import os
 import sys
 import tempfile
 import time
@@ -150,6 +151,17 @@ def select_international(target_sqmi=TARGET_SQMI, provinces=FIRST_SIX_PROVINCES)
             "pass_band": f"computed area within {PASS_PERCENT:g} percent of the published drainage area", "sites": sites}
 
 
+def _plain_download(url):
+    """A plain https download to a temp file, used ONLY by the validation run in this sandbox. The shipped tool downloads through vector_tools._prefetch_url_to_temp, which checks every address with a local
+    DNS lookup (SSRF guard); the sandbox's proxy resolves names itself, so that lookup fails here and the first run recorded 'URLError' for all 14 stations. The vetted download is therefore NOT exercised by this study."""
+    fd, path = tempfile.mkstemp(suffix=".download")
+    req = urllib.request.Request(url, headers={"User-Agent": "cartogen-ai-validation"})      # noqa: S310 - fixed https hosts of the national data
+    with os.fdopen(fd, "wb") as f, urllib.request.urlopen(req, timeout=600) as r:      # noqa: S310
+        while chunk := r.read(1 << 20):
+            f.write(chunk)
+    return path
+
+
 def run(sites_path, out_path, use_reference=False, second_surface=False, national_streams=False):
     """Inside real QGIS only: the plugin's own tools on every site. Records the area, the window report and the tool's warnings."""
     from qgis.core import QgsApplication, QgsProject
@@ -176,6 +188,7 @@ def run(sites_path, out_path, use_reference=False, second_surface=False, nationa
                 rec["basin_closed"] = w["window"]["basin_closed"]
                 if national_streams:
                     from cartogen_ai.core.agent.tools import national_stream_tools
+                    national_stream_tools._download = _plain_download      # sandbox only: the shipped download vets each address by local DNS, which this sandbox cannot do (its proxy resolves names); see _plain_download
                     got = national_stream_tools.fetch_national_stream_network(lat=s["lat"], lon=s["lon"], radius_km=30, layer_name="National streams")
                     rec["national_streams"] = {k: got.get(k) for k in ("success", "line_count", "source", "error", "no_data", "message")}
                     if got.get("success"):
