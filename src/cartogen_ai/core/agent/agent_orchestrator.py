@@ -109,7 +109,7 @@ MAX_FOUND_TOOLS_PER_CALL = 5
 MAX_FOUND_TOOLS_PER_TURN = 12
 
 TWO_PHASE_TOOLS = frozenset({
-    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource", "fetch_hapi_data", "load_copernicus_ems_activation", "fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines", "fetch_worldcover", "check_watershed_second_surface",
+    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource", "fetch_hapi_data", "load_copernicus_ems_activation", "fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines", "fetch_worldcover", "check_watershed_second_surface", "fetch_national_stream_network",
     "fetch_worldpop_population", "gemini_grounded_search", "openai_grounded_search",
     "fetch_nasa_active_fires", "fetch_nasa_eonet_events", "fetch_gdacs_disaster_alerts",
     "fetch_usgs_earthquakes", "fetch_ucdp_conflict_events", "find_incident_reports", "generate_situation_dashboard",
@@ -1564,6 +1564,15 @@ class CartogenAi:
             fetch_result = fetch_usgs_basin_outline_network_phase(filtered_args.get("site_no"))
             res = self._run_current_turn_on_main_thread(lambda a: add_basin_outline_layer_main_thread_phase(a["fetch_result"], a["layer_name"], a["compare_with"]),
                                                         {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name"), "compare_with": filtered_args.get("compare_with")})
+            self._log_tool_success(name, filtered_args, res)
+            return res
+
+        if name == "fetch_national_stream_network":
+            from .tools.national_stream_tools import add_stream_layer_main_thread_phase, fetch_national_stream_network_network_phase, national_cache_dir
+            cache_dir = self._run_current_turn_on_main_thread(lambda a: national_cache_dir(), {})
+            fetch_result = fetch_national_stream_network_network_phase(filtered_args.get("lat"), filtered_args.get("lon"), filtered_args.get("radius_km", 20), cache_dir)
+            res = self._run_current_turn_on_main_thread(lambda a: add_stream_layer_main_thread_phase(a["fetch_result"], a["layer_name"]),
+                                                        {"fetch_result": fetch_result, "layer_name": filtered_args.get("layer_name")})
             self._log_tool_success(name, filtered_args, res)
             return res
 

@@ -34,6 +34,7 @@
    "tools": [
     "delineate_watershed",
     "check_watershed_second_surface",
+    "fetch_national_stream_network",
     "extract_stream_network",
     "calculate_hand",
     "assess_watershed_hydrology_request",
@@ -157,6 +158,7 @@
   "geocoding",
   "noaa_atlas14",
   "terrain_tiles",
+  "national_hydrography",
   "usgs_water",
   "usgs_nhd",
   "soilgrids",

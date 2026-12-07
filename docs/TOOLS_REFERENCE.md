@@ -1,6 +1,6 @@
 # Tool Reference
 
-Auto-generated from the live tool registry (364 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
+Auto-generated from the live tool registry (365 tools) by `docs/generate_tools_reference.py` -- do not hand-edit, regenerate instead so this can never drift from the actual code.
 
 Flags: **network-only** tools bypass the main-thread QGIS dispatcher entirely (pure HTTP, safe from any background thread); **two-phase** tools split a network fetch (background thread) from the QGIS-touching part (main thread); **task-management** tools are excluded from auto-advance in the Task Manager.
 
@@ -3274,6 +3274,19 @@ Run a model made in QGIS's graphical modeler (a .model3 file in the project fold
 | `model_file` | string | yes | Name of the .model3 file in the project folder (or a path inside it). |
 | `inputs` | object | no | {input name: layer name or plain value} for the model's inputs. |
 | `output_name` | string | no | Name for the result layer(s) (default: the model's name). |
+
+## national_stream_tools
+
+### `fetch_national_stream_network` _(two-phase)_
+
+Add the country's own mapped stream network around a point as a line layer, for delineate_watershed's stream_layer: Great Britain (Ordnance Survey Open Rivers) and Canada (National Hydro Network). Use it where the elevation model alone gives a doubtful basin (flat, lake-rich or modified ground, a basin that will not close, or a published area that disagrees). The first use in a project downloads the national file (Open Rivers 52 MB; Canada one 8 to 50 MB file per area). US points: use fetch_nhd_flowlines. Free, no key. The lines are a mapped network, not a survey.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `lat` | number | yes |  |
+| `lon` | number | yes |  |
+| `radius_km` | number | no | Half-width of the window (default 20, at most 40); cover the whole basin. |
+| `layer_name` | string | no |  |
 
 ## new_layer_tools
 

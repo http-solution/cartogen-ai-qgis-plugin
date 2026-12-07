@@ -404,6 +404,30 @@
    ]
   },
   {
+   "id": "national_hydrography",
+   "label": "National stream networks (Ordnance Survey Open Rivers, Canada's National Hydro Network)",
+   "personas": [
+    "disaster_risk",
+    "engineering"
+   ],
+   "kind": "file",
+   "access": "open",
+   "licence": "Open Government Licence v3.0 (Open Rivers); Open Government Licence - Canada (NHN); each reply names the source, licence and attribution",
+   "size_class": "large",
+   "size_guard": null,
+   "egress_class": "area",
+   "egress_note": "public national files, 52 MB for Open Rivers once and 8 to 50 MB per NHN work unit; the window is cut locally, so no coordinates are sent beyond choosing which file to download",
+   "hosts": [
+    "api.os.uk",
+    "omseprd1stdstordownload.blob.core.windows.net",
+    "ftp.maps.canada.ca"
+   ],
+   "cache_folder": "hydrography",
+   "tools": [
+    "fetch_national_stream_network"
+   ]
+  },
+  {
    "id": "usgs_water",
    "label": "USGS National Water Information System and NLDI (US)",
    "personas": [
