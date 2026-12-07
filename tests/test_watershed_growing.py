@@ -208,3 +208,26 @@ class TestReferenceArea(unittest.TestCase):
         acc = self._acc()
         r, c, picked = wd.pick_by_reference(acc, 20, 20, 0.001, 0.6, (24, 20), min_accumulation=5, radius_m=300, cell_m=30)
         self.assertEqual((r, c, picked), (24, 20, False))
+
+
+@unittest.skipIf(np is None, "numpy is not installed here")
+class TestCarriedOutletKeepsTheSmallStream(unittest.TestCase):
+    """England north 26013: a small gauged stream beside a river holding several times its drainage."""
+
+    def _acc(self):
+        acc = np.ones((41, 41))
+        acc[20, 5:36] = 300          # the small stream, drainage 300 cells
+        acc[24, 5:36] = 1500         # a river four cells south, 5x larger
+        return acc
+
+    def test_without_an_anchor_the_larger_river_wins_as_before(self):
+        r, _c, _m, _on = wd.snap_to_channel(self._acc(), 20, 20, 6, 25, mode="nearest_main")
+        self.assertEqual(r, 24)
+
+    def test_with_the_previous_area_as_anchor_the_stream_of_that_size_is_kept(self):
+        r, _c, _m, _on = wd.snap_to_channel(self._acc(), 20, 20, 6, 25, mode="nearest_main", anchor_cells=150)
+        self.assertEqual(r, 20)
+
+    def test_an_anchor_no_cell_in_the_circle_reaches_falls_back_to_the_old_rule(self):
+        r, _c, _m, _on = wd.snap_to_channel(self._acc(), 20, 20, 6, 25, mode="nearest_main", anchor_cells=5000)
+        self.assertEqual(r, 24)

@@ -1,0 +1,567 @@
+[
+ {
+  "site": {
+   "state": "NC",
+   "climate": "humid hills",
+   "site_no": "03441000",
+   "name": "DAVIDSON RIVER NEAR BREVARD, NC",
+   "lat": 35.27305556,
+   "lon": -82.7058333,
+   "published_area_sqmi": 40.4,
+   "published_area_km2": 104.64,
+   "coord_datum": "NAD83",
+   "n_candidates": 94
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 104.5371,
+    "longest_hydraulic_flow_path_km": 21.5132,
+    "upstream_elevation_m": 1801.89,
+    "outlet_elevation_m": 649.79,
+    "H_elevation_drop_m": 1152.1,
+    "main_channel_slope_m_per_m": 0.053553,
+    "main_channel_slope_percent": 5.3553,
+    "max_basin_elevation_m": 1816.59,
+    "mean_basin_elevation_m": 993.9
+   },
+   "outlet": {
+    "requested_lon": -82.705833,
+    "requested_lat": 35.273056,
+    "snapped_distance_m": 105.5,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     101.0,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 330835,
+      "resample_factor": 1,
+      "area_km2": 48.915,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 185725,
+      "resample_factor": 2,
+      "area_km2": 87.308,
+      "touches_edge": true,
+      "change_from_previous": 0.4397
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 185725,
+      "resample_factor": 3,
+      "area_km2": 105.636,
+      "touches_edge": false,
+      "change_from_previous": 0.1735
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 234865,
+      "resample_factor": 4,
+      "area_km2": 104.537,
+      "touches_edge": false,
+      "change_from_previous": 0.0105
+     }
+    ]
+   },
+   "warnings": [
+    "The basin is 104.54 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 28 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 101 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 104.5371,
+  "error_percent": -0.1,
+  "basin_closed": true,
+  "verdict": "pass",
+  "seconds": 12.6
+ },
+ {
+  "site": {
+   "state": "IA",
+   "climate": "flat plains",
+   "site_no": "05388310",
+   "name": "Waterloo Creek near Dorchester, IA",
+   "lat": 43.45108357,
+   "lon": -91.5051407,
+   "published_area_sqmi": 43.6,
+   "published_area_km2": 112.92,
+   "coord_datum": "NAD83",
+   "n_candidates": 37
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 113.718,
+    "longest_hydraulic_flow_path_km": 22.4712,
+    "upstream_elevation_m": 402.28,
+    "outlet_elevation_m": 213.2,
+    "H_elevation_drop_m": 189.08,
+    "main_channel_slope_m_per_m": 0.008414,
+    "main_channel_slope_percent": 0.8414,
+    "max_basin_elevation_m": 407.85,
+    "mean_basin_elevation_m": 333.75
+   },
+   "outlet": {
+    "requested_lon": -91.505141,
+    "requested_lat": 43.451084,
+    "snapped_distance_m": 338.6,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     89.8,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 371473,
+      "resample_factor": 1,
+      "area_km2": 67.305,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 209185,
+      "resample_factor": 2,
+      "area_km2": 104.266,
+      "touches_edge": true,
+      "change_from_previous": 0.3545
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 209185,
+      "resample_factor": 3,
+      "area_km2": 112.394,
+      "touches_edge": false,
+      "change_from_previous": 0.0723
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 263839,
+      "resample_factor": 4,
+      "area_km2": 113.718,
+      "touches_edge": false,
+      "change_from_previous": 0.0116
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 339 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 113.72 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 27 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 90 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 113.718,
+  "error_percent": 0.7,
+  "basin_closed": true,
+  "verdict": "pass",
+  "seconds": 9.7
+ },
+ {
+  "site": {
+   "state": "AZ",
+   "climate": "arid",
+   "site_no": "09502900",
+   "name": "DEL RIO SPRINGS NEAR CHINO VALLEY, AZ",
+   "lat": 34.823614,
+   "lon": -112.445253,
+   "published_area_sqmi": 40.9,
+   "published_area_km2": 105.93,
+   "coord_datum": "NAD83",
+   "n_candidates": 27
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 563.3064,
+    "longest_hydraulic_flow_path_km": 51.643,
+    "upstream_elevation_m": 2004.67,
+    "outlet_elevation_m": 1351.39,
+    "H_elevation_drop_m": 653.28,
+    "main_channel_slope_m_per_m": 0.01265,
+    "main_channel_slope_percent": 1.265,
+    "max_basin_elevation_m": 2383.95,
+    "mean_basin_elevation_m": 1561.19
+   },
+   "outlet": {
+    "requested_lon": -112.445253,
+    "requested_lat": 34.823614,
+    "snapped_distance_m": 382.3,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     101.5,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": false,
+    "limit": "the DEM layer is not larger than this window and the basin touches its edge: fetch a larger DEM to check the basin is whole",
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 328751,
+      "resample_factor": 1,
+      "area_km2": 49.788,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 184943,
+      "resample_factor": 2,
+      "area_km2": 76.665,
+      "touches_edge": true,
+      "change_from_previous": 0.3506
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 184943,
+      "resample_factor": 3,
+      "area_km2": 336.578,
+      "touches_edge": true,
+      "change_from_previous": 0.7722
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 233548,
+      "resample_factor": 4,
+      "area_km2": 517.137,
+      "touches_edge": true,
+      "change_from_previous": 0.3492
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 286635,
+      "resample_factor": 4,
+      "area_km2": 563.306,
+      "touches_edge": true,
+      "change_from_previous": 0.082
+     }
+    ]
+   },
+   "warnings": [
+    "The basin reaches the edge of the DEM window, so it may be cut off: the area, flow length and H are minimums. Fetch a larger DEM (radius_km) and run again.",
+    "The outlet was moved 382 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 563.31 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 28 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "The basin was NOT confirmed whole: the DEM layer is not larger than this window and the basin touches its edge: fetch a larger DEM to check the basin is whole. Treat the area, flow length and H as minimums.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 102 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size",
+   "reference_check": null
+  },
+  "computed_km2": 563.3064,
+  "error_percent": 431.8,
+  "basin_closed": false,
+  "verdict": "flagged",
+  "seconds": 11.9
+ },
+ {
+  "site": {
+   "state": "CO",
+   "climate": "mountains",
+   "site_no": "402114105350101",
+   "name": "BIG THOMPSON BL MORAINE PARK NR ESTES PARK, CO",
+   "lat": 40.3538611,
+   "lon": -105.5841389,
+   "published_area_sqmi": 39.8,
+   "published_area_km2": 103.08,
+   "coord_datum": "NAD83",
+   "n_candidates": 96
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 105.5223,
+    "longest_hydraulic_flow_path_km": 24.1283,
+    "upstream_elevation_m": 3833.95,
+    "outlet_elevation_m": 2440.04,
+    "H_elevation_drop_m": 1393.91,
+    "main_channel_slope_m_per_m": 0.057771,
+    "main_channel_slope_percent": 5.7771,
+    "max_basin_elevation_m": 3923.77,
+    "mean_basin_elevation_m": 3235.34
+   },
+   "outlet": {
+    "requested_lon": -105.584139,
+    "requested_lat": 40.353861,
+    "snapped_distance_m": 355.2,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     94.3,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 353759,
+      "resample_factor": 1,
+      "area_km2": 24.85,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 199019,
+      "resample_factor": 2,
+      "area_km2": 61.415,
+      "touches_edge": true,
+      "change_from_previous": 0.5954
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 199019,
+      "resample_factor": 3,
+      "area_km2": 104.649,
+      "touches_edge": true,
+      "change_from_previous": 0.4131
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 251547,
+      "resample_factor": 4,
+      "area_km2": 105.522,
+      "touches_edge": false,
+      "change_from_previous": 0.0083
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 355 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 105.52 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 27 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 94 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 105.5223,
+  "error_percent": 2.4,
+  "basin_closed": true,
+  "verdict": "pass",
+  "seconds": 8.5
+ },
+ {
+  "site": {
+   "state": "WA",
+   "climate": "maritime humid",
+   "site_no": "12025700",
+   "name": "SKOOKUMCHUCK RIVER NEAR VAIL, WA",
+   "lat": 46.77260276,
+   "lon": -122.5940086,
+   "published_area_sqmi": 40.0,
+   "published_area_km2": 103.6,
+   "coord_datum": "NAD83",
+   "n_candidates": 76
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 102.9744,
+    "longest_hydraulic_flow_path_km": 20.3353,
+    "upstream_elevation_m": 1118.73,
+    "outlet_elevation_m": 223.94,
+    "H_elevation_drop_m": 894.79,
+    "main_channel_slope_m_per_m": 0.044002,
+    "main_channel_slope_percent": 4.4002,
+    "max_basin_elevation_m": 1173.5,
+    "mean_basin_elevation_m": 612.53
+   },
+   "outlet": {
+    "requested_lon": -122.594009,
+    "requested_lat": 46.772603,
+    "snapped_distance_m": 313.9,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 18.0,
+    "analysis_cell_m": [
+     63.5,
+     92.1
+    ],
+    "coarsened_by": 3,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 394397,
+      "resample_factor": 1,
+      "area_km2": 70.3,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 221697,
+      "resample_factor": 2,
+      "area_km2": 102.758,
+      "touches_edge": true,
+      "change_from_previous": 0.3159
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 221697,
+      "resample_factor": 3,
+      "area_km2": 102.974,
+      "touches_edge": false,
+      "change_from_previous": 0.0021
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 314 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 102.97 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 26 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 64 m cells (coarsened 3 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 102.9744,
+  "error_percent": -0.6,
+  "basin_closed": true,
+  "verdict": "pass",
+  "seconds": 11.6
+ },
+ {
+  "site": {
+   "state": "TX",
+   "climate": "subhumid",
+   "site_no": "08065925",
+   "name": "Nelson Ck at FM 247 nr Huntsville, TX",
+   "lat": 30.8222611,
+   "lon": -95.5946306,
+   "published_area_sqmi": 40.3,
+   "published_area_km2": 104.38,
+   "coord_datum": "NAD83",
+   "n_candidates": 134
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 102.4465,
+    "longest_hydraulic_flow_path_km": 19.8612,
+    "upstream_elevation_m": 142.14,
+    "outlet_elevation_m": 58.97,
+    "H_elevation_drop_m": 83.17,
+    "main_channel_slope_m_per_m": 0.004188,
+    "main_channel_slope_percent": 0.4188,
+    "max_basin_elevation_m": 144.26,
+    "mean_basin_elevation_m": 93.61
+   },
+   "outlet": {
+    "requested_lon": -95.594631,
+    "requested_lat": 30.822261,
+    "snapped_distance_m": 308.1,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     79.7,
+     92.1
+    ],
+    "coarsened_by": 3,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 314163,
+      "resample_factor": 1,
+      "area_km2": 44.4,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 176732,
+      "resample_factor": 2,
+      "area_km2": 98.809,
+      "touches_edge": true,
+      "change_from_previous": 0.5506
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 397308,
+      "resample_factor": 2,
+      "area_km2": 104.228,
+      "touches_edge": false,
+      "change_from_previous": 0.052
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 397308,
+      "resample_factor": 3,
+      "area_km2": 102.446,
+      "touches_edge": false,
+      "change_from_previous": 0.0174
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 308 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 102.45 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 29 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 80 m cells (coarsened 3 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 102.4465,
+  "error_percent": -1.9,
+  "basin_closed": true,
+  "verdict": "pass",
+  "seconds": 12.4
+ }
+]
