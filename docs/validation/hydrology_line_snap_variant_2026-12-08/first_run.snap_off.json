@@ -1,0 +1,3201 @@
+[
+ {
+  "site": {
+   "state": "CA-BC",
+   "climate": "mountains and coast",
+   "site_no": "08MG026",
+   "name": "FITZSIMMONS CREEK BELOW BLACKCOMB CREEK",
+   "lat": 50.1202507019043,
+   "lon": -122.94880676269533,
+   "published_area_sqmi": 34.9,
+   "published_area_km2": 90.35,
+   "coord_datum": null,
+   "n_candidates": 102
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 21.745,
+    "longest_hydraulic_flow_path_km": 10.1627,
+    "upstream_elevation_m": 2378.09,
+    "outlet_elevation_m": 663.51,
+    "H_elevation_drop_m": 1714.58,
+    "main_channel_slope_m_per_m": 0.168713,
+    "main_channel_slope_percent": 16.8713,
+    "max_basin_elevation_m": 2394.07,
+    "mean_basin_elevation_m": 1432.27
+   },
+   "outlet": {
+    "requested_lon": -122.948807,
+    "requested_lat": 50.120251,
+    "snapped_distance_m": 287.8,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 18.0,
+    "analysis_cell_m": [
+     74.3,
+     92.1
+    ],
+    "coarsened_by": 3,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 337087,
+      "resample_factor": 1,
+      "area_km2": 21.194,
+      "touches_edge": false,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 189244,
+      "resample_factor": 2,
+      "area_km2": 21.865,
+      "touches_edge": false,
+      "change_from_previous": 0.0307
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 189244,
+      "resample_factor": 3,
+      "area_km2": 21.745,
+      "touches_edge": false,
+      "change_from_previous": 0.0055
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 288 m onto the derived channel; confirm it is the intended location.",
+    "A confluence lies 223 m above the outlet: the main stem just above it drains 18.79 km2, and the other 1 branch(es) add 2.91 km2, so the 21.75 km2 reported includes a tributary. If you meant the main stem alone, move the outlet up above the junction (18.79 km2); if you meant the whole catchment, the outlet is right.",
+    "A tributary joins 74 m below the outlet: the basin grows from 21.75 km2 to 89.76 km2 there, so a small shift of the outlet changes the basin a lot. Confirm the outlet position.",
+    "The basin is 21.75 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 28 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 74 m cells (coarsened 3 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 21.745,
+  "error_percent": -75.9,
+  "basin_closed": true,
+  "national_streams": {
+   "success": null,
+   "line_count": null,
+   "source": null,
+   "error": "The stream network could not be fetched: RemoteDisconnected: Remote end closed connection without response",
+   "no_data": null,
+   "message": null
+  },
+  "verdict": "fail",
+  "seconds": 616.5
+ },
+ {
+  "site": {
+   "state": "CA-AB",
+   "climate": "prairie and foothills",
+   "site_no": "05AB044",
+   "name": "PINE COULEE RESERVOIR NEAR STAVELY",
+   "lat": 50.12166976928711,
+   "lon": -113.7490234375,
+   "published_area_sqmi": 35.1,
+   "published_area_km2": 90.9,
+   "coord_datum": null,
+   "n_candidates": 86
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 497.6404,
+    "longest_hydraulic_flow_path_km": 52.3002,
+    "upstream_elevation_m": 1509.38,
+    "outlet_elevation_m": 1034.37,
+    "H_elevation_drop_m": 475.01,
+    "main_channel_slope_m_per_m": 0.009082,
+    "main_channel_slope_percent": 0.9082,
+    "max_basin_elevation_m": 1753.37,
+    "mean_basin_elevation_m": 1304.64
+   },
+   "outlet": {
+    "requested_lon": -113.749023,
+    "requested_lat": 50.12167,
+    "snapped_distance_m": 559.8,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     99.1,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": false,
+    "limit": "the DEM layer is not larger than this window and the basin touches its edge: fetch a larger DEM to check the basin is whole",
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 337087,
+      "resample_factor": 1,
+      "area_km2": 0.424,
+      "touches_edge": false,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 189244,
+      "resample_factor": 2,
+      "area_km2": 157.766,
+      "touches_edge": true,
+      "change_from_previous": 0.9973
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 189244,
+      "resample_factor": 3,
+      "area_km2": 266.79,
+      "touches_edge": true,
+      "change_from_previous": 0.4087
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 238816,
+      "resample_factor": 4,
+      "area_km2": 439.4,
+      "touches_edge": true,
+      "change_from_previous": 0.3928
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 293425,
+      "resample_factor": 4,
+      "area_km2": 497.64,
+      "touches_edge": true,
+      "change_from_previous": 0.117
+     }
+    ]
+   },
+   "warnings": [
+    "The basin reaches the edge of the DEM window, so it may be cut off: the area, flow length and H are minimums. Fetch a larger DEM (radius_km) and run again.",
+    "The outlet was moved 560 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 497.64 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 28 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "The basin was NOT confirmed whole: the DEM layer is not larger than this window and the basin touches its edge: fetch a larger DEM to check the basin is whole. Treat the area, flow length and H as minimums.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 99 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size",
+   "reference_check": null
+  },
+  "computed_km2": 497.6404,
+  "error_percent": 447.5,
+  "basin_closed": false,
+  "national_streams": {
+   "success": true,
+   "line_count": 4768,
+   "source": "National Hydro Network (NLFLOW), work units 05aa000, 05ab000, 05ac000, 05bl000, 05bm000",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 4768 stream line(s) within 30 km from National Hydro Network (NLFLOW), work units 05aa000, 05ab000, 05ac000, 05bl000, 05bm000. To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains information licensed under the Open Government Licence - Canada: Natural Resources Canada, National Hydro Network."
+  },
+  "with_lines": {
+   "area": 7.0944,
+   "closed": true
+  },
+  "verdict": "flagged",
+  "seconds": 33.0
+ },
+ {
+  "site": {
+   "state": "CA-ON",
+   "climate": "shield and lowland",
+   "site_no": "02HK008",
+   "name": "RAWDON CREEK NEAR WEST HUNTINGDON",
+   "lat": 44.338340759277344,
+   "lon": -77.47731018066406,
+   "published_area_sqmi": 35.0,
+   "published_area_km2": 90.75,
+   "coord_datum": null,
+   "n_candidates": 192
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 83.0381,
+    "longest_hydraulic_flow_path_km": 20.5841,
+    "upstream_elevation_m": 210.06,
+    "outlet_elevation_m": 136.06,
+    "H_elevation_drop_m": 74.01,
+    "main_channel_slope_m_per_m": 0.003595,
+    "main_channel_slope_percent": 0.3595,
+    "max_basin_elevation_m": 226.35,
+    "mean_basin_elevation_m": 180.81
+   },
+   "outlet": {
+    "requested_lon": -77.47731,
+    "requested_lat": 44.338341,
+    "snapped_distance_m": 157.8,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     88.5,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 377725,
+      "resample_factor": 1,
+      "area_km2": 42.876,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 212313,
+      "resample_factor": 2,
+      "area_km2": 56.54,
+      "touches_edge": false,
+      "change_from_previous": 0.2417
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 212313,
+      "resample_factor": 3,
+      "area_km2": 81.9,
+      "touches_edge": false,
+      "change_from_previous": 0.3096
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 267790,
+      "resample_factor": 4,
+      "area_km2": 83.038,
+      "touches_edge": false,
+      "change_from_previous": 0.0137
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 158 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 83.04 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 26 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 88 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 83.0381,
+  "error_percent": -8.5,
+  "basin_closed": true,
+  "national_streams": {
+   "success": null,
+   "line_count": null,
+   "source": null,
+   "error": "The stream network could not be fetched: BadZipFile: File is not a zip file",
+   "no_data": null,
+   "message": null
+  },
+  "verdict": "pass",
+  "seconds": 66.5
+ },
+ {
+  "site": {
+   "state": "CA-QC",
+   "climate": "boreal",
+   "site_no": "02OH012",
+   "name": "MORPIONS (RIVIERE) A 3,1 KM EN AMONT DE LA RIVIERE AUX BROCHETS",
+   "lat": 45.19839859008789,
+   "lon": -73.03279876708984,
+   "published_area_sqmi": 36.5,
+   "published_area_km2": 94.56,
+   "coord_datum": null,
+   "n_candidates": 41
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 51.2924,
+    "longest_hydraulic_flow_path_km": 12.9721,
+    "upstream_elevation_m": 75.94,
+    "outlet_elevation_m": 46.18,
+    "H_elevation_drop_m": 29.76,
+    "main_channel_slope_m_per_m": 0.002295,
+    "main_channel_slope_percent": 0.2295,
+    "max_basin_elevation_m": 86.48,
+    "mean_basin_elevation_m": 56.11
+   },
+   "outlet": {
+    "requested_lon": -73.032799,
+    "requested_lat": 45.198399,
+    "snapped_distance_m": 256.8,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     87.2,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 382935,
+      "resample_factor": 1,
+      "area_km2": 50.879,
+      "touches_edge": false,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 215441,
+      "resample_factor": 2,
+      "area_km2": 49.143,
+      "touches_edge": false,
+      "change_from_previous": 0.0353
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 215441,
+      "resample_factor": 3,
+      "area_km2": 51.867,
+      "touches_edge": false,
+      "change_from_previous": 0.0525
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 271741,
+      "resample_factor": 4,
+      "area_km2": 51.292,
+      "touches_edge": false,
+      "change_from_previous": 0.0112
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 257 m onto the derived channel; confirm it is the intended location.",
+    "A confluence lies 87 m above the outlet: the main stem just above it drains 45.96 km2, and the other 1 branch(es) add 5.28 km2, so the 51.29 km2 reported includes a tributary. If you meant the main stem alone, move the outlet up above the junction (45.96 km2); if you meant the whole catchment, the outlet is right.",
+    "The basin is 51.29 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 26 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 87 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 51.2924,
+  "error_percent": -45.8,
+  "basin_closed": true,
+  "national_streams": {
+   "success": null,
+   "line_count": null,
+   "source": null,
+   "error": "The stream network could not be fetched: BadZipFile: File is not a zip file",
+   "no_data": null,
+   "message": null
+  },
+  "verdict": "fail",
+  "seconds": 104.6
+ },
+ {
+  "site": {
+   "state": "CA-NS",
+   "climate": "maritime",
+   "site_no": "01DP004",
+   "name": "MIDDLE RIVER OF PICTOU AT ROCKLIN",
+   "lat": 45.49739074707031,
+   "lon": -62.78018951416016,
+   "published_area_sqmi": 35.0,
+   "published_area_km2": 90.69,
+   "coord_datum": null,
+   "n_candidates": 14
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 96.3988,
+    "longest_hydraulic_flow_path_km": 18.6171,
+    "upstream_elevation_m": 238.37,
+    "outlet_elevation_m": 42.75,
+    "H_elevation_drop_m": 195.63,
+    "main_channel_slope_m_per_m": 0.010508,
+    "main_channel_slope_percent": 1.0508,
+    "max_basin_elevation_m": 269.26,
+    "mean_basin_elevation_m": 162.08
+   },
+   "outlet": {
+    "requested_lon": -62.78019,
+    "requested_lat": 45.497391,
+    "snapped_distance_m": 476.5,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     86.7,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 385019,
+      "resample_factor": 1,
+      "area_km2": 64.889,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 216614,
+      "resample_factor": 2,
+      "area_km2": 91.906,
+      "touches_edge": false,
+      "change_from_previous": 0.294
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 216223,
+      "resample_factor": 3,
+      "area_km2": 95.812,
+      "touches_edge": false,
+      "change_from_previous": 0.0408
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 273497,
+      "resample_factor": 4,
+      "area_km2": 96.399,
+      "touches_edge": false,
+      "change_from_previous": 0.0061
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 477 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 96.40 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 26 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 87 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 96.3988,
+  "error_percent": 6.3,
+  "basin_closed": true,
+  "national_streams": {
+   "success": null,
+   "line_count": null,
+   "source": null,
+   "error": "The stream network could not be fetched: BadZipFile: File is not a zip file",
+   "no_data": null,
+   "message": null
+  },
+  "verdict": "pass",
+  "seconds": 490.2
+ },
+ {
+  "site": {
+   "state": "CA-NL",
+   "climate": "oceanic boreal",
+   "site_no": "02ZK002",
+   "name": "NORTHEAST RIVER NEAR PLACENTIA",
+   "lat": 47.27397155761719,
+   "lon": -53.83871841430664,
+   "published_area_sqmi": 36.1,
+   "published_area_km2": 93.61,
+   "coord_datum": null,
+   "n_candidates": 33
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 98.8587,
+    "longest_hydraulic_flow_path_km": 26.1604,
+    "upstream_elevation_m": 246.61,
+    "outlet_elevation_m": 6.98,
+    "H_elevation_drop_m": 239.64,
+    "main_channel_slope_m_per_m": 0.00916,
+    "main_channel_slope_percent": 0.916,
+    "max_basin_elevation_m": 308.45,
+    "mean_basin_elevation_m": 148.39
+   },
+   "outlet": {
+    "requested_lon": -53.838718,
+    "requested_lat": 47.273972,
+    "snapped_distance_m": 338.5,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     83.9,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 397523,
+      "resample_factor": 1,
+      "area_km2": 41.948,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 223652,
+      "resample_factor": 2,
+      "area_km2": 60.885,
+      "touches_edge": true,
+      "change_from_previous": 0.311
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 223652,
+      "resample_factor": 3,
+      "area_km2": 97.169,
+      "touches_edge": false,
+      "change_from_previous": 0.3734
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 282277,
+      "resample_factor": 4,
+      "area_km2": 98.859,
+      "touches_edge": false,
+      "change_from_previous": 0.0171
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 339 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 98.86 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 26 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 84 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 98.8587,
+  "error_percent": 5.6,
+  "basin_closed": true,
+  "national_streams": {
+   "success": null,
+   "line_count": null,
+   "source": null,
+   "error": "The stream network could not be fetched: BadZipFile: File is not a zip file",
+   "no_data": null,
+   "message": null
+  },
+  "verdict": "pass",
+  "seconds": 39.3
+ },
+ {
+  "site": {
+   "state": "CA-MB",
+   "climate": "prairie and lake plain",
+   "site_no": "05MG015",
+   "name": "BAILEYS CREEK NEAR OAK LAKE",
+   "lat": 49.86061096191406,
+   "lon": -100.66764068603516,
+   "published_area_sqmi": 34.8,
+   "published_area_km2": 90.26,
+   "coord_datum": null,
+   "n_candidates": 40
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 99.5188,
+    "longest_hydraulic_flow_path_km": 31.1373,
+    "upstream_elevation_m": 480.76,
+    "outlet_elevation_m": 431.95,
+    "H_elevation_drop_m": 48.81,
+    "main_channel_slope_m_per_m": 0.001568,
+    "main_channel_slope_percent": 0.1568,
+    "max_basin_elevation_m": 489.97,
+    "mean_basin_elevation_m": 460.5
+   },
+   "outlet": {
+    "requested_lon": -100.667641,
+    "requested_lat": 49.860611,
+    "snapped_distance_m": 369.5,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     99.7,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 335003,
+      "resample_factor": 1,
+      "area_km2": 33.79,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 188462,
+      "resample_factor": 2,
+      "area_km2": 46.631,
+      "touches_edge": true,
+      "change_from_previous": 0.2754
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 188071,
+      "resample_factor": 3,
+      "area_km2": 98.926,
+      "touches_edge": true,
+      "change_from_previous": 0.5286
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 237938,
+      "resample_factor": 4,
+      "area_km2": 99.519,
+      "touches_edge": false,
+      "change_from_previous": 0.006
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 369 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 99.52 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 28 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 100 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 99.5188,
+  "error_percent": 10.3,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 6949,
+   "source": "National Hydro Network (NLFLOW), work units 05me000, 05mf000, 05mg000, 05mh000, 05ng000",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 6949 stream line(s) within 30 km from National Hydro Network (NLFLOW), work units 05me000, 05mf000, 05mg000, 05mh000, 05ng000. To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains information licensed under the Open Government Licence - Canada: Natural Resources Canada, National Hydro Network."
+  },
+  "with_lines": {
+   "area": 97.6085,
+   "closed": true
+  },
+  "verdict": "fail",
+  "seconds": 170.4
+ },
+ {
+  "site": {
+   "state": "CA-SK",
+   "climate": "prairie",
+   "site_no": "05NB033",
+   "name": "MOSELEY CREEK NEAR HALBRITE",
+   "lat": 49.49483108520508,
+   "lon": -103.62957763671876,
+   "published_area_sqmi": 35.3,
+   "published_area_km2": 91.54,
+   "coord_datum": null,
+   "n_candidates": 38
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 876.9488,
+    "longest_hydraulic_flow_path_km": 61.0537,
+    "upstream_elevation_m": 615.0,
+    "outlet_elevation_m": 551.1,
+    "H_elevation_drop_m": 63.9,
+    "main_channel_slope_m_per_m": 0.001047,
+    "main_channel_slope_percent": 0.1047,
+    "max_basin_elevation_m": 620.5,
+    "mean_basin_elevation_m": 586.3
+   },
+   "outlet": {
+    "requested_lon": -103.629578,
+    "requested_lat": 49.494831,
+    "snapped_distance_m": 1584.9,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     80.3,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": false,
+    "limit": "the DEM layer is not larger than this window and the basin touches its edge: fetch a larger DEM to check the basin is whole",
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 103480,
+      "resample_factor": 2,
+      "area_km2": 40.947,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 233427,
+      "resample_factor": 2,
+      "area_km2": 80.443,
+      "touches_edge": true,
+      "change_from_previous": 0.491
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 233427,
+      "resample_factor": 3,
+      "area_km2": 135.37,
+      "touches_edge": true,
+      "change_from_previous": 0.4058
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 295008,
+      "resample_factor": 4,
+      "area_km2": 821.714,
+      "touches_edge": true,
+      "change_from_previous": 0.8353
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 361810,
+      "resample_factor": 4,
+      "area_km2": 876.949,
+      "touches_edge": true,
+      "change_from_previous": 0.063
+     }
+    ]
+   },
+   "warnings": [
+    "The basin reaches the edge of the DEM window, so it may be cut off: the area, flow length and H are minimums. Fetch a larger DEM (radius_km) and run again.",
+    "The outlet was moved 1585 m onto the derived channel; confirm it is the intended location.",
+    "The outlet sits on a confluence: 2 branches meet there, and the largest carries 745.95 km2 of the 876.95 km2 reported. One cell upstream on the main stem the basin is 745.95 km2 (the other branches add 130.99 km2). Say which basin you mean and move the outlet, or give a point on the main stem above or below the junction.",
+    "The basin is 876.95 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 25 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "The basin was NOT confirmed whole: the DEM layer is not larger than this window and the basin touches its edge: fetch a larger DEM to check the basin is whole. Treat the area, flow length and H as minimums.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 80 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size",
+   "reference_check": null
+  },
+  "computed_km2": 876.9488,
+  "error_percent": 858.0,
+  "basin_closed": false,
+  "national_streams": {
+   "success": true,
+   "line_count": 6251,
+   "source": "National Hydro Network (NLFLOW), work units 05na000, 05nb000, 05nda00",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 6251 stream line(s) within 30 km from National Hydro Network (NLFLOW), work units 05na000, 05nb000, 05nda00. To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains information licensed under the Open Government Licence - Canada: Natural Resources Canada, National Hydro Network."
+  },
+  "with_lines": {
+   "area": 75.3402,
+   "closed": false
+  },
+  "verdict": "flagged",
+  "seconds": 79.1
+ },
+ {
+  "site": {
+   "state": "CA-NB",
+   "climate": "maritime lowland",
+   "site_no": "01AR006",
+   "name": "DENNIS STREAM NEAR ST. STEPHEN",
+   "lat": 45.20903015136719,
+   "lon": -67.26215362548828,
+   "published_area_sqmi": 44.1,
+   "published_area_km2": 114.3,
+   "coord_datum": null,
+   "n_candidates": 7
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 117.8326,
+    "longest_hydraulic_flow_path_km": 30.1682,
+    "upstream_elevation_m": 195.73,
+    "outlet_elevation_m": 11.09,
+    "H_elevation_drop_m": 184.63,
+    "main_channel_slope_m_per_m": 0.00612,
+    "main_channel_slope_percent": 0.612,
+    "max_basin_elevation_m": 199.42,
+    "mean_basin_elevation_m": 111.72
+   },
+   "outlet": {
+    "requested_lon": -67.262154,
+    "requested_lat": 45.20903,
+    "snapped_distance_m": 398.9,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     87.1,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": false,
+    "limit": "the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole",
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 382935,
+      "resample_factor": 1,
+      "area_km2": 35.979,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 215441,
+      "resample_factor": 2,
+      "area_km2": 54.363,
+      "touches_edge": true,
+      "change_from_previous": 0.3382
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 215441,
+      "resample_factor": 3,
+      "area_km2": 95.585,
+      "touches_edge": true,
+      "change_from_previous": 0.4313
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 271741,
+      "resample_factor": 4,
+      "area_km2": 115.349,
+      "touches_edge": false,
+      "change_from_previous": 0.1713
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 333680,
+      "resample_factor": 4,
+      "area_km2": 117.833,
+      "touches_edge": false,
+      "change_from_previous": 0.0211
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 399 m onto the derived channel; confirm it is the intended location.",
+    "A tributary joins 174 m below the outlet: the basin grows from 117.83 km2 to 134.11 km2 there, so a small shift of the outlet changes the basin a lot. Confirm the outlet position.",
+    "The basin is 117.83 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 26 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "The basin was NOT confirmed whole: the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole. Treat the area, flow length and H as minimums.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 87 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size",
+   "reference_check": null
+  },
+  "computed_km2": 117.8326,
+  "error_percent": 3.1,
+  "basin_closed": false,
+  "national_streams": {
+   "success": true,
+   "line_count": 4125,
+   "source": "National Hydro Network (NLFLOW), work units 01aq000, 01ar000",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 4125 stream line(s) within 30 km from National Hydro Network (NLFLOW), work units 01aq000, 01ar000. To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains information licensed under the Open Government Licence - Canada: Natural Resources Canada, National Hydro Network."
+  },
+  "with_lines": {
+   "area": 116.4194,
+   "closed": true
+  },
+  "verdict": "pass",
+  "seconds": 30.3
+ },
+ {
+  "site": {
+   "state": "UK-Scotland-north",
+   "climate": "Scottish highlands",
+   "site_no": "9007",
+   "name": "Forgue Burn at Inverkeithny",
+   "lat": 57.51134,
+   "lon": -2.62397,
+   "published_area_sqmi": 34.1,
+   "published_area_km2": 88.3,
+   "coord_datum": null,
+   "n_candidates": 104
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 862.2163,
+    "longest_hydraulic_flow_path_km": 66.9682,
+    "upstream_elevation_m": 619.28,
+    "outlet_elevation_m": 45.04,
+    "H_elevation_drop_m": 574.24,
+    "main_channel_slope_m_per_m": 0.008575,
+    "main_channel_slope_percent": 0.8575,
+    "max_basin_elevation_m": 708.19,
+    "mean_basin_elevation_m": 244.54
+   },
+   "outlet": {
+    "requested_lon": -2.62397,
+    "requested_lat": 57.51134,
+    "snapped_distance_m": 349.9,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     99.7,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": false,
+    "limit": "the DEM layer is not larger than this window and the basin touches its edge: fetch a larger DEM to check the basin is whole",
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 335003,
+      "resample_factor": 1,
+      "area_km2": 66.784,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 188462,
+      "resample_factor": 2,
+      "area_km2": 256.252,
+      "touches_edge": true,
+      "change_from_previous": 0.7394
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 188071,
+      "resample_factor": 3,
+      "area_km2": 461.381,
+      "touches_edge": true,
+      "change_from_previous": 0.4446
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 237938,
+      "resample_factor": 4,
+      "area_km2": 816.596,
+      "touches_edge": true,
+      "change_from_previous": 0.435
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 291970,
+      "resample_factor": 4,
+      "area_km2": 862.216,
+      "touches_edge": true,
+      "change_from_previous": 0.0529
+     }
+    ]
+   },
+   "warnings": [
+    "The basin reaches the edge of the DEM window, so it may be cut off: the area, flow length and H are minimums. Fetch a larger DEM (radius_km) and run again.",
+    "The outlet was moved 350 m onto the derived channel; confirm it is the intended location.",
+    "A confluence lies 100 m above the outlet: the main stem just above it drains 775.63 km2, and the other 1 branch(es) add 86.54 km2, so the 862.22 km2 reported includes a tributary. If you meant the main stem alone, move the outlet up above the junction (775.63 km2); if you meant the whole catchment, the outlet is right.",
+    "The basin is 862.22 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 28 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "The basin was NOT confirmed whole: the DEM layer is not larger than this window and the basin touches its edge: fetch a larger DEM to check the basin is whole. Treat the area, flow length and H as minimums.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 100 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size",
+   "reference_check": null
+  },
+  "computed_km2": 862.2163,
+  "error_percent": 876.5,
+  "basin_closed": false,
+  "national_streams": {
+   "success": true,
+   "line_count": 2309,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 2309 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 771.0739,
+   "closed": false
+  },
+  "verdict": "flagged",
+  "seconds": 30.9
+ },
+ {
+  "site": {
+   "state": "UK-Scotland-south",
+   "climate": "southern uplands",
+   "site_no": "83008",
+   "name": "Annick Water at Dreghorn",
+   "lat": 55.61141,
+   "lon": -4.61938,
+   "published_area_sqmi": 35.0,
+   "published_area_km2": 90.6,
+   "coord_datum": null,
+   "n_candidates": 82
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 92.0138,
+    "longest_hydraulic_flow_path_km": 24.795,
+    "upstream_elevation_m": 255.84,
+    "outlet_elevation_m": 14.05,
+    "H_elevation_drop_m": 241.79,
+    "main_channel_slope_m_per_m": 0.009752,
+    "main_channel_slope_percent": 0.9752,
+    "max_basin_elevation_m": 269.08,
+    "mean_basin_elevation_m": 134.82
+   },
+   "outlet": {
+    "requested_lon": -4.61938,
+    "requested_lat": 55.61141,
+    "snapped_distance_m": 672.7,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     104.8,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 318331,
+      "resample_factor": 1,
+      "area_km2": 25.728,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 179078,
+      "resample_factor": 2,
+      "area_km2": 68.367,
+      "touches_edge": true,
+      "change_from_previous": 0.6237
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 179078,
+      "resample_factor": 3,
+      "area_km2": 91.653,
+      "touches_edge": false,
+      "change_from_previous": 0.2541
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 226085,
+      "resample_factor": 4,
+      "area_km2": 92.014,
+      "touches_edge": false,
+      "change_from_previous": 0.0039
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 673 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 92.01 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 28 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 105 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 92.0138,
+  "error_percent": 1.6,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 2255,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 2255 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 90.5204,
+   "closed": true
+  },
+  "verdict": "pass",
+  "seconds": 13.7
+ },
+ {
+  "site": {
+   "state": "UK-England-north",
+   "climate": "Pennines and Cumbria",
+   "site_no": "69032",
+   "name": "Alt at Kirkby",
+   "lat": 53.47818,
+   "lon": -2.91818,
+   "published_area_sqmi": 34.8,
+   "published_area_km2": 90.1,
+   "coord_datum": null,
+   "n_candidates": 134
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 105.3108,
+    "longest_hydraulic_flow_path_km": 15.2549,
+    "upstream_elevation_m": 83.64,
+    "outlet_elevation_m": 10.99,
+    "H_elevation_drop_m": 72.65,
+    "main_channel_slope_m_per_m": 0.004762,
+    "main_channel_slope_percent": 0.4762,
+    "max_basin_elevation_m": 88.22,
+    "mean_basin_elevation_m": 36.9
+   },
+   "outlet": {
+    "requested_lon": -2.91818,
+    "requested_lat": 53.47818,
+    "snapped_distance_m": 431.4,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     110.4,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": false,
+    "limit": "the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole",
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 302701,
+      "resample_factor": 1,
+      "area_km2": 99.913,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 170085,
+      "resample_factor": 2,
+      "area_km2": 112.816,
+      "touches_edge": false,
+      "change_from_previous": 0.1144
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 382072,
+      "resample_factor": 2,
+      "area_km2": 99.684,
+      "touches_edge": false,
+      "change_from_previous": 0.1317
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 382072,
+      "resample_factor": 3,
+      "area_km2": 110.623,
+      "touches_edge": false,
+      "change_from_previous": 0.0989
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 263355,
+      "resample_factor": 4,
+      "area_km2": 105.311,
+      "touches_edge": false,
+      "change_from_previous": 0.0504
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 431 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 105.31 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 29 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "The basin was NOT confirmed whole: the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole. Treat the area, flow length and H as minimums.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 110 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size",
+   "reference_check": null
+  },
+  "computed_km2": 105.3108,
+  "error_percent": 16.9,
+  "basin_closed": false,
+  "national_streams": {
+   "success": true,
+   "line_count": 2910,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 2910 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 99.1961,
+   "closed": true
+  },
+  "verdict": "flagged",
+  "seconds": 15.9
+ },
+ {
+  "site": {
+   "state": "UK-Wales-west",
+   "climate": "Welsh uplands",
+   "site_no": "60008",
+   "name": "Tywi at Ystradffin",
+   "lat": 52.11012,
+   "lon": -3.77476,
+   "published_area_sqmi": 34.7,
+   "published_area_km2": 89.8,
+   "coord_datum": null,
+   "n_candidates": 83
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 87.2344,
+    "longest_hydraulic_flow_path_km": 21.7803,
+    "upstream_elevation_m": 537.11,
+    "outlet_elevation_m": 183.8,
+    "H_elevation_drop_m": 353.32,
+    "main_channel_slope_m_per_m": 0.016222,
+    "main_channel_slope_percent": 1.6222,
+    "max_basin_elevation_m": 555.97,
+    "mean_basin_elevation_m": 424.73
+   },
+   "outlet": {
+    "requested_lon": -3.77476,
+    "requested_lat": 52.11012,
+    "snapped_distance_m": 216.9,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     85.5,
+     92.1
+    ],
+    "coarsened_by": 3,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 293323,
+      "resample_factor": 1,
+      "area_km2": 41.138,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 164611,
+      "resample_factor": 2,
+      "area_km2": 67.599,
+      "touches_edge": true,
+      "change_from_previous": 0.3914
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 370352,
+      "resample_factor": 2,
+      "area_km2": 87.362,
+      "touches_edge": false,
+      "change_from_previous": 0.2262
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 370352,
+      "resample_factor": 3,
+      "area_km2": 87.234,
+      "touches_edge": false,
+      "change_from_previous": 0.0015
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 217 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 87.23 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 30 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 85 m cells (coarsened 3 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 87.2344,
+  "error_percent": -2.9,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 2875,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 2875 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 87.0052,
+   "closed": true
+  },
+  "verdict": "pass",
+  "seconds": 21.5
+ },
+ {
+  "site": {
+   "state": "UK-England-midlands-east",
+   "climate": "lowland east England",
+   "site_no": "39143",
+   "name": "Dikler at Bourton on the Water",
+   "lat": 51.87485,
+   "lon": -1.74,
+   "published_area_sqmi": 35.0,
+   "published_area_km2": 90.7,
+   "coord_datum": null,
+   "n_candidates": 188
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 89.1347,
+    "longest_hydraulic_flow_path_km": 22.7156,
+    "upstream_elevation_m": 311.33,
+    "outlet_elevation_m": 123.12,
+    "H_elevation_drop_m": 188.21,
+    "main_channel_slope_m_per_m": 0.008286,
+    "main_channel_slope_percent": 0.8286,
+    "max_basin_elevation_m": 327.47,
+    "mean_basin_elevation_m": 210.28
+   },
+   "outlet": {
+    "requested_lon": -1.74,
+    "requested_lat": 51.87485,
+    "snapped_distance_m": 211.2,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     85.9,
+     92.1
+    ],
+    "coarsened_by": 3,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 291239,
+      "resample_factor": 1,
+      "area_km2": 36.746,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 163829,
+      "resample_factor": 2,
+      "area_km2": 69.784,
+      "touches_edge": true,
+      "change_from_previous": 0.4734
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 368594,
+      "resample_factor": 2,
+      "area_km2": 89.036,
+      "touches_edge": false,
+      "change_from_previous": 0.2162
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 368594,
+      "resample_factor": 3,
+      "area_km2": 89.135,
+      "touches_edge": false,
+      "change_from_previous": 0.0011
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 211 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 89.13 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 30 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 86 m cells (coarsened 3 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 89.1347,
+  "error_percent": -1.7,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 1978,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 1978 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 158.6139,
+   "closed": true
+  },
+  "verdict": "pass",
+  "seconds": 21.0
+ },
+ {
+  "site": {
+   "state": "UK-England-south-west",
+   "climate": "south-west England",
+   "site_no": "52004",
+   "name": "Isle at Ashford Mill",
+   "lat": 50.96492,
+   "lon": -2.91197,
+   "published_area_sqmi": 34.8,
+   "published_area_km2": 90.1,
+   "coord_datum": null,
+   "n_candidates": 68
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 91.8208,
+    "longest_hydraulic_flow_path_km": 16.8789,
+    "upstream_elevation_m": 243.62,
+    "outlet_elevation_m": 15.01,
+    "H_elevation_drop_m": 228.6,
+    "main_channel_slope_m_per_m": 0.013544,
+    "main_channel_slope_percent": 1.3544,
+    "max_basin_elevation_m": 285.35,
+    "mean_basin_elevation_m": 92.89
+   },
+   "outlet": {
+    "requested_lon": -2.91197,
+    "requested_lat": 50.96492,
+    "snapped_distance_m": 285.9,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     116.8,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 286029,
+      "resample_factor": 1,
+      "area_km2": 63.61,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 160701,
+      "resample_factor": 2,
+      "area_km2": 92.431,
+      "touches_edge": false,
+      "change_from_previous": 0.3118
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 360976,
+      "resample_factor": 2,
+      "area_km2": 88.426,
+      "touches_edge": false,
+      "change_from_previous": 0.0453
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 360976,
+      "resample_factor": 3,
+      "area_km2": 92.098,
+      "touches_edge": false,
+      "change_from_previous": 0.0399
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 248805,
+      "resample_factor": 4,
+      "area_km2": 91.821,
+      "touches_edge": false,
+      "change_from_previous": 0.003
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 286 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 91.82 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 30 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 117 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 91.8208,
+  "error_percent": 1.9,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 2550,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 2550 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 92.2586,
+   "closed": true
+  },
+  "verdict": "pass",
+  "seconds": 17.0
+ },
+ {
+  "site": {
+   "state": "CA-BC",
+   "climate": "mountains and coast",
+   "site_no": "08LB076",
+   "name": "HARPER CREEK NEAR THE MOUTH",
+   "lat": 51.3543815612793,
+   "lon": -119.8816375732422,
+   "published_area_sqmi": 64.9,
+   "published_area_km2": 168.2,
+   "coord_datum": null,
+   "n_candidates": 102
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 167.3927,
+    "longest_hydraulic_flow_path_km": 24.7233,
+    "upstream_elevation_m": 1841.49,
+    "outlet_elevation_m": 773.05,
+    "H_elevation_drop_m": 1068.44,
+    "main_channel_slope_m_per_m": 0.043216,
+    "main_channel_slope_percent": 4.3216,
+    "max_basin_elevation_m": 2485.8,
+    "mean_basin_elevation_m": 1623.11
+   },
+   "outlet": {
+    "requested_lon": -119.881638,
+    "requested_lat": 51.354382,
+    "snapped_distance_m": 373.1,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     115.9,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 288113,
+      "resample_factor": 1,
+      "area_km2": 61.333,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 161874,
+      "resample_factor": 2,
+      "area_km2": 95.081,
+      "touches_edge": true,
+      "change_from_previous": 0.3549
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 363906,
+      "resample_factor": 2,
+      "area_km2": 159.659,
+      "touches_edge": true,
+      "change_from_previous": 0.4045
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 363906,
+      "resample_factor": 3,
+      "area_km2": 167.177,
+      "touches_edge": false,
+      "change_from_previous": 0.045
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 250745,
+      "resample_factor": 4,
+      "area_km2": 167.393,
+      "touches_edge": false,
+      "change_from_previous": 0.0013
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 373 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 167.39 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 30 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 116 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 167.3927,
+  "error_percent": -0.5,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 11561,
+   "source": "National Hydro Network (NLFLOW), work units 08lb001, 08lb002, 08ld000, 08le002",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 11561 stream line(s) within 30 km from National Hydro Network (NLFLOW), work units 08lb001, 08lb002, 08ld000, 08le002. To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains information licensed under the Open Government Licence - Canada: Natural Resources Canada, National Hydro Network."
+  },
+  "with_lines": {
+   "area": 167.35,
+   "closed": true
+  },
+  "verdict": "pass",
+  "seconds": 43.2
+ },
+ {
+  "site": {
+   "state": "CA-AB",
+   "climate": "prairie and foothills",
+   "site_no": "05CD006",
+   "name": "HAYNES CREEK NEAR HAYNES",
+   "lat": 52.3319091796875,
+   "lon": -113.36296081542967,
+   "published_area_sqmi": 65.6,
+   "published_area_km2": 169.8,
+   "coord_datum": null,
+   "n_candidates": 86
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 171.3196,
+    "longest_hydraulic_flow_path_km": 26.3314,
+    "upstream_elevation_m": 975.01,
+    "outlet_elevation_m": 839.66,
+    "H_elevation_drop_m": 135.36,
+    "main_channel_slope_m_per_m": 0.00514,
+    "main_channel_slope_percent": 0.514,
+    "max_basin_elevation_m": 984.97,
+    "mean_basin_elevation_m": 886.32
+   },
+   "outlet": {
+    "requested_lon": -113.362961,
+    "requested_lat": 52.331909,
+    "snapped_distance_m": 338.3,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     85.0,
+     92.1
+    ],
+    "coarsened_by": 3,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 294365,
+      "resample_factor": 1,
+      "area_km2": 73.068,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 165393,
+      "resample_factor": 2,
+      "area_km2": 130.074,
+      "touches_edge": true,
+      "change_from_previous": 0.4383
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 372110,
+      "resample_factor": 2,
+      "area_km2": 170.688,
+      "touches_edge": false,
+      "change_from_previous": 0.2379
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 372110,
+      "resample_factor": 3,
+      "area_km2": 171.32,
+      "touches_edge": false,
+      "change_from_previous": 0.0037
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 338 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 171.32 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 30 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 85 m cells (coarsened 3 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 171.3196,
+  "error_percent": 0.9,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 7575,
+   "source": "National Hydro Network (NLFLOW), work units 05cc000, 05cd000, 05ce000, 05fa000",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 7575 stream line(s) within 30 km from National Hydro Network (NLFLOW), work units 05cc000, 05cd000, 05ce000, 05fa000. To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains information licensed under the Open Government Licence - Canada: Natural Resources Canada, National Hydro Network."
+  },
+  "with_lines": {
+   "area": 170.6144,
+   "closed": true
+  },
+  "verdict": "pass",
+  "seconds": 27.1
+ },
+ {
+  "site": {
+   "state": "CA-ON",
+   "climate": "shield and lowland",
+   "site_no": "02ED007",
+   "name": "COLDWATER RIVER AT COLDWATER",
+   "lat": 44.70719146728516,
+   "lon": -79.64375305175781,
+   "published_area_sqmi": 64.7,
+   "published_area_km2": 167.7,
+   "coord_datum": null,
+   "n_candidates": 192
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 151.1173,
+    "longest_hydraulic_flow_path_km": 29.692,
+    "upstream_elevation_m": 383.53,
+    "outlet_elevation_m": 178.64,
+    "H_elevation_drop_m": 204.89,
+    "main_channel_slope_m_per_m": 0.006901,
+    "main_channel_slope_percent": 0.6901,
+    "max_basin_elevation_m": 408.37,
+    "mean_basin_elevation_m": 272.75
+   },
+   "outlet": {
+    "requested_lon": -79.643753,
+    "requested_lat": 44.707191,
+    "snapped_distance_m": 351.8,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     87.9,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 379809,
+      "resample_factor": 1,
+      "area_km2": 40.855,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 213486,
+      "resample_factor": 2,
+      "area_km2": 83.005,
+      "touches_edge": true,
+      "change_from_previous": 0.5078
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 213486,
+      "resample_factor": 3,
+      "area_km2": 136.235,
+      "touches_edge": true,
+      "change_from_previous": 0.3907
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 269546,
+      "resample_factor": 4,
+      "area_km2": 151.268,
+      "touches_edge": false,
+      "change_from_previous": 0.0994
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 330770,
+      "resample_factor": 4,
+      "area_km2": 151.117,
+      "touches_edge": false,
+      "change_from_previous": 0.001
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 352 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 151.12 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 26 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 88 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 151.1173,
+  "error_percent": -9.9,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 17105,
+   "source": "National Hydro Network (NLFLOW), work units 02eb000, 02ec000, 02ed000",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 17105 stream line(s) within 30 km from National Hydro Network (NLFLOW), work units 02eb000, 02ec000, 02ed000. To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains information licensed under the Open Government Licence - Canada: Natural Resources Canada, National Hydro Network."
+  },
+  "with_lines": {
+   "area": 8.6942,
+   "closed": false
+  },
+  "verdict": "pass",
+  "seconds": 44.5
+ },
+ {
+  "site": {
+   "state": "CA-QC",
+   "climate": "boreal",
+   "site_no": "02PJ034",
+   "name": "BRAS D'HENRI (RIVIERE) A 2,3 KM DE LA BEAURIVAGE",
+   "lat": 46.54027938842773,
+   "lon": -71.3388900756836,
+   "published_area_sqmi": 61.7,
+   "published_area_km2": 159.8,
+   "coord_datum": null,
+   "n_candidates": 41
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 146.6837,
+    "longest_hydraulic_flow_path_km": 28.2512,
+    "upstream_elevation_m": 207.13,
+    "outlet_elevation_m": 123.55,
+    "H_elevation_drop_m": 83.58,
+    "main_channel_slope_m_per_m": 0.002958,
+    "main_channel_slope_percent": 0.2958,
+    "max_basin_elevation_m": 263.36,
+    "mean_basin_elevation_m": 155.99
+   },
+   "outlet": {
+    "requested_lon": -71.33889,
+    "requested_lat": 46.540279,
+    "snapped_distance_m": 491.4,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     85.1,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": false,
+    "limit": "the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole",
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 392313,
+      "resample_factor": 1,
+      "area_km2": 47.164,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 220524,
+      "resample_factor": 2,
+      "area_km2": 63.864,
+      "touches_edge": false,
+      "change_from_previous": 0.2615
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 220524,
+      "resample_factor": 3,
+      "area_km2": 78.035,
+      "touches_edge": false,
+      "change_from_previous": 0.1816
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 278326,
+      "resample_factor": 4,
+      "area_km2": 67.18,
+      "touches_edge": false,
+      "change_from_previous": 0.1616
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 341925,
+      "resample_factor": 4,
+      "area_km2": 146.684,
+      "touches_edge": false,
+      "change_from_previous": 0.542
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 491 m onto the derived channel; confirm it is the intended location.",
+    "A confluence lies 170 m above the outlet: the main stem just above it drains 73.0 km2, and the other 1 branch(es) add 72.72 km2, so the 146.68 km2 reported includes a tributary. If you meant the main stem alone, move the outlet up above the junction (73.0 km2); if you meant the whole catchment, the outlet is right.",
+    "The basin is 146.68 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 26 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "The basin was NOT confirmed whole: the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole. Treat the area, flow length and H as minimums.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 85 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size",
+   "reference_check": null
+  },
+  "computed_km2": 146.6837,
+  "error_percent": -8.2,
+  "basin_closed": false,
+  "national_streams": {
+   "success": true,
+   "line_count": 14866,
+   "source": "National Hydro Network (NLFLOW), work units 02pc000, 02pd001, 02ph002, 02pj000, 02pk001, 02pl000",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 14866 stream line(s) within 30 km from National Hydro Network (NLFLOW), work units 02pc000, 02pd001, 02ph002, 02pj000, 02pk001, 02pl000. To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains information licensed under the Open Government Licence - Canada: Natural Resources Canada, National Hydro Network."
+  },
+  "with_lines": {
+   "area": 125.59,
+   "closed": false
+  },
+  "verdict": "pass",
+  "seconds": 35.2
+ },
+ {
+  "site": {
+   "state": "CA-NS",
+   "climate": "maritime",
+   "site_no": "01DR001",
+   "name": "SOUTH RIVER AT ST. ANDREWS",
+   "lat": 45.55971908569336,
+   "lon": -61.90364074707031,
+   "published_area_sqmi": 69.6,
+   "published_area_km2": 180.3,
+   "coord_datum": null,
+   "n_candidates": 14
+  },
+  "fetch_dem_ok": false,
+  "fetch_dem_error": "Downloading the elevation window failed: Copernicus_DSM_COG_10_N45_00_W062_00_DEM.tif, band 1: IReadBlock failed at X offset 0, Y offset 2: TIFFReadEncodedTile() failed.\nMay be caused by: TIFFReadEncodedTile() failed.\nMay be caused by: TIFFFillTile:Read error at row 1024, col 1024, tile 8; got 1888352 bytes, expected 2792232",
+  "verdict": "refused",
+  "seconds": 9.2
+ },
+ {
+  "site": {
+   "state": "CA-NL",
+   "climate": "oceanic boreal",
+   "site_no": "02YO006",
+   "name": "PETERS RIVER NEAR BOTWOOD",
+   "lat": 49.10382843017578,
+   "lon": -55.39669036865234,
+   "published_area_sqmi": 69.2,
+   "published_area_km2": 179.1,
+   "coord_datum": null,
+   "n_candidates": 33
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 5.5242,
+    "longest_hydraulic_flow_path_km": 7.3227,
+    "upstream_elevation_m": 90.36,
+    "outlet_elevation_m": 21.91,
+    "H_elevation_drop_m": 68.45,
+    "main_channel_slope_m_per_m": 0.009348,
+    "main_channel_slope_percent": 0.9348,
+    "max_basin_elevation_m": 100.21,
+    "mean_basin_elevation_m": 44.78
+   },
+   "outlet": {
+    "requested_lon": -55.39669,
+    "requested_lat": 49.103828,
+    "snapped_distance_m": 290.0,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 12.0,
+    "analysis_cell_m": [
+     40.5,
+     61.4
+    ],
+    "coarsened_by": 2,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 102700,
+      "resample_factor": 2,
+      "area_km2": 5.459,
+      "touches_edge": false,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 231863,
+      "resample_factor": 2,
+      "area_km2": 5.524,
+      "touches_edge": false,
+      "change_from_previous": 0.0117
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 290 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 5.52 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 25 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 40 m cells (coarsened 2 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 5.5242,
+  "error_percent": -96.9,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 15792,
+   "source": "National Hydro Network (NLFLOW), work units 02yo000, 02yp000, 02yq000",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 15792 stream line(s) within 30 km from National Hydro Network (NLFLOW), work units 02yo000, 02yp000, 02yq000. To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains information licensed under the Open Government Licence - Canada: Natural Resources Canada, National Hydro Network."
+  },
+  "with_lines": {
+   "area": 183.2795,
+   "closed": true
+  },
+  "verdict": "fail",
+  "seconds": 38.8
+ },
+ {
+  "site": {
+   "state": "CA-MB",
+   "climate": "prairie and lake plain",
+   "site_no": "05OB801",
+   "name": "CRYSTAL CITY RESERVOIR AT CRYSTAL CITY",
+   "lat": 49.14332962036133,
+   "lon": -98.95722198486328,
+   "published_area_sqmi": 65.6,
+   "published_area_km2": 169.9,
+   "coord_datum": null,
+   "n_candidates": 40
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 169.5243,
+    "longest_hydraulic_flow_path_km": 32.0876,
+    "upstream_elevation_m": 487.68,
+    "outlet_elevation_m": 450.23,
+    "H_elevation_drop_m": 37.45,
+    "main_channel_slope_m_per_m": 0.001167,
+    "main_channel_slope_percent": 0.1167,
+    "max_basin_elevation_m": 490.47,
+    "mean_basin_elevation_m": 472.53
+   },
+   "outlet": {
+    "requested_lon": -98.957222,
+    "requested_lat": 49.14333,
+    "snapped_distance_m": 369.1,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     80.9,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": false,
+    "limit": "the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole",
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 102700,
+      "resample_factor": 2,
+      "area_km2": 58.476,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 231863,
+      "resample_factor": 2,
+      "area_km2": 111.454,
+      "touches_edge": true,
+      "change_from_previous": 0.4753
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 231863,
+      "resample_factor": 3,
+      "area_km2": 169.986,
+      "touches_edge": true,
+      "change_from_previous": 0.3443
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 292813,
+      "resample_factor": 4,
+      "area_km2": 164.574,
+      "touches_edge": false,
+      "change_from_previous": 0.0329
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 359385,
+      "resample_factor": 4,
+      "area_km2": 169.524,
+      "touches_edge": false,
+      "change_from_previous": 0.0292
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 369 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 169.52 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 25 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "The basin was NOT confirmed whole: the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole. Treat the area, flow length and H as minimums.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 81 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size",
+   "reference_check": null
+  },
+  "computed_km2": 169.5243,
+  "error_percent": -0.2,
+  "basin_closed": false,
+  "national_streams": {
+   "success": null,
+   "line_count": null,
+   "source": null,
+   "error": "The stream network could not be fetched: URLError: <urlopen error [Errno 104] Connection reset by peer>",
+   "no_data": null,
+   "message": null
+  },
+  "verdict": "pass",
+  "seconds": 28.8
+ },
+ {
+  "site": {
+   "state": "CA-SK",
+   "climate": "prairie",
+   "site_no": "11AB075",
+   "name": "LYONS CREEK AT INTERNATIONAL BOUNDARY",
+   "lat": 49.00531005859375,
+   "lon": -109.23185729980467,
+   "published_area_sqmi": 66.3,
+   "published_area_km2": 171.7,
+   "coord_datum": null,
+   "n_candidates": 38
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 173.9934,
+    "longest_hydraulic_flow_path_km": 32.5847,
+    "upstream_elevation_m": 1074.71,
+    "outlet_elevation_m": 856.19,
+    "H_elevation_drop_m": 218.52,
+    "main_channel_slope_m_per_m": 0.006706,
+    "main_channel_slope_percent": 0.6706,
+    "max_basin_elevation_m": 1075.17,
+    "mean_basin_elevation_m": 929.04
+   },
+   "outlet": {
+    "requested_lon": -109.231857,
+    "requested_lat": 49.00531,
+    "snapped_distance_m": 373.6,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     81.1,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 102440,
+      "resample_factor": 2,
+      "area_km2": 37.712,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 231472,
+      "resample_factor": 2,
+      "area_km2": 97.152,
+      "touches_edge": true,
+      "change_from_previous": 0.6118
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 231081,
+      "resample_factor": 3,
+      "area_km2": 168.435,
+      "touches_edge": true,
+      "change_from_previous": 0.4232
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 291935,
+      "resample_factor": 4,
+      "area_km2": 173.754,
+      "touches_edge": false,
+      "change_from_previous": 0.0306
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 358415,
+      "resample_factor": 4,
+      "area_km2": 173.993,
+      "touches_edge": false,
+      "change_from_previous": 0.0014
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 374 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 173.99 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 25 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 81 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 173.9934,
+  "error_percent": 1.3,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 10935,
+   "source": "National Hydro Network (NLFLOW), work units 11aba00, 11abc00, 11abd00, 11ada00",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 10935 stream line(s) within 30 km from National Hydro Network (NLFLOW), work units 11aba00, 11abc00, 11abd00, 11ada00. To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains information licensed under the Open Government Licence - Canada: Natural Resources Canada, National Hydro Network."
+  },
+  "with_lines": {
+   "area": 173.8638,
+   "closed": true
+  },
+  "verdict": "pass",
+  "seconds": 34.5
+ },
+ {
+  "site": {
+   "state": "CA-NB",
+   "climate": "maritime lowland",
+   "site_no": "01BS001",
+   "name": "COAL BRANCH RIVER AT BEERSVILLE",
+   "lat": 46.443939208984375,
+   "lon": -65.06494140625,
+   "published_area_sqmi": 68.6,
+   "published_area_km2": 177.7,
+   "coord_datum": null,
+   "n_candidates": 7
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 206.9548,
+    "longest_hydraulic_flow_path_km": 35.6475,
+    "upstream_elevation_m": 129.62,
+    "outlet_elevation_m": 11.64,
+    "H_elevation_drop_m": 117.99,
+    "main_channel_slope_m_per_m": 0.00331,
+    "main_channel_slope_percent": 0.331,
+    "max_basin_elevation_m": 134.23,
+    "mean_basin_elevation_m": 81.56
+   },
+   "outlet": {
+    "requested_lon": -65.064941,
+    "requested_lat": 46.443939,
+    "snapped_distance_m": 493.3,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     85.2,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 391271,
+      "resample_factor": 1,
+      "area_km2": 75.346,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 220133,
+      "resample_factor": 2,
+      "area_km2": 111.362,
+      "touches_edge": true,
+      "change_from_previous": 0.3234
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 220133,
+      "resample_factor": 3,
+      "area_km2": 193.502,
+      "touches_edge": true,
+      "change_from_previous": 0.4245
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 277887,
+      "resample_factor": 4,
+      "area_km2": 208.264,
+      "touches_edge": false,
+      "change_from_previous": 0.0709
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 341440,
+      "resample_factor": 4,
+      "area_km2": 206.955,
+      "touches_edge": false,
+      "change_from_previous": 0.0063
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 493 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 206.95 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 26 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 85 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 206.9548,
+  "error_percent": 16.5,
+  "basin_closed": true,
+  "national_streams": {
+   "success": null,
+   "line_count": null,
+   "source": null,
+   "error": "The stream network could not be fetched: URLError: <urlopen error [Errno 104] Connection reset by peer>",
+   "no_data": null,
+   "message": null
+  },
+  "verdict": "fail",
+  "seconds": 30.6
+ },
+ {
+  "site": {
+   "state": "UK-Scotland-north",
+   "climate": "Scottish highlands",
+   "site_no": "15039",
+   "name": "Tilt at Marble Lodge",
+   "lat": 56.82242,
+   "lon": -3.81654,
+   "published_area_sqmi": 63.7,
+   "published_area_km2": 165.0,
+   "coord_datum": null,
+   "n_candidates": 104
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 164.5575,
+    "longest_hydraulic_flow_path_km": 32.2318,
+    "upstream_elevation_m": 821.09,
+    "outlet_elevation_m": 241.46,
+    "H_elevation_drop_m": 579.63,
+    "main_channel_slope_m_per_m": 0.017983,
+    "main_channel_slope_percent": 1.7983,
+    "max_basin_elevation_m": 1107.33,
+    "mean_basin_elevation_m": 671.38
+   },
+   "outlet": {
+    "requested_lon": -3.81654,
+    "requested_lat": 56.82242,
+    "snapped_distance_m": 332.6,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 27.0,
+    "analysis_cell_m": [
+     101.5,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 328751,
+      "resample_factor": 1,
+      "area_km2": 41.33,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 184943,
+      "resample_factor": 2,
+      "area_km2": 136.092,
+      "touches_edge": true,
+      "change_from_previous": 0.6963
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 184943,
+      "resample_factor": 3,
+      "area_km2": 164.561,
+      "touches_edge": false,
+      "change_from_previous": 0.173
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 233548,
+      "resample_factor": 4,
+      "area_km2": 164.557,
+      "touches_edge": false,
+      "change_from_previous": 0.0
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 333 m onto the derived channel; confirm it is the intended location.",
+    "A tributary joins 203 m below the outlet: the basin grows from 164.56 km2 to 193.45 km2 there, so a small shift of the outlet changes the basin a lot. Confirm the outlet position.",
+    "The basin is 164.56 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 28 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 102 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 164.5575,
+  "error_percent": -0.3,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 2784,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 2784 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 164.6448,
+   "closed": true
+  },
+  "verdict": "pass",
+  "seconds": 17.6
+ },
+ {
+  "site": {
+   "state": "UK-Scotland-south",
+   "climate": "southern uplands",
+   "site_no": "83003",
+   "name": "Ayr at Catrine",
+   "lat": 55.50463,
+   "lon": -4.33659,
+   "published_area_sqmi": 64.2,
+   "published_area_km2": 166.3,
+   "coord_datum": null,
+   "n_candidates": 82
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 158.5028,
+    "longest_hydraulic_flow_path_km": 31.1063,
+    "upstream_elevation_m": 418.67,
+    "outlet_elevation_m": 87.7,
+    "H_elevation_drop_m": 330.97,
+    "main_channel_slope_m_per_m": 0.01064,
+    "main_channel_slope_percent": 1.064,
+    "max_basin_elevation_m": 575.95,
+    "mean_basin_elevation_m": 287.17
+   },
+   "outlet": {
+    "requested_lon": -4.33659,
+    "requested_lat": 55.50463,
+    "snapped_distance_m": 210.1,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     105.1,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": false,
+    "limit": "the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole",
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 318331,
+      "resample_factor": 1,
+      "area_km2": 28.452,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 178687,
+      "resample_factor": 2,
+      "area_km2": 57.276,
+      "touches_edge": true,
+      "change_from_previous": 0.5033
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 178687,
+      "resample_factor": 3,
+      "area_km2": 116.222,
+      "touches_edge": true,
+      "change_from_previous": 0.5072
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 225646,
+      "resample_factor": 4,
+      "area_km2": 178.59,
+      "touches_edge": false,
+      "change_from_previous": 0.3492
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 276935,
+      "resample_factor": 4,
+      "area_km2": 158.503,
+      "touches_edge": false,
+      "change_from_previous": 0.1267
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 210 m onto the derived channel; confirm it is the intended location.",
+    "A tributary joins 210 m below the outlet: the basin grows from 158.5 km2 to 178.46 km2 there, so a small shift of the outlet changes the basin a lot. Confirm the outlet position.",
+    "The basin is 158.50 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 28 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "The basin was NOT confirmed whole: the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole. Treat the area, flow length and H as minimums.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 105 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size",
+   "reference_check": null
+  },
+  "computed_km2": 158.5028,
+  "error_percent": -4.7,
+  "basin_closed": false,
+  "national_streams": {
+   "success": true,
+   "line_count": 2488,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 2488 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 157.7412,
+   "closed": false
+  },
+  "verdict": "pass",
+  "seconds": 16.1
+ },
+ {
+  "site": {
+   "state": "UK-England-north",
+   "climate": "Pennines and Cumbria",
+   "site_no": "27060",
+   "name": "Kyle at Newton On Ouse",
+   "lat": 54.03612,
+   "lon": -1.22298,
+   "published_area_sqmi": 64.7,
+   "published_area_km2": 167.6,
+   "coord_datum": null,
+   "n_candidates": 134
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 215.4057,
+    "longest_hydraulic_flow_path_km": 37.3303,
+    "upstream_elevation_m": 300.32,
+    "outlet_elevation_m": 8.7,
+    "H_elevation_drop_m": 291.62,
+    "main_channel_slope_m_per_m": 0.007812,
+    "main_channel_slope_percent": 0.7812,
+    "max_basin_elevation_m": 300.32,
+    "mean_basin_elevation_m": 41.67
+   },
+   "outlet": {
+    "requested_lon": -1.22298,
+    "requested_lat": 54.03612,
+    "snapped_distance_m": 415.0,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     109.0,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 306869,
+      "resample_factor": 1,
+      "area_km2": 119.51,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 172431,
+      "resample_factor": 2,
+      "area_km2": 237.497,
+      "touches_edge": true,
+      "change_from_previous": 0.4968
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 387346,
+      "resample_factor": 2,
+      "area_km2": 296.84,
+      "touches_edge": true,
+      "change_from_previous": 0.1999
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 387346,
+      "resample_factor": 3,
+      "area_km2": 216.782,
+      "touches_edge": false,
+      "change_from_previous": 0.3693
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 266750,
+      "resample_factor": 4,
+      "area_km2": 215.406,
+      "touches_edge": false,
+      "change_from_previous": 0.0064
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 415 m onto the derived channel; confirm it is the intended location.",
+    "A tributary joins 327 m below the outlet: the basin grows from 215.41 km2 to 925.6 km2 there, so a small shift of the outlet changes the basin a lot. Confirm the outlet position.",
+    "The basin is 215.41 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 29 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 109 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 215.4057,
+  "error_percent": 28.5,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 2226,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 2226 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 955.1824,
+   "closed": false
+  },
+  "verdict": "fail",
+  "seconds": 25.0
+ },
+ {
+  "site": {
+   "state": "UK-Wales-west",
+   "climate": "Welsh uplands",
+   "site_no": "63001",
+   "name": "Ystwyth at Pont Llolwyn",
+   "lat": 52.37545,
+   "lon": -4.07238,
+   "published_area_sqmi": 65.5,
+   "published_area_km2": 169.6,
+   "coord_datum": null,
+   "n_candidates": 83
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 168.9374,
+    "longest_hydraulic_flow_path_km": 39.7707,
+    "upstream_elevation_m": 561.39,
+    "outlet_elevation_m": 13.65,
+    "H_elevation_drop_m": 547.74,
+    "main_channel_slope_m_per_m": 0.013773,
+    "main_channel_slope_percent": 1.3773,
+    "max_basin_elevation_m": 600.16,
+    "mean_basin_elevation_m": 257.11
+   },
+   "outlet": {
+    "requested_lon": -4.07238,
+    "requested_lat": 52.37545,
+    "snapped_distance_m": 378.2,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     113.3,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 295407,
+      "resample_factor": 1,
+      "area_km2": 46.597,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 165784,
+      "resample_factor": 2,
+      "area_km2": 87.77,
+      "touches_edge": true,
+      "change_from_previous": 0.4691
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 372696,
+      "resample_factor": 2,
+      "area_km2": 118.649,
+      "touches_edge": true,
+      "change_from_previous": 0.2603
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 372696,
+      "resample_factor": 3,
+      "area_km2": 170.728,
+      "touches_edge": true,
+      "change_from_previous": 0.305
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 256565,
+      "resample_factor": 4,
+      "area_km2": 168.937,
+      "touches_edge": false,
+      "change_from_previous": 0.0106
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 378 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 168.94 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 30 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 113 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 168.9374,
+  "error_percent": -0.4,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 1947,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 1947 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 172.6251,
+   "closed": true
+  },
+  "verdict": "pass",
+  "seconds": 14.5
+ },
+ {
+  "site": {
+   "state": "UK-England-midlands-east",
+   "climate": "lowland east England",
+   "site_no": "28025",
+   "name": "Sence at Ratcliffe Culey",
+   "lat": 52.59335,
+   "lon": -1.52786,
+   "published_area_sqmi": 65.4,
+   "published_area_km2": 169.4,
+   "coord_datum": null,
+   "n_candidates": 188
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 171.869,
+    "longest_hydraulic_flow_path_km": 27.902,
+    "upstream_elevation_m": 232.26,
+    "outlet_elevation_m": 68.82,
+    "H_elevation_drop_m": 163.44,
+    "main_channel_slope_m_per_m": 0.005858,
+    "main_channel_slope_percent": 0.5858,
+    "max_basin_elevation_m": 272.08,
+    "mean_basin_elevation_m": 114.92
+   },
+   "outlet": {
+    "requested_lon": -1.52786,
+    "requested_lat": 52.59335,
+    "snapped_distance_m": 259.9,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     112.7,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": false,
+    "limit": "the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole",
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 296449,
+      "resample_factor": 1,
+      "area_km2": 68.962,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 166566,
+      "resample_factor": 2,
+      "area_km2": 141.174,
+      "touches_edge": true,
+      "change_from_previous": 0.5115
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 374454,
+      "resample_factor": 2,
+      "area_km2": 172.156,
+      "touches_edge": false,
+      "change_from_previous": 0.18
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 374454,
+      "resample_factor": 3,
+      "area_km2": 175.711,
+      "touches_edge": false,
+      "change_from_previous": 0.0202
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 258020,
+      "resample_factor": 4,
+      "area_km2": 171.869,
+      "touches_edge": false,
+      "change_from_previous": 0.0224
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 260 m onto the derived channel; confirm it is the intended location.",
+    "A tributary joins 338 m below the outlet: the basin grows from 171.87 km2 to 324.01 km2 there, so a small shift of the outlet changes the basin a lot. Confirm the outlet position.",
+    "The basin is 171.87 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 29 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "The basin was NOT confirmed whole: the DEM layer is not larger than this window and the area still changed from the previous window: fetch a larger DEM to check the basin is whole. Treat the area, flow length and H as minimums.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 113 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size",
+   "reference_check": null
+  },
+  "computed_km2": 171.869,
+  "error_percent": 1.5,
+  "basin_closed": false,
+  "national_streams": {
+   "success": true,
+   "line_count": 2154,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 2154 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 171.1905,
+   "closed": false
+  },
+  "verdict": "pass",
+  "seconds": 15.6
+ },
+ {
+  "site": {
+   "state": "UK-England-south-west",
+   "climate": "south-west England",
+   "site_no": "48011",
+   "name": "Fowey at Restormel",
+   "lat": 50.43105,
+   "lon": -4.67947,
+   "published_area_sqmi": 65.3,
+   "published_area_km2": 169.1,
+   "coord_datum": null,
+   "n_candidates": 68
+  },
+  "fetch_dem_ok": true,
+  "delineate": {
+   "success": true,
+   "error": null,
+   "measurements": {
+    "watershed_area_km2": 126.5301,
+    "longest_hydraulic_flow_path_km": 25.4107,
+    "upstream_elevation_m": 285.37,
+    "outlet_elevation_m": 10.69,
+    "H_elevation_drop_m": 274.68,
+    "main_channel_slope_m_per_m": 0.01081,
+    "main_channel_slope_percent": 1.081,
+    "max_basin_elevation_m": 335.85,
+    "mean_basin_elevation_m": 175.68
+   },
+   "outlet": {
+    "requested_lon": -4.67947,
+    "requested_lat": 50.43105,
+    "snapped_distance_m": 321.2,
+    "snapped_to_channel": true
+   },
+   "window": {
+    "half_width_km": 40.0,
+    "analysis_cell_m": [
+     118.2,
+     122.9
+    ],
+    "coarsened_by": 4,
+    "basin_closed": true,
+    "limit": null,
+    "attempts": [
+     {
+      "radius_km": 8.0,
+      "cells": 282903,
+      "resample_factor": 1,
+      "area_km2": 64.444,
+      "touches_edge": true,
+      "change_from_previous": null
+     },
+     {
+      "radius_km": 12.0,
+      "cells": 158746,
+      "resample_factor": 2,
+      "area_km2": 115.716,
+      "touches_edge": true,
+      "change_from_previous": 0.4431
+     },
+     {
+      "radius_km": 18.0,
+      "cells": 356874,
+      "resample_factor": 2,
+      "area_km2": 165.034,
+      "touches_edge": true,
+      "change_from_previous": 0.2988
+     },
+     {
+      "radius_km": 27.0,
+      "cells": 356874,
+      "resample_factor": 3,
+      "area_km2": 126.411,
+      "touches_edge": false,
+      "change_from_previous": 0.3055
+     },
+     {
+      "radius_km": 40.0,
+      "cells": 245895,
+      "resample_factor": 4,
+      "area_km2": 126.53,
+      "touches_edge": false,
+      "change_from_previous": 0.0009
+     }
+    ]
+   },
+   "warnings": [
+    "The outlet was moved 321 m onto the derived channel; confirm it is the intended location.",
+    "The basin is 126.53 km2, above the 0.8 km2 limit usually quoted for the Rational Method (FHWA HDS-4); treat the discharge as a rough screening value or use a method suited to larger catchments.",
+    "Kirpich's time of concentration was fitted to basins up to about 0.453 km2; this basin is larger.",
+    "The DEM is a surface model of about 30 m (it includes buildings and trees); D8 flow directions on it are an estimate, not a survey.",
+    "To keep the window inside the 400,000-cell limit the DEM was averaged to 118 m cells (coarsened 4 times); the boundary and the flow path are less precise than at the DEM's own resolution."
+   ],
+   "measurements_status": null,
+   "reference_check": null
+  },
+  "computed_km2": 126.5301,
+  "error_percent": -25.2,
+  "basin_closed": true,
+  "national_streams": {
+   "success": true,
+   "line_count": 2177,
+   "source": "Ordnance Survey Open Rivers (watercourse_link)",
+   "error": null,
+   "no_data": null,
+   "message": "'National streams' has 2177 stream line(s) within 30 km from Ordnance Survey Open Rivers (watercourse_link). To make delineate_watershed follow them, pass stream_layer='National streams'. Where the elevation model alone misroutes water, burning the real network moved basins to within 5 percent in 20 of 27 Canadian and UK test stations (and left two closed basins wrong); check the result against the area and any published figure. Name the source and licence: Contains OS data \u00a9 Crown copyright and database right 2026."
+  },
+  "with_lines": {
+   "area": 166.8575,
+   "closed": true
+  },
+  "verdict": "fail",
+  "seconds": 16.9
+ }
+]
