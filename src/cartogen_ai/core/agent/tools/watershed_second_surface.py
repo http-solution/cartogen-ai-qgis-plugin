@@ -15,8 +15,10 @@ import math
 import os
 import tempfile
 import time
-import urllib.request
 
+from ...net import build_request as _net_build_request
+from ...net import read_capped as _read_capped
+from ._urllib_retry import urlopen_with_retry
 from .registry import register_tool
 
 try:
@@ -29,6 +31,7 @@ ZOOM = 12
 DEFAULT_RADIUS_KM = 30.0
 MAX_RADIUS_KM = 40.0
 MAX_TILES = 200
+TILE_LIMIT_BYTES = 2 * 1024 * 1024      # a terrarium tile is 256 x 256 pixels, tens of kilobytes
 DISAGREE_FRACTION = 0.20       # fixed before the 36-gauge run; not tuned afterwards
 TILE_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 SOURCE = "AWS Open Data Terrain Tiles (terrarium, zoom 12)"
@@ -94,12 +97,14 @@ def compare_areas(first, second, threshold=DISAGREE_FRACTION):
 
 
 def _fetch_tile(url, attempts=4, timeout=60):
-    """The bytes of one tile, retried with a growing pause: the study run lost three of 36 sites to one dropped connection each."""
+    """The bytes of one tile, through the plugin's network layer (QGIS proxy, SSL and authentication settings apply; core/net.py), size-capped, and retried with a growing pause: the study run lost three
+    of 36 sites to one dropped connection each. Audit 2026-12-09: this used urllib directly, which CONTRIBUTING.md section 9 rule 2 forbids for new code (a user behind a QGIS-configured proxy could not
+    fetch the tiles)."""
     last = None
     for k in range(attempts):
         try:
-            with urllib.request.urlopen(url, timeout=timeout) as response:      # noqa: S310 - the fixed https tile host above
-                return response.read()
+            with urlopen_with_retry(_net_build_request(url, headers={"User-Agent": "QGIS-AI-Assistant"}), timeout=timeout) as response:
+                return _read_capped(response, TILE_LIMIT_BYTES)
         except (OSError, ValueError) as e:
             last = e
             time.sleep(1.5 * (k + 1))

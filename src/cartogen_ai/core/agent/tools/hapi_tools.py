@@ -149,7 +149,7 @@ def pick_level(rows, level):
     return [r for r in rows if r.get("admin_level") in (None, 0)] or [], 0, False
 
 
-def _group(rows, actual_level, rolled_up):
+def _group(rows, actual_level):
     """{area_code: {'name', 'rows'}} for the chosen rows. Pure."""
     key_code, key_name = ("admin1_code", "admin1_name") if actual_level == 1 else ("admin2_code", "admin2_name")
     areas = {}
@@ -254,7 +254,7 @@ def summarise_areas(theme, rows, level):
     areas = {}
     used = []
     rolled_codes = []
-    for code, entry in _group(chosen, actual, rolled).items():
+    for code, entry in _group(chosen, actual).items():
         used_rows, values = _AGGREGATORS[theme](entry["rows"])
         areas[code] = {"name": entry["name"], **values, "as_of": _period(used_rows)[1]}      # each area's own date: sources assess different areas in different years
         if actual == 1 and entry["rows"] and all(r.get("admin_level") == 2 for r in entry["rows"]):
