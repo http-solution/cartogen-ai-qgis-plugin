@@ -544,6 +544,28 @@
    ]
   },
   {
+   "id": "copernicus_dem",
+   "label": "Copernicus DEM GLO-30 elevation (about 30 m)",
+   "personas": [
+    "disaster_risk",
+    "engineering"
+   ],
+   "kind": "file",
+   "access": "open",
+   "licence": "Copernicus DEM licence: free, attribution required (the reply carries the attribution and the liability notice); a surface model, not bare earth",
+   "size_class": "variable",
+   "size_guard": null,
+   "egress_class": "area",
+   "egress_note": "the 1 degree tiles that cover the window are requested by name from a public bucket and only the window is read, so the area of interest is visible to the host; the layer itself stays local",
+   "hosts": [
+    "copernicus-dem-30m.s3.amazonaws.com"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "fetch_dem"
+   ]
+  },
+  {
    "id": "usgs_water",
    "label": "USGS National Water Information System and NLDI (US)",
    "personas": [

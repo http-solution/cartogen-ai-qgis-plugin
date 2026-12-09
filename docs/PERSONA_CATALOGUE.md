@@ -169,7 +169,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 
 - IFC/Revit to CityGML and 3D rendering - needs FME or ifcopenshell, which this plugin does not depend on
 
-**Data sources:** Geocoding (OpenStreetMap Nominatim) (open), NOAA Atlas 14 design rainfall (US) (open), AWS Open Data Terrain Tiles (second elevation surface) (open), National stream networks (Ordnance Survey Open Rivers, Canada's National Hydro Network) (open), ESA WorldCover 2021 land cover (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open), Copernicus Emergency Management Service rapid mapping (open)
+**Data sources:** Geocoding (OpenStreetMap Nominatim) (open), NOAA Atlas 14 design rainfall (US) (open), AWS Open Data Terrain Tiles (second elevation surface) (open), National stream networks (Ordnance Survey Open Rivers, Canada's National Hydro Network) (open), ESA WorldCover 2021 land cover (open), Copernicus DEM GLO-30 elevation (about 30 m) (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open), Copernicus Emergency Management Service rapid mapping (open)
 
 **Style profile:** `engineering`
 
@@ -478,7 +478,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 - rainfall grids (CHIRPS, GPM) - due in R7 (1.25.0)
 - rainfall data fetched by the plugin (CHIRPS and others) - PLAN-023 R7-3
 
-**Data sources:** WorldPop population rasters (open), GDACS disaster alerts (open), NASA EONET natural events (open), NASA FIRMS active fires (needs a free key), USGS earthquake catalogue (open), NOAA Atlas 14 design rainfall (US) (open), AWS Open Data Terrain Tiles (second elevation surface) (open), National stream networks (Ordnance Survey Open Rivers, Canada's National Hydro Network) (open), ESA WorldCover 2021 land cover (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open), Copernicus Emergency Management Service rapid mapping (open)
+**Data sources:** WorldPop population rasters (open), GDACS disaster alerts (open), NASA EONET natural events (open), NASA FIRMS active fires (needs a free key), USGS earthquake catalogue (open), NOAA Atlas 14 design rainfall (US) (open), AWS Open Data Terrain Tiles (second elevation surface) (open), National stream networks (Ordnance Survey Open Rivers, Canada's National Hydro Network) (open), ESA WorldCover 2021 land cover (open), Copernicus DEM GLO-30 elevation (about 30 m) (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open), Copernicus Emergency Management Service rapid mapping (open)
 
 **Style profile:** `disaster_risk`
 

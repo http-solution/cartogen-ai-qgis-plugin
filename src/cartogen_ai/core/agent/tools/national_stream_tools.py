@@ -33,7 +33,7 @@ NHN_BASE = "https://ftp.maps.canada.ca/pub/nrcan_rncan/vector/geobase_nhn_rhn"
 NHN_INDEX_URL = NHN_BASE + "/index/nhn_index_geobase.kmz"
 _UNIT = re.compile(r"^\d\d[a-z][a-z0-9]{3,4}$", re.IGNORECASE)
 SOURCES = {
-    "GB": {"name": "Ordnance Survey Open Rivers", "licence": "Open Government Licence v3.0", "attribution": "Contains OS data © Crown copyright and database right " + str(datetime.date.today().year),
+    "GB": {"name": "Ordnance Survey Open Rivers", "licence": "Open Government Licence v3.0", "attribution": "Contains OS data © Crown copyright and database right {year}",
            "url": "https://www.ordnancesurvey.co.uk/products/os-open-rivers"},
     "CA": {"name": "National Hydro Network (NHN), network linear flow", "licence": "Open Government Licence - Canada", "attribution": "Contains information licensed under the Open Government Licence - Canada: Natural Resources Canada, National Hydro Network",
            "url": "https://natural-resources.canada.ca/science-and-data/science-and-research/earth-sciences/geography/topographic-information/geobase-surface-water-network/"},
@@ -194,7 +194,7 @@ def lines_with(download, lat=None, lon=None, radius_km=DEFAULT_RADIUS_KM, cache_
         for country in countries:
             source = (_write_gb if country == "GB" else _write_ca)(download, cache_dir, box, out)
             if source and os.path.exists(out) and (count := _count_lines(out)):
-                return {"success": True, "path": out, "country": country, "source": source, "line_count": count, "radius_km": radius_km, "lat": lat, "lon": lon, **{k: SOURCES[country][k] for k in ("licence", "attribution", "url")}}
+                return {"success": True, "path": out, "country": country, "source": source, "line_count": count, "radius_km": radius_km, "lat": lat, "lon": lon, **{k: SOURCES[country][k].format(year=datetime.date.today().year) for k in ("licence", "attribution", "url")}}
     except StreamDataError as e:
         return {"error": f"The stream network could not be read: {e}"}
     except Exception as e:      # a download or GDAL failure is reported with its own text
