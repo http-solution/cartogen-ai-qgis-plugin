@@ -213,3 +213,25 @@ Not retried: a variant (for example, the nearest line cell holding at least half
 **Verdict.** The variant fails the rule on both sets (one pass short on the fresh stations; a pass turned fail and two more closed-and-wrong basins on the earlier ones). Over all 69 comparable stations: passes 53 to 53, closed-and-wrong 6 to 6, so it moves errors around and does not reduce them. **Not adopted.** The remaining basins (Manitoba, Montana, Pennsylvania, Ontario 02FD003, the English midlands 39088, Nova Scotia 01DD002, British Columbia 08NM165, Quebec 02PC019 and 02PD024) are unchanged by this work.
 
 **A defect found on the way, fixed.** Twelve station runs in the fresh set failed with "File is not a zip file" or a dropped connection: the national-streams download kept a download cut short in its cache and reused it on every later run. Zips are now checked before they are kept or reused, a bad cached one is deleted and fetched again, and failed downloads are retried (`national_stream_tools._cached`, tests in `test_national_stream_tools_live.py`). Eight stations were re-run after the fix; the adoption rule was not changed.
+
+## 2026-12-09: all 36 US stations compared with USGS's own basin outlines
+
+**What was run.** The plugin's `fetch_dem` and `delineate_watershed` on every US station from every earlier site file (36, no new selection), then each basin compared with the outline USGS publishes for the same gauge (NLDI), by overlap (intersection over union) and by how much of our basin lies inside theirs. Rules fixed before the run, in `tools/hydrology_portability.py`: right place = overlap of at least 0.8; wrong place = under half of our basin inside USGS's outline; anything else = right place, wrong extent. Diagnostic only; nothing about the delineation was changed. Evidence: `hydrology_us_outline_run_2026-12-09.json` (every row), `hydrology_outline_sites_2026-12-09.json` (the stations). One run each. The earlier area errors reproduced exactly (Montana 76.92 km2, Pennsylvania 117.90 km2), so the run is deterministic.
+
+**Result (area verdict against overlap class):**
+
+| Area verdict | Right place | Right place, wrong extent | Wrong place | Total |
+|---|---|---|---|---|
+| pass (area within 10 percent) | 26 | 1 | 0 | 27 |
+| flagged (tool says the basin is not confirmed whole) | 0 | 2 | 2 | 4 |
+| fail (closed and wrong by area) | 2 | 2 | 1 | 5 |
+
+- **A passing area was almost always the right basin:** 26 of 27 passes overlap at 0.83 or better (median 0.95). One pass (New York 04245840, area -2.1 percent) overlaps only 0.77: the area was right by luck of cancelling errors, so an area pass is strong evidence, not proof.
+- **All four flagged basins include two that are in the wrong place** (Arizona 09502900, 431 percent too large and 8 km off; Louisiana 07350900, 2.6 km2 against 67). The tool already says "NOT CONFIRMED WHOLE" for both, which is the intended behaviour: a wrong answer that is flagged.
+- **The five failures:**
+  - Kansas 06914950 (+18.6 percent) is the right basin (overlap 0.81). The tool's own warning names the cause: a confluence 96 m above the outlet; the main stem alone drains **73.64 km2, within 1 percent of USGS's 74.33**, and the other branch adds 14.39 km2. The outlet snapped to just below the junction. The correct figure is in the warning text, but it is not the headline number.
+  - Montana 12323840 (+12.1 percent) is the right basin (overlap 0.84, centre 0.9 km off), a marginal miss of the 10 percent band, 13 percent of our basin outside USGS's outline.
+  - Pennsylvania 01480617 (-17.2 percent) and Illinois 05530990 (-30.6 percent): right place, but only 63 and 58 percent of USGS's outline is covered, so the upstream part is cut short (cause not diagnosed here).
+  - South Carolina 021473428: **closed, confidently wrong**: 1.89 km2 against 76.9, 7 km from USGS's outline (overlap 0.004). The outlet snapped 394 m onto a small channel; the tool warns "a tributary joins 102 m below the outlet: the basin grows from 1.89 to 2.93 km2" but not that the figure is implausible. This is the one case where a person could be misled, and it is a single station of 36.
+
+**What this does and does not show.** It shows where the area-only check was blind: it cannot tell a right basin that is a little large (Kansas, Montana) from a wrong one (South Carolina). It covers US gauges only; the non-US failures (Manitoba, Ontario, English midlands, Nova Scotia, British Columbia, Quebec, England north) have no independent outline fetched yet, so they stay unchanged. It is not a fix: no delineation rule was changed. 30 m DEMs coarsened to about 100 m for the window (the 400,000-cell limit) are a likely contributor to several of these and were not tested here.
