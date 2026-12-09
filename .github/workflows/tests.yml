@@ -181,6 +181,11 @@ jobs:
           # can be added the same way.
           - qgis_label: "4.2.2"
             qgis_digest: "sha256:6ffe6b31646247f2e179cb2cc32bb4df215eedc99f387ad59a6cc88ebfe23e21"
+          # 2026-12-09 (audit AUD-20, PLAN-077): QGIS 4.4.0 is published and the plugin claims 4.2 to 4.99, so a second image is added. Digest of
+          # qgis/qgis:4.4.0 as pulled that day. A first local run found two differences, neither in the plugin: a newer GDAL no longer writes the
+          # 0 m contour along the data edge (test made tolerant), and the folium package the job installs was missing in a bare container.
+          - qgis_label: "4.4.0"
+            qgis_digest: "sha256:193cda86c4eb89d39c3dc7adcdeb60500908eb9baa87b3939e20ed04707cc514"
     container:
       image: qgis/qgis@${{ matrix.qgis_digest }}
     # A throwaway PostGIS server for tests/test_postgis_live.py (audit F15, #151: execute_read_only_sql had never been run against a
