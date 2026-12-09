@@ -3149,7 +3149,7 @@
   },
   {
     "id": "data-source-catalogue",
-    "feature": "the data-source catalogue: core/agent/data_sources.json records the 14 outside sources the persona files name (HDX, geoBoundaries, OpenStreetMap, Microsoft building footprints, WorldPop, GDACS, NASA EONET, NASA FIRMS, OCHA FTS, USGS earthquakes, UCDP, Sentinel-2 STAC, geocoding, web search) with kind, access (open or free key), licence as the code or provider states it, size class and which existing size guard covers it, what a request carries out of the machine (none, area or text), every host contacted, cache folder and tools; the loader answers by tool and by persona and a checker rejects each kind of fault (missing field, bad value, key without credential, malformed host, asset host not listed, unregistered tool, unknown persona, personas that differ from the persona files); tests keep the record equal to the persona files, the registered tools, the orchestrator's network tool sets, the allow_large_download and allow_whole_country flags, the FIRMS credential name and the cache folders; stac_ops.ALLOWED_HOSTS is built from it (same one host as before; an unreadable catalogue allows none), the persona checker rejects an unknown source id, and the readiness panel lists each persona's sources with how to get them; the size guards and the egress gate are NOT changed and do not read it",
+    "feature": "the data-source catalogue: core/agent/data_sources.json records the 14 outside sources the persona files name (HDX, geoBoundaries, OpenStreetMap, Microsoft building footprints, WorldPop, GDACS, NASA EONET, NASA FIRMS, OCHA FTS, USGS earthquakes, UCDP, Sentinel-2 STAC, geocoding, web search) with kind, access (open or free key), licence as the code or provider states it, size class and which existing size guard covers it, what a request carries out of the machine (none, area or text), every host contacted, cache folder and tools; the loader answers by tool and by persona and a checker rejects each kind of fault (missing field, bad value, key without credential, malformed host, asset host not listed, unregistered tool, unknown persona, personas that differ from the persona files); tests keep the record equal to the persona files, the registered tools, the orchestrator's network tool sets, the allow_large_download and allow_whole_country flags, the FIRMS credential name and the cache folders; stac_ops.ALLOWED_HOSTS is built from it (same one host as before; an unreadable catalogue allows none), the persona checker rejects an unknown source id, and the readiness panel lists each persona's sources with how to get them; the size guards and the egress gate are NOT changed and do not read it. Every tool in the orchestrator's network sets is catalogued or named with a reason in tests/test_network_tools_catalogued.py (added 2026-12-09 after the audit found worldcover, incident reports, fact-check feeds, grounded search, the model-weights download and ingest_osm_features missing)",
     "issues": [],
     "since": "1.18.6",
     "sources": [
@@ -3160,6 +3160,8 @@
       "src/cartogen_ai/core/ui/persona_picker.py"
     ],
     "guards": [
+      "tests/test_network_tools_catalogued.py::TestEveryNetworkToolIsAccountedFor::test_each_network_tool_is_catalogued_or_excused_with_a_reason",
+      "tests/test_network_tools_catalogued.py::TestEveryNetworkToolIsAccountedFor::test_the_exception_list_holds_no_stale_entry",
       "tests/test_data_sources.py::TestTheShippedCatalogue::test_it_passes_the_checker_against_the_real_tools_personas_and_persona_files",
       "tests/test_data_sources.py::TestTheShippedCatalogue::test_the_size_guard_record_matches_the_code",
       "tests/test_data_sources.py::TestTheShippedCatalogue::test_every_catalogued_tool_is_a_network_tool_the_orchestrator_already_knows",
@@ -4487,6 +4489,21 @@
     ],
     "hand_verified": "Offline tests with the QGIS readers replaced by functions that fail the test if called. The race itself (a layer removed during a worker read) is rare and cannot be provoked on demand, so no hand row can prove its absence.",
     "hand_row": null
+    "id": "fetch-dem-off-gui-thread",
+    "feature": "fetch_dem reads the elevation tiles on a worker thread, not the GUI thread: the orchestrator runs it as a three-step two-phase tool (dem_prepare on the main thread: the window, the tiles and the output path; dem_download on the worker, GDAL only, no QGIS object; dem_finish on the main thread: the layer, its source, datum and attribution). The tool and its reply are unchanged; QGIS stays responsive during the download. Found by the 2026-12-09 audit (AUD-01): the tiles used to be read over the network with QGIS frozen and Stop unable to interrupt it",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/dem_tools.py",
+      "src/cartogen_ai/core/agent/agent_orchestrator.py"
+    ],
+    "guards": [
+      "tests/test_orchestrator_two_phase_membership.py::TestDownloadToolsAreTwoPhase::test_tools_that_download_raster_windows_are_two_phase",
+      "tests/test_dem_tools_live.py::TestFetchDemLive::test_the_download_step_runs_on_a_worker_thread_and_adds_no_layer",
+      "tests/test_dem_tools_live.py::TestFetchDemLive::test_a_prepare_error_flows_through_the_other_steps_unchanged"
+    ],
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) against a local tile server; the three steps compose to the same result as before. Not seen in desktop QGIS on Windows: whether QGIS stays responsive during a real download is the hand row.",
+    "hand_row": "C40-dem-responsive"
   },
   {
     "id": "watershed-growing-window",

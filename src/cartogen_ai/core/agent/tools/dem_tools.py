@@ -150,6 +150,15 @@ def _open_existing(urls):
 )
 def fetch_dem(layer_name=None, west=None, south=None, east=None, north=None, lat=None, lon=None, radius_km=None,
               output_path=None, output_name=None):
+    prep = dem_prepare(layer_name, west, south, east, north, lat, lon, radius_km, output_path)
+    if prep.get("error"):
+        return prep
+    return dem_finish(prep, dem_download(prep), output_name)
+
+
+def dem_prepare(layer_name=None, west=None, south=None, east=None, north=None, lat=None, lon=None, radius_km=None, output_path=None):
+    """Step 1 of 3, main thread and fast: the window (from a layer's extent, a box or a centre point), the tiles it needs and the output path. Split from the download so the orchestrator runs the download
+    off the GUI thread (audit 2026-12-09, AUD-01: the tiles were read over the network with QGIS frozen and Stop unable to interrupt it)."""
     if not QGIS_AVAILABLE:
         return {"error": "QGIS not available"}
     if layer_name:
@@ -169,18 +178,26 @@ def fetch_dem(layer_name=None, west=None, south=None, east=None, north=None, lat
     refusal, tiles = plan_download(*box)
     if refusal:
         return {"error": refusal}
-    try:
-        from osgeo import gdal
-    except ImportError:
-        return {"error": "GDAL python bindings are not available."}
-    found, missing = _open_existing([((la, lo), tile_url(la, lo)) for la, lo in tiles])
-    if not found:
-        return {"error": "No elevation tiles exist for this area (all-ocean tiles are not published) or the data host could not be "
-                         "reached. Check the area and the network connection."}
     path = resolve_output_path(output_path) if output_path else None
     if not path:
         import tempfile
         path = os.path.join(tempfile.mkdtemp(prefix="cartogen_dem_"), "dem_glo30.tif")
+    return {"box": box, "tiles": tiles, "path": path}
+
+
+def dem_download(prep):
+    """Step 2 of 3, GDAL only (no QGIS objects), safe on a worker thread: open the tiles and write the window."""
+    if prep.get("error"):
+        return prep
+    try:
+        from osgeo import gdal
+    except ImportError:
+        return {"error": "GDAL python bindings are not available."}
+    box, tiles, path = prep["box"], prep["tiles"], prep["path"]
+    found, missing = _open_existing([((la, lo), tile_url(la, lo)) for la, lo in tiles])
+    if not found:
+        return {"error": "No elevation tiles exist for this area (all-ocean tiles are not published) or the data host could not be "
+                         "reached. Check the area and the network connection."}
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     try:
         gdal.UseExceptions()
@@ -193,6 +210,17 @@ def fetch_dem(layer_name=None, west=None, south=None, east=None, north=None, lat
         out = vrt = None
     except Exception as e:
         return {"error": f"Downloading the elevation window failed: {e}"}
+    return {"found": found, "missing": missing, "cols": cols, "rows": rows}
+
+
+def dem_finish(prep, dl, output_name=None):
+    """Step 3 of 3, main thread: add the layer, record where it came from and what it is."""
+    if prep.get("error"):
+        return prep
+    if dl.get("error"):
+        return dl
+    box, tiles, path, found, missing = prep["box"], prep["tiles"], prep["path"], dl["found"], dl["missing"]
+    cols, rows = dl["cols"], dl["rows"]
     name = output_name or "DEM_Copernicus_GLO30"
     layer = QgsRasterLayer(path, name)
     if not layer.isValid():

@@ -104,6 +104,31 @@ class TestFetchDemLive(unittest.TestCase):
         self.assertIn("error", r)
         self.assertIn("No elevation tiles", r["error"])
 
+    def test_the_download_step_runs_on_a_worker_thread_and_adds_no_layer(self):
+        # audit 2026-12-09 (AUD-01): fetch_dem read the tiles with QGIS frozen. The three steps must compose to the same result, and the middle one must be GDAL only.
+        prep = self.mod.dem_prepare(west=45.5, south=14.5, east=46.5, north=15.5)
+        self.assertNotIn("error", prep)
+        before = len(QgsProject.instance().mapLayers())
+        box = {}
+
+        def work():
+            box["dl"] = self.mod.dem_download(prep)
+        worker = threading.Thread(target=work)
+        worker.start()
+        worker.join(60)
+        self.assertEqual(len(QgsProject.instance().mapLayers()), before)          # the worker added nothing to the project
+        self.assertNotIn("error", box["dl"])
+        r = self.mod.dem_finish(prep, box["dl"], "split DEM")
+        self.assertTrue(r.get("success"), r)
+        self.assertEqual((len(r["tiles_used"]), len(r["tiles_absent"])), (2, 2))
+        self.assertTrue(QgsProject.instance().mapLayersByName("split DEM"))
+
+    def test_a_prepare_error_flows_through_the_other_steps_unchanged(self):
+        prep = self.mod.dem_prepare()
+        self.assertIn("Give a layer_name", prep["error"])
+        self.assertEqual(self.mod.dem_download(prep), prep)
+        self.assertEqual(self.mod.dem_finish(prep, {}), prep)
+
     def test_centre_and_radius(self):
         r = self.mod.fetch_dem(lat=15.5, lon=45.5, radius_km=10)
         self.assertTrue(r.get("success"), r)

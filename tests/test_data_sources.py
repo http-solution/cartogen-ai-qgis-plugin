@@ -33,7 +33,7 @@ class TestTheShippedCatalogue(unittest.TestCase):
         self.assertEqual(used, {s["id"] for s in ds.load()})
 
     def test_the_fourteen_sources_the_plan_names_are_there(self):
-        self.assertEqual({s["id"] for s in ds.load()}, {"hdx", "hapi", "noaa_atlas14", "terrain_tiles", "national_hydrography", "usgs_water", "usgs_nhd", "soilgrids", "copernicus_ems", "ioda", "geoboundaries", "osm", "footprints", "worldpop", "gdacs", "eonet", "firms", "fts", "usgs", "ucdp", "stac_search", "geocoding", "web_search"})
+        self.assertEqual({s["id"] for s in ds.load()}, {"hdx", "hapi", "noaa_atlas14", "terrain_tiles", "national_hydrography", "worldcover", "incident_reports", "fact_checks", "grounded_search", "model_weights", "usgs_water", "usgs_nhd", "soilgrids", "copernicus_ems", "ioda", "geoboundaries", "osm", "footprints", "worldpop", "gdacs", "eonet", "firms", "fts", "usgs", "ucdp", "stac_search", "geocoding", "web_search"})
 
     def test_a_tool_belongs_to_one_source_only(self):
         names = [t for s in ds.load() for t in s["tools"]]
@@ -74,8 +74,9 @@ class TestTheShippedCatalogue(unittest.TestCase):
         self.assertEqual([s["id"] for s in ds.load() if s["size_guard"] == "extract_ask"], ["osm"])
 
     def test_the_sources_that_send_nothing_of_the_request_are_the_ones_whose_code_sends_nothing(self):
-        self.assertEqual(sorted(s["id"] for s in ds.load() if s["egress_class"] == "none"), ["gdacs", "ucdp"])
-        self.assertEqual(sorted(s["id"] for s in ds.load() if s["egress_class"] == "text"), ["geocoding", "hdx", "web_search"])
+        # fact_checks sends nothing: search_fact_checks_network_phase fetches six fixed feed addresses and match_entries() compares the claim locally (checked 2026-12-09, AUD-04)
+        self.assertEqual(sorted(s["id"] for s in ds.load() if s["egress_class"] == "none"), ["fact_checks", "gdacs", "model_weights", "ucdp"])
+        self.assertEqual(sorted(s["id"] for s in ds.load() if s["egress_class"] == "text"), ["geocoding", "grounded_search", "hdx", "incident_reports", "web_search"])
 
     def test_the_cache_folders_are_the_ones_the_loaders_use(self):
         self.assertEqual({s["id"]: s["cache_folder"] for s in ds.load() if s["cache_folder"]}, {"osm": "osm", "worldpop": "worldpop", "national_hydrography": "hydrography"})

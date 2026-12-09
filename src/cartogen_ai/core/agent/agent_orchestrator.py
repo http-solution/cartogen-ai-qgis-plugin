@@ -109,7 +109,7 @@ MAX_FOUND_TOOLS_PER_CALL = 5
 MAX_FOUND_TOOLS_PER_TURN = 12
 
 TWO_PHASE_TOOLS = frozenset({
-    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource", "fetch_hapi_data", "load_copernicus_ems_activation", "fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines", "fetch_worldcover", "check_watershed_second_surface", "fetch_national_stream_network",
+    "add_layer_from_path", "fetch_geoboundaries", "fetch_hdx_admin_boundaries", "fetch_building_footprints", "load_hdx_resource", "fetch_hapi_data", "load_copernicus_ems_activation", "fetch_usgs_gauges", "fetch_usgs_basin_outline", "fetch_nhd_flowlines", "fetch_worldcover", "check_watershed_second_surface", "fetch_national_stream_network", "fetch_dem",
     "fetch_worldpop_population", "gemini_grounded_search", "openai_grounded_search",
     "fetch_nasa_active_fires", "fetch_nasa_eonet_events", "fetch_gdacs_disaster_alerts",
     "fetch_usgs_earthquakes", "fetch_ucdp_conflict_events", "find_incident_reports", "generate_situation_dashboard",
@@ -1585,6 +1585,19 @@ class CartogenAi:
             fetch_result = check_network_phase(first["lat"], first["lon"], filtered_args.get("radius_km", 30))      # the tile download runs on this (worker) thread
             res = self._run_current_turn_on_main_thread(lambda a: check_main_thread_phase(a["fetch_result"], a["basin_layer"]),
                                                         {"fetch_result": fetch_result, "basin_layer": filtered_args.get("basin_layer")})
+            self._log_tool_success(name, filtered_args, res)
+            return res
+
+        if name == "fetch_dem":
+            from .tools.dem_tools import dem_download, dem_finish, dem_prepare
+            prep = self._run_current_turn_on_main_thread(
+                lambda a: dem_prepare(a["layer_name"], a["west"], a["south"], a["east"], a["north"], a["lat"], a["lon"], a["radius_km"], a["output_path"]),
+                {"layer_name": filtered_args.get("layer_name"), "west": filtered_args.get("west"), "south": filtered_args.get("south"), "east": filtered_args.get("east"),
+                 "north": filtered_args.get("north"), "lat": filtered_args.get("lat"), "lon": filtered_args.get("lon"), "radius_km": filtered_args.get("radius_km"),
+                 "output_path": filtered_args.get("output_path")})
+            dl = dem_download(prep)          # the tile download runs on this (worker) thread, not the GUI thread
+            res = self._run_current_turn_on_main_thread(lambda a: dem_finish(a["prep"], a["dl"], a["output_name"]),
+                                                        {"prep": prep, "dl": dl, "output_name": filtered_args.get("output_name")})
             self._log_tool_success(name, filtered_args, res)
             return res
 
