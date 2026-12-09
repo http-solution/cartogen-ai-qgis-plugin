@@ -7,9 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Git ref (branch, tag or commit sha) to build from"
+        description: "The FULL 40-character commit SHA to build from (not a branch or tag: a candidate must point at one fixed commit)"
         required: true
-        default: main
       tag:
         description: "Release tag to create, e.g. cartogen-ai-v1.16.0-rc10"
         required: true
@@ -33,9 +32,22 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     steps:
+      # Audit 2026-12-09 (AUD-18): the inputs used to be pasted into the shell script and `ref` could be a branch name, so a candidate did not point at one fixed commit. Both are now checked in a step that
+      # reads them from the environment, before anything is built, and the rest of the job uses the checked values.
+      - name: Check the inputs (a full commit SHA and a candidate tag)
+        env:
+          INPUT_REF: ${{ inputs.ref }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          printf '%s' "$INPUT_REF" | grep -qE '^[0-9a-f]{40}$' || { echo "ref must be a full 40-character commit SHA, got: $INPUT_REF"; exit 1; }
+          printf '%s' "$INPUT_TAG" | grep -qE '^cartogen-ai-v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$' || { echo "tag must look like cartogen-ai-v1.20.0-rc11, got: $INPUT_TAG"; exit 1; }
+          echo "SHA=$INPUT_REF" >> "$GITHUB_ENV"
+          echo "TAG=$INPUT_TAG" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.ref }}
+      - name: Confirm the checkout is that commit
+        run: test "$(git rev-parse HEAD)" = "$SHA"
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -78,12 +90,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           # passed through the environment, never pasted into the script, so a quote or $() in the note cannot run as a command
           STATUS_NOTE: ${{ inputs.status_note }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          DRAFT: ${{ inputs.draft }}
         run: |
-          NOTES="Install the attached cartogen_ai_v${VERSION}.zip (Plugins > Install from ZIP), NOT 'Source code (zip)' -- GitHub's source zip folder name contains dots and QGIS cannot load it. Built from ${{ inputs.ref }} by the release workflow. SHA256: $(cut -d' ' -f1 dist/SHA256.txt)"
+          NOTES="Install the attached cartogen_ai_v${VERSION}.zip (Plugins > Install from ZIP), NOT 'Source code (zip)' -- GitHub's source zip folder name contains dots and QGIS cannot load it. Built from commit ${SHA} by the release workflow. SHA256: $(cut -d' ' -f1 dist/SHA256.txt)"
           if [ -n "$STATUS_NOTE" ]; then NOTES="$NOTES"$'\n\n'"Status: $STATUS_NOTE"; fi
           FLAGS=""
-          if [ "${{ inputs.prerelease }}" = "true" ]; then FLAGS="--prerelease"; fi
+          if [ "$PRERELEASE" = "true" ]; then FLAGS="--prerelease"; fi
           # A published release emails everyone who watches the repo's releases (the owner reported 2026-10-30 that each update mailed
           # all watchers). A draft is invisible to them until it is published by hand, so drafting is the default.
-          if [ "${{ inputs.draft }}" = "true" ]; then FLAGS="$FLAGS --draft"; fi
-          gh release create "${{ inputs.tag }}" "$ZIP" dist/SHA256.txt --target "${{ inputs.ref }}" --title "v${VERSION}" --notes "$NOTES" $FLAGS
+          if [ "$DRAFT" = "true" ]; then FLAGS="$FLAGS --draft"; fi
+          gh release create "$TAG" "$ZIP" dist/SHA256.txt --target "$SHA" --title "v${VERSION}" --notes "$NOTES" $FLAGS
