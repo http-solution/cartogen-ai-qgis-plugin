@@ -1,7 +1,7 @@
 # Cartogen AI: Development, Testing, and Release Plan
 
 Repository: https://github.com/http-solution/cartogen-ai-qgis-plugin (public, GPL-2.0)
-Current version and stage: 1.20.0 · **release candidate, not published** (every 1.20.0 release so far, rc1 to rc10, is an unpublished draft pre-release; the last published release is cartogen-ai-v1.18.5)
+Current version and stage: 1.20.0 · **release candidate, not published** (every 1.20.0 release so far, rc1 to rc11, is an unpublished draft pre-release; the last published release is cartogen-ai-v1.18.5)
 Release approver: the repository owner
 Upstream dependency: none. This repository is the single source; it is not a fork or variant of anything. (`.github/workflows/sync-to-private.yml` is an inactive scaffold for a possible future private mirror and has no target.)
 Target platform: QGIS 4.2 to 4.99 (Qt 6) only.
@@ -50,10 +50,11 @@ Current candidate
 | Field | Value |
 |---|---|
 | Version and stage | 1.20.0 · release candidate (unpublished) |
-| Source SHA | `3a8fccac8de51447024f6bd6aa40447f6b18aafa` (`main`, 2026-12-08) |
+| Candidate tag | `cartogen-ai-v1.20.0-rc11` (draft, pre-release; built 2026-12-09) |
+| Source SHA | `8d76b96e3607753cb2b0b7fcab36270f30144484` (`main` after the audit fixes AUD-01, 02, 04, 08, 18; CI green on every job, including the live QGIS 4.2.2 job and Windows) |
 | Upstream SHA | none |
-| Build link | none for this SHA: the last `release` workflow run was rc10, from an earlier commit. Run it from this SHA to make rc11 |
-| Artifact ID and checksum | none yet (made by that run; the checksum goes in `SHA256.txt` and the notes) |
+| Build link | https://github.com/http-solution/cartogen-ai-qgis-plugin/actions/runs/48306206826 (`release` workflow, succeeded; first run with the AUD-18 input checks) |
+| Artifact ID and checksum | `cartogen_ai_v1.20.0.zip`, 2,578,867 bytes, SHA-256 `91892a19a688fb4a67b8ae22d9431325a86168999a39f1903f3a852393591895` (downloaded from the draft and re-hashed: matches GitHub's recorded digest). Live-test pack built from this exact zip: `cartogen_ai_full_smoke_1.20.0.zip`, SHA-256 `1954cb580530c7ebd26c893838d35f7282aae362c20fd555708d62985d75e12e` (87 rows, 263 ledger entries accounted for) |
 | Signer | not applicable (QGIS plugin zips are not signed) |
 | Approval | not given; blocked by the gates below |
 | Rollback target | `cartogen-ai-v1.18.5` |
@@ -64,7 +65,7 @@ Gates
 |---|---|---|---|
 | Offline test suite | Green on Ubuntu 3.10, 3.11 and Windows 3.11, plus ruff, mypy, byte-compile | **Pass** | `tests` workflow green on `3a8fccac` (7,786 tests passing locally at the last change) |
 | Live QGIS tests | Real `QgsApplication`, QGIS 4.2.2, humanitarian golden suite, load/unload/reload | **Pass** (Linux, headless) | `tests` workflow, job "QGIS live tests (4.2.2)" |
-| Release zip packaging | Single top-level folder, version matches `metadata.txt`, checksum written | **Pass** in CI | "Verify release zip packaging" step and the `release` workflow check; the real candidate zip for this SHA is not built yet |
+| Release zip packaging | Single top-level folder, version matches `metadata.txt`, checksum written | **Pass** in CI | "Verify release zip packaging" step and the `release` workflow check; the real rc11 zip is built (see Current candidate) |
 | Secret scan | No secret in the tree or history | **Pass** in CI; one alert open | gitleaks passes; tracker M-OWN-13 (close the open secret-scanning alert in repository settings) |
 | Branch protection | `main` requires the checks above | **Not set** | owner repository setting (section 1) |
 | Stage 1 and Stage 2 hand sheets, round-3 smoke package | Windows QGIS 4.2.3, candidate zip, all rows pass | **Not run** (blocks) | tracker R-05, R-06, R-07 (72 round-3 rows), then R-08 closes the four GitHub issues |
