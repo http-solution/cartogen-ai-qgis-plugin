@@ -81,7 +81,8 @@
  "data_sources": [
   "ucdp",
   "osm",
-  "ioda"
+  "ioda",
+  "incident_reports"
  ],
  "style_profile": "public_safety",
  "layout_templates": [],

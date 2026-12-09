@@ -100,7 +100,8 @@
    ],
    "cache_folder": "osm",
    "tools": [
-    "fetch_osm_features"
+    "fetch_osm_features",
+    "ingest_osm_features"
    ]
   },
   {
@@ -425,6 +426,121 @@
    "cache_folder": "hydrography",
    "tools": [
     "fetch_national_stream_network"
+   ]
+  },
+  {
+   "id": "worldcover",
+   "label": "ESA WorldCover 2021 land cover",
+   "personas": [
+    "disaster_risk",
+    "engineering"
+   ],
+   "kind": "file",
+   "access": "open",
+   "licence": "CC BY 4.0 (ESA WorldCover 2021); each reply names the product, the attribution and the date",
+   "size_class": "variable",
+   "size_guard": null,
+   "egress_class": "area",
+   "egress_note": "the tiles that cover the window are requested by name from a public bucket and only the window is read, so the area of interest is visible to the host; the polygon itself stays local",
+   "hosts": [
+    "esa-worldcover.s3.eu-central-1.amazonaws.com"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "fetch_worldcover"
+   ]
+  },
+  {
+   "id": "incident_reports",
+   "label": "Incident reports: ReliefWeb disasters, with GDELT and Google News when news is asked for",
+   "personas": [
+    "public_safety"
+   ],
+   "kind": "feed",
+   "access": "open",
+   "licence": "ReliefWeb terms (OCHA) and each outlet's own terms; each reply names its sources and dates",
+   "size_class": "small",
+   "size_guard": null,
+   "egress_class": "text",
+   "egress_note": "the declared-disaster list is fetched whole; the place and incident words are sent to GDELT or Google News only when the news source is chosen (it is opt-in); the hazard feeds the same tool reads are catalogued under their own entries",
+   "hosts": [
+    "reliefweb.int",
+    "api.gdeltproject.org",
+    "news.google.com"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "find_incident_reports"
+   ]
+  },
+  {
+   "id": "fact_checks",
+   "label": "Fact-check feeds (Snopes, PolitiFact, FactCheck.org, Full Fact, Lead Stories, Fatabyyano)",
+   "personas": [
+    "general"
+   ],
+   "kind": "feed",
+   "access": "open",
+   "licence": "each publisher's own terms; each reply names the outlet and links the article",
+   "size_class": "small",
+   "size_guard": null,
+   "egress_class": "none",
+   "egress_note": "each outlet's whole public feed is fetched with a fixed address and the claim is matched on this machine; the claim text is not sent",
+   "hosts": [
+    "www.snopes.com",
+    "www.politifact.com",
+    "www.factcheck.org",
+    "fullfact.org",
+    "leadstories.com",
+    "fatabyyano.net"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "search_fact_checks"
+   ]
+  },
+  {
+   "id": "grounded_search",
+   "label": "Model-provider grounded search (Gemini, OpenAI)",
+   "personas": [
+    "general"
+   ],
+   "kind": "API",
+   "access": "licensed",
+   "licence": "the provider's terms for the person's own key; answers are model output with the sources the provider cites",
+   "size_class": "small",
+   "size_guard": null,
+   "egress_class": "text",
+   "egress_note": "the search question is sent to the model provider the person connected (Google or OpenAI) together with their key, as in any chat request to that provider",
+   "hosts": [
+    "generativelanguage.googleapis.com",
+    "api.openai.com"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "gemini_grounded_search",
+    "openai_grounded_search"
+   ]
+  },
+  {
+   "id": "model_weights",
+   "label": "Segmentation model weights (FastSAM, one-time download)",
+   "personas": [
+    "general"
+   ],
+   "kind": "file",
+   "access": "open",
+   "licence": "the weights' own licence (Ultralytics, AGPL-3.0); downloaded once, then the extraction runs locally",
+   "size_class": "variable",
+   "size_guard": null,
+   "egress_class": "none",
+   "egress_note": "a fixed public address is downloaded once; the imagery and the layer never leave the machine",
+   "hosts": [
+    "github.com"
+   ],
+   "cache_folder": null,
+   "tools": [
+    "extract_features_from_imagery"
    ]
   },
   {

@@ -1765,6 +1765,23 @@
    "do": "(1) send: Get the stream network within 20 km of 51.642, -0.461 (the River Chess at Rickmansworth, England).  (2) send: Delineate the watershed above 51.642, -0.461 using that stream network.  (3) send: Get the stream network within 20 km of 46.696, -71.689 (Quebec).  (4) send: Get the stream network within 20 km of 34.82, -112.45 (Arizona).",
    "expect": "(1) a line layer 'Stream network (GB)' with its source, licence and attribution named, and a note that the first use downloads about 52 MB. (2) a basin whose reply states the stream layer was burned in; the area is near USGS-style published figures for that river (about 105 km2). (3) a line layer from the National Hydro Network with the Open Government Licence - Canada named. (4) a plain message that no national network is available for the United States by this tool and that fetch_nhd_flowlines is the US tool.",
    "pass_if": "(1) and (3) add a layer and name source and licence, (2) states the burn, (4) refuses and names fetch_nhd_flowlines. A layer without its source or licence, or a download that stalls QGIS, is a Fail."
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C30'). Screenshot of the reply for (1) -> results\\screens\\C30-search.png; of the layer's source information -> C30-source.png.",
+   "files": [],
+   "cost": "three requests",
+   "id": "C40-dem-responsive",
+   "title": "QGIS stays usable while an elevation window downloads",
+   "covers": [
+    "fetch-dem-off-gui-thread"
+   ],
+   "needs": "QGIS and the plugin with a working model key; internet access to the Copernicus elevation bucket",
+   "starts_from": "A new empty project; the plugin enabled; 'Save an evidence folder for each request' ticked.",
+   "do": "(1) send: Download elevation for a 30 km window around 51.64, -0.46. (2) While it runs, move and resize the QGIS window, pan the map canvas, and open the Layers panel. (3) Press Stop in the chat once during a second download of a 30 km window around 46.70, -71.69.",
+   "expect": "(1) a DEM layer is added with its source, datum and attribution named. (2) the window and the map keep responding during the download (no 'Not Responding' title). (3) Stop ends the request; no half-written layer is left in the project.",
+   "pass_if": "(2) QGIS never freezes for more than a second or two and (3) Stop works. A frozen window, or a Stop that waits for the download to finish, is a Fail: note for how many seconds."
   }
  ],
  "v2_overrides": {

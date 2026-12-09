@@ -81,6 +81,7 @@
   "C36-ioda": "1 feature(s) never seen live (ioda-internet-outage-events). Added 2026-12-05; not yet run.",
   "C37-stream-burn": "1 feature(s) never seen live (watershed-stream-burn). Added 2026-12-06; not yet run.",
   "C38-second-surface": "1 feature(s) never seen live (watershed-second-surface-check). Added 2026-12-06; not yet run.",
-  "C39-national-streams": "1 feature(s) never seen live (national-stream-network). Added 2026-12-07; not yet run."
+  "C39-national-streams": "1 feature(s) never seen live (national-stream-network). Added 2026-12-07; not yet run.",
+  "C40-dem-responsive": "1 feature(s) never seen live (fetch-dem-off-gui-thread). Added 2026-12-09; not yet run."
  }
 }
