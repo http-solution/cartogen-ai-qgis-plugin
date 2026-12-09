@@ -49,7 +49,7 @@ General GIS work: loading, converting, cleaning and checking spatial data, and p
 - ISO 19115 metadata record - due in R8 (1.26.0)
 - generic open-data portals (CKAN, ArcGIS Hub, Socrata) - due in R7 (1.25.0)
 
-**Data sources:** Humanitarian Data Exchange (HDX) (open), OCHA Humanitarian API (HAPI) (open), Geocoding (OpenStreetMap Nominatim) (open)
+**Data sources:** Humanitarian Data Exchange (HDX) (open), OCHA Humanitarian API (HAPI) (open), Geocoding (OpenStreetMap Nominatim) (open), Fact-check feeds (Snopes, PolitiFact, FactCheck.org, Full Fact, Lead Stories, Fatabyyano) (open), Model-provider grounded search (Gemini, OpenAI) (licensed: bring your own file or key), Segmentation model weights (FastSAM, one-time download) (open)
 
 **Style profile:** `general`
 
@@ -169,7 +169,7 @@ Terrain, drainage and site engineering: slopes, profiles, basins, peak flow scre
 
 - IFC/Revit to CityGML and 3D rendering - needs FME or ifcopenshell, which this plugin does not depend on
 
-**Data sources:** Geocoding (OpenStreetMap Nominatim) (open), NOAA Atlas 14 design rainfall (US) (open), AWS Open Data Terrain Tiles (second elevation surface) (open), National stream networks (Ordnance Survey Open Rivers, Canada's National Hydro Network) (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open), Copernicus Emergency Management Service rapid mapping (open)
+**Data sources:** Geocoding (OpenStreetMap Nominatim) (open), NOAA Atlas 14 design rainfall (US) (open), AWS Open Data Terrain Tiles (second elevation surface) (open), National stream networks (Ordnance Survey Open Rivers, Canada's National Hydro Network) (open), ESA WorldCover 2021 land cover (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open), Copernicus Emergency Management Service rapid mapping (open)
 
 **Style profile:** `engineering`
 
@@ -478,7 +478,7 @@ Hazard, exposure and consequence: live hazard feeds, who and what is exposed, tr
 - rainfall grids (CHIRPS, GPM) - due in R7 (1.25.0)
 - rainfall data fetched by the plugin (CHIRPS and others) - PLAN-023 R7-3
 
-**Data sources:** WorldPop population rasters (open), GDACS disaster alerts (open), NASA EONET natural events (open), NASA FIRMS active fires (needs a free key), USGS earthquake catalogue (open), NOAA Atlas 14 design rainfall (US) (open), AWS Open Data Terrain Tiles (second elevation surface) (open), National stream networks (Ordnance Survey Open Rivers, Canada's National Hydro Network) (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open), Copernicus Emergency Management Service rapid mapping (open)
+**Data sources:** WorldPop population rasters (open), GDACS disaster alerts (open), NASA EONET natural events (open), NASA FIRMS active fires (needs a free key), USGS earthquake catalogue (open), NOAA Atlas 14 design rainfall (US) (open), AWS Open Data Terrain Tiles (second elevation surface) (open), National stream networks (Ordnance Survey Open Rivers, Canada's National Hydro Network) (open), ESA WorldCover 2021 land cover (open), USGS National Water Information System and NLDI (US) (open), USGS National Hydrography Dataset (US) (open), ISRIC SoilGrids soil texture (global, 250 m) (open), Copernicus Emergency Management Service rapid mapping (open)
 
 **Style profile:** `disaster_risk`
 
@@ -623,7 +623,7 @@ Incident patterns and response coverage with lawful, aggregated handling of sens
 
 - 3D blast radius - the plugin has 2D buffers only
 
-**Data sources:** OpenStreetMap (Overpass and Geofabrik extracts) (open), UCDP candidate georeferenced events (open), IODA internet outage detection (Georgia Tech) (open)
+**Data sources:** OpenStreetMap (Overpass and Geofabrik extracts) (open), UCDP candidate georeferenced events (open), Incident reports: ReliefWeb disasters, with GDELT and Google News when news is asked for (open), IODA internet outage detection (Georgia Tech) (open)
 
 **Style profile:** `public_safety`
 
