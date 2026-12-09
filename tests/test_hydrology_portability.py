@@ -129,3 +129,13 @@ class TestRealStreamsRule(unittest.TestCase):
         self.assertEqual(m.verdict(200.0, True, 100.0), "fail")
         self.assertEqual(m.verdict(200.0, False, 100.0), "flagged")
         self.assertEqual(m.verdict(None, None, 100.0), "refused")
+
+
+class TestOutlineClass(unittest.TestCase):
+    def test_outline_classes_follow_the_rules_fixed_before_the_run(self):
+        # PLAN-077 step 7: right place = overlap (IoU) of at least 0.8; wrong place = under half of our basin inside USGS's outline; anything else = right place, wrong extent.
+        self.assertEqual(hp.outline_class(0.85, 0.95), "right place")
+        self.assertEqual(hp.outline_class(0.8, 0.9), "right place")
+        self.assertEqual(hp.outline_class(0.6, 0.95), "right place, wrong extent")
+        self.assertEqual(hp.outline_class(0.1, 0.49), "wrong place")
+        self.assertEqual(hp.outline_class(0.1, 0.5), "right place, wrong extent")
