@@ -302,10 +302,34 @@ def extract_members(zip_path, out_dir, members=MEMBERS):
         for name in z.namelist():
             stem, _ = os.path.splitext(os.path.basename(name))
             if stem in members:
-                z.extract(name, out_dir)
+                _extract_checked(z, name, out_dir)
                 if name.endswith(".shp"):
                     found[stem] = os.path.join(out_dir, name)
     return found
+
+
+EXTRACT_MEMBER_MAX_BYTES = 4 * 1024 ** 3      # one shapefile member of a regional extract; the biggest real ones (buildings of a large country) are well under this
+EXTRACT_DISK_MARGIN_BYTES = 500 * 1024 ** 2
+
+
+def _extract_checked(archive, name, out_dir):
+    """ZipFile.extract after two checks of the member's DECLARED size, which Python's reader enforces (it never yields more than the header says): an absurd size is refused, and so is one that
+    would not fit on the disk with a margin left. Audit 2026-12-09 (AUD-08): a damaged or hostile archive could otherwise fill the disk. Raises ValueError with a plain message."""
+    declared = archive.getinfo(name).file_size
+    if declared > EXTRACT_MEMBER_MAX_BYTES:
+        raise ValueError(f"'{name}' in the downloaded archive expands to {declared / 1024 ** 3:.1f} GB, more than this tool unpacks ({EXTRACT_MEMBER_MAX_BYTES // 1024 ** 3} GB).")
+    free = _free_bytes(out_dir)
+    if free is not None and declared + EXTRACT_DISK_MARGIN_BYTES > free:
+        raise ValueError(f"'{name}' needs {declared / 1024 ** 2:.0f} MB but only {free / 1024 ** 2:.0f} MB are free in the data folder (a margin of {EXTRACT_DISK_MARGIN_BYTES // 1024 ** 2} MB is kept).")
+    archive.extract(name, out_dir)
+
+
+def _free_bytes(folder):
+    import shutil
+    try:
+        return shutil.disk_usage(folder).free
+    except OSError:
+        return None
 
 
 def download_and_extract(region, dest_dir, progress=None, is_cancelled=None):

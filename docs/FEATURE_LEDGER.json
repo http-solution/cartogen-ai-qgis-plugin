@@ -4472,6 +4472,22 @@
     "hand_row": "C39-national-streams"
   },
   {
+    "id": "osm-extract-unpack-caps",
+    "feature": "Unpacking a downloaded OpenStreetMap regional extract refuses a member whose declared size is above 4 GB and one that would not fit on the disk with a 500 MB margin left, with a plain message and nothing written; Python's zip reader never yields more than the header declares, so the declared size is a real limit. Found by the 2026-12-09 audit (AUD-08): the unpack had no limit on the expanded size",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/local_data_loader.py"
+    ],
+    "guards": [
+      "tests/test_local_data_loader.py::TestExtract::test_a_member_declared_larger_than_the_cap_is_refused_and_nothing_is_written",
+      "tests/test_local_data_loader.py::TestExtract::test_a_member_that_would_not_fit_on_the_disk_is_refused",
+      "tests/test_local_data_loader.py::TestExtract::test_an_unknown_free_space_does_not_block_a_normal_extract"
+    ],
+    "hand_verified": "Offline unit tests with a patched size cap and free-space reader. Not tried with a real oversized archive.",
+    "hand_row": null
+  },
+  {
     "id": "watershed-growing-window",
     "feature": "delineate_watershed starts at radius_km (default 8) and grows the window (12, 18, 27, 40 km) until the basin does not touch the window edge AND the next larger window gives the same area within 2 percent; a window above the 400,000-cell budget is averaged to coarser cells, never coarser than 120 m, and the reply says so; the reply reports the window used, the analysis cell size and whether the basin closed; a basin that did not close carries measurements_status 'NOT CONFIRMED WHOLE', is not asked for design inputs and is told not to be used for a peak flow. A later window starts from the outlet the previous window found (nearest main-channel cell, searched further out until it drains at least half the previous area). Checked against eighteen USGS gauges in eighteen states that the tool was never tuned on: 15 of 18 within 10 percent of USGS's published areas (three of the fifteen not confirmed whole by the tool), one (a flat spring-fed valley) flagged not closed, two (Montana +12.1, Pennsylvania -17.2 percent) recorded misses",
     "issues": [],
