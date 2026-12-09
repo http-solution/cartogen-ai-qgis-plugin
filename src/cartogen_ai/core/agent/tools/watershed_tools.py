@@ -100,6 +100,25 @@ def next_step_text(closed):
             "the warnings, and the map layers.")
 
 
+FEW_ANALYSIS_CELLS = 1000          # PLAN-077 step 7 (rule R2, fixed 2026-12-09 before the change): fewer cells than this, in a coarsened window, is not a trustworthy basin
+COARSENED_AT_LEAST = 2             # a window analysed at the DEM's own resolution (factor 1) is never judged by this rule: a small catchment is legitimate there
+
+
+def few_analysis_cells(result):
+    """True when the window had to be coarsened (analysis cells at least COARSENED_AT_LEAST times the DEM's) and the basin spans fewer than FEW_ANALYSIS_CELLS analysis cells. Pure.
+
+    Why: of 107 saved portability stations, the five basins below 1,000 analysis cells in a coarsened window were all wrong (South Carolina 021473428 closed at 1.89 km2 against
+    76.9 published, 7 km from USGS's own outline) and the smallest passing basin had 3,742 cells. A boundary drawn on a few hundred 100 m cells is not a survey, and the usual
+    "closed" test cannot tell it from a real small catchment. Not a measurement of the basin's true size: a statement that this one cannot be trusted."""
+    if (result.get("resample_factor") or 1) < COARSENED_AT_LEAST:
+        return False
+    cell = result.get("analysis_cell_m")
+    area = result.get("area_km2")
+    if not cell or not area or cell[0] <= 0 or cell[1] <= 0:
+        return False
+    return area * 1e6 / (cell[0] * cell[1]) < FEW_ANALYSIS_CELLS
+
+
 def window_warnings(result):
     """Plain statements about how the window was chosen: whether the basin closed, and whether the cells were coarsened to fit. Pure."""
     growth, out = result.get("growth") or {}, []
@@ -109,6 +128,11 @@ def window_warnings(result):
         cell = result["analysis_cell_m"]
         out.append(f"To keep the window inside the {MAX_CELLS:,}-cell limit the DEM was averaged to {min(cell):.0f} m cells (coarsened {result['resample_factor']} times); "
                    "the boundary and the flow path are less precise than at the DEM's own resolution.")
+    if few_analysis_cells(result):
+        cells = result["area_km2"] * 1e6 / (result["analysis_cell_m"][0] * result["analysis_cell_m"][1])
+        out.append(f"The basin spans only about {cells:,.0f} of those coarsened cells (fewer than {FEW_ANALYSIS_CELLS:,}): its boundary is not reliable and it may be the wrong stream. "
+                   "In saved checks, basins this small on a coarsened window were wrong every time. Do not use the area; give a smaller DEM radius_km so the window is not coarsened, "
+                   "or give reference_area_km2 if you know the catchment's area.")
     return out
 
 
@@ -373,7 +397,9 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
         out["stream_burn"] = {"layer": streams.name(), "lines_used": stream_count, "depth_m": burn_depth_m, "cells_burned_in_last_window": result.get("burned_cells", 0)}
         out["warnings"].append(f"The stream layer '{streams.name()}' ({stream_count} lines) was burned {burn_depth_m:g} m into the DEM before the flow directions were computed, so the basin follows "
                                "those lines, not only the terrain. Its result is only as good as that network: check the lines against the area and the outlet you mean.")
-    confirmed = bool(result["growth"]["closed"])
+    _add_main_stem(out, result)
+    thin = few_analysis_cells(result)
+    confirmed = bool(result["growth"]["closed"]) and not thin
     if reference_area_km2:
         confirmed = _reference_check(out, result, area, reference_area_km2) and confirmed
     if slope:
@@ -382,11 +408,29 @@ def delineate_watershed(location=None, lat=None, lon=None, dem_layer=None, retur
         if confirmed:
             out["design_inputs_needed"] = design_inputs_needed(tc, return_period_years)       # asked for only when the basin is whole
     out["next_step"] = next_step_text(confirmed)
-    if not result["growth"]["closed"]:
-        out["measurements_status"] = "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size"
-    elif not confirmed:
-        out["measurements_status"] = "DOES NOT MATCH THE REFERENCE AREA: the basin may be the wrong stream or the surface model may misroute the water; not for design use"
+    status = _measurements_status(result, thin, confirmed)
+    if status:
+        out["measurements_status"] = status
     return out
+
+
+def _add_main_stem(out, result):
+    """PLAN-077 rule R1: when a confluence lies above the outlet, the figure for the main stem alone, beside (never instead of) the headline area. Kansas 06914950 (+18.6
+    percent): the headline included a 14.39 km2 tributary, the main stem alone was 73.64 km2 against 74.33 published, and that figure was only inside the warning text."""
+    up = (result.get("outlet_check") or {}).get("confluence_upstream")
+    if up:
+        out["main_stem_above_confluence"] = {"distance_m_above_outlet": round(up["distance_m"], 1), "area_km2": up["largest_branch_km2"], "other_branches_add_km2": up["other_branches_km2"],
+                                             "note": "the headline area includes the tributary; this is the main stem alone, just above the junction"}
+
+
+def _measurements_status(result, thin, confirmed):
+    if not result["growth"]["closed"]:
+        return "NOT CONFIRMED WHOLE: these are minimums or unreliable, not the basin's true size"
+    if thin:
+        return "UNRELIABLE: the basin spans too few analysis cells on a coarsened window; the area may be the wrong stream and is not for design use"
+    if not confirmed:
+        return "DOES NOT MATCH THE REFERENCE AREA: the basin may be the wrong stream or the surface model may misroute the water; not for design use"
+    return None
 
 
 def _record_request(basin_layer, result, lat, lon, snap_m, radius_km):

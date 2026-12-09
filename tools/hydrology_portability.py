@@ -56,8 +56,9 @@ def verdict(record):
         return "refused"
     if abs(record["error_percent"]) <= PASS_PERCENT:
         return "pass"
-    unmatched = str((record.get("delineate") or {}).get("measurements_status") or "").startswith("DOES NOT MATCH")
-    return "flagged" if (record.get("basin_closed") is False or unmatched) else "fail"
+    status = str((record.get("delineate") or {}).get("measurements_status") or "")
+    said_so = status.startswith(("DOES NOT MATCH", "UNRELIABLE"))      # UNRELIABLE: too few analysis cells on a coarsened window (PLAN-077 rule R2)
+    return "flagged" if (record.get("basin_closed") is False or said_so) else "fail"
 
 
 def select(states=None, target=TARGET_SQMI):

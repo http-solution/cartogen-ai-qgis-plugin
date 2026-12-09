@@ -139,3 +139,12 @@ class TestOutlineClass(unittest.TestCase):
         self.assertEqual(hp.outline_class(0.6, 0.95), "right place, wrong extent")
         self.assertEqual(hp.outline_class(0.1, 0.49), "wrong place")
         self.assertEqual(hp.outline_class(0.1, 0.5), "right place, wrong extent")
+
+    def test_a_basin_the_tool_calls_unreliable_is_flagged_not_failed(self):
+        # PLAN-077 rule R2: a closed basin on too few analysis cells carries measurements_status UNRELIABLE; outside the band it counts as flagged, like an open one.
+        rec = {"computed_km2": 1.89, "error_percent": -97.5, "basin_closed": True, "delineate": {"measurements_status": "UNRELIABLE: the basin spans too few analysis cells"}}
+        self.assertEqual(hp.verdict(rec), "flagged")
+        rec["delineate"] = {"measurements_status": None}
+        self.assertEqual(hp.verdict(rec), "fail")
+        rec.update(computed_km2=76.0, error_percent=-1.2, delineate={"measurements_status": "UNRELIABLE: x"})
+        self.assertEqual(hp.verdict(rec), "pass", "an area inside the band is still a pass")
