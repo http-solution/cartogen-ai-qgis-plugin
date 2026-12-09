@@ -178,18 +178,6 @@ def run_algorithm(algorithm_id, params, context, fallback, use_background=True, 
     algorithm = QgsApplication.processingRegistry().createAlgorithmById(algorithm_id)
     if algorithm is None:
         return fallback(algorithm_id, params, context=context)   # let processing.run raise its own error
-    # 2026-12-09 (PLAN-077 step 4): a task whose inputs QGIS rejects (a raster given to a vector algorithm) never emits `executed`, `taskTerminated` or
-    # `taskCompleted`, so the loop below waited for ever: the live job's test_every_tool_live hung for two minutes in reproject_layer, and a person would
-    # have seen a progress line that never ends. Reproduced in the QGIS 4.2.2 image (checkParameterValues returned False at once, no signal within 8 s).
-    # Rejected inputs go to the plain call instead, which raises the algorithm's own message straight away.
-    try:
-        inputs_ok, _why = algorithm.checkParameterValues(params, context)
-    except Exception as _exc:
-        log_event("swallowed_exception", tag="Tools", tool="run_algorithm_check", error_class=type(_exc).__name__, error=True)
-        inputs_ok = True
-    if not inputs_ok:
-        return fallback(algorithm_id, params, context=context)
-
     feedback = _CollectingFeedback()
     task = QgsProcessingAlgRunnerTask(algorithm, params, context, feedback)
     state = {"finished": False, "ok": False, "results": {}, "cancelled_at": None, "timed_out": False, "vanished": False, "ended_ticks": 0}
@@ -209,6 +197,8 @@ def run_algorithm(algorithm_id, params, context, fallback, use_background=True, 
         # 2026-12-09 (PLAN-077 step 4): a task can END without ever emitting `executed`/`taskTerminated`/`taskCompleted` (reproduced in the QGIS 4.2.2 image: voronoi on an
         # empty layer and a raster given to a vector algorithm both sit at status Terminated for good). Waiting for a signal that never comes froze the live job for two
         # minutes. Two ticks in a row at an end state, with no result delivered, count as "ended silently" and the plain call is made instead (see below).
+        # A pre-check with algorithm.checkParameterValues was tried first and removed: it rejects valid parameters (BEHAVIOR of snapgeometries, DATASET_TIME of the mesh
+        # exports) that the real run accepts, which broke tools that worked.
         if not state["finished"] and state["cancelled_at"] is None and task.status() in (QgsTask.TaskStatus.Terminated, QgsTask.TaskStatus.Complete):
             state["ended_ticks"] += 1
             if state["ended_ticks"] >= 2:
