@@ -178,6 +178,17 @@ def run_algorithm(algorithm_id, params, context, fallback, use_background=True, 
     algorithm = QgsApplication.processingRegistry().createAlgorithmById(algorithm_id)
     if algorithm is None:
         return fallback(algorithm_id, params, context=context)   # let processing.run raise its own error
+    # 2026-12-09 (PLAN-077 step 4): a task whose inputs QGIS rejects (a raster given to a vector algorithm) never emits `executed`, `taskTerminated` or
+    # `taskCompleted`, so the loop below waited for ever: the live job's test_every_tool_live hung for two minutes in reproject_layer, and a person would
+    # have seen a progress line that never ends. Reproduced in the QGIS 4.2.2 image (checkParameterValues returned False at once, no signal within 8 s).
+    # Rejected inputs go to the plain call instead, which raises the algorithm's own message straight away.
+    try:
+        inputs_ok, _why = algorithm.checkParameterValues(params, context)
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="run_algorithm_check", error_class=type(_exc).__name__, error=True)
+        inputs_ok = True
+    if not inputs_ok:
+        return fallback(algorithm_id, params, context=context)
 
     feedback = _CollectingFeedback()
     task = QgsProcessingAlgRunnerTask(algorithm, params, context, feedback)
