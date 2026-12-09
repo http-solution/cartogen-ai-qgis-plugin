@@ -1690,8 +1690,9 @@ class CartogenAi:
 
         if name == "ingest_osm_features":
             from .tools.humanitarian_tools import (
-                ingest_osm_features_network_phase, add_osm_layer_main_thread_phase,
+                add_osm_layer_main_thread_phase, ingest_osm_features_network_phase, osm_fallback_context,
             )
+            osm_context = self._run_current_turn_on_main_thread(lambda a: osm_fallback_context(), {})          # QGIS values read here, on the main thread; the worker below must not touch them
             fetch_result = ingest_osm_features_network_phase(
                 key=filtered_args.get("key", ""),
                 value=filtered_args.get("value", ""),
@@ -1700,6 +1701,7 @@ class CartogenAi:
                 center_lon=filtered_args.get("center_lon"),
                 radius_km=filtered_args.get("radius_km"),
                 layer_name=filtered_args.get("layer_name"),
+                context=osm_context,
             )
             try:
                 res = self._run_current_turn_on_main_thread(add_osm_layer_main_thread_phase, fetch_result)
