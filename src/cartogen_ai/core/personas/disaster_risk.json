@@ -116,7 +116,8 @@
   "usgs_nhd",
   "soilgrids",
   "copernicus_ems",
-  "worldcover"
+  "worldcover",
+  "copernicus_dem"
  ],
  "style_profile": "disaster_risk",
  "layout_templates": [],

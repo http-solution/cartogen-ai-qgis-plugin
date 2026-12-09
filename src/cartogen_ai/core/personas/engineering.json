@@ -163,7 +163,8 @@
   "usgs_nhd",
   "soilgrids",
   "copernicus_ems",
-  "worldcover"
+  "worldcover",
+  "copernicus_dem"
  ],
  "style_profile": "engineering",
  "layout_templates": [],
