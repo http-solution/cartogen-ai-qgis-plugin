@@ -4474,6 +4474,23 @@
     "hand_row": "C39-national-streams"
   },
   {
+    "id": "osm-network-phase-thread-safety",
+    "feature": "ingest_osm_features reads everything it needs from QGIS on the main thread (osm_fallback_context: the local data folder, the names of the layers in the project used as country hints, the backup-server setting) and hands plain values to its network phase, so the worker thread never touches QgsProject or QgsSettings; the local-extract fallback and the backup-server choice use that context. A direct call from the main thread without a context behaves as before. Found by the 2026-12-09 audit (AUD-02): the fallback walked QgsProject.instance().mapLayers() from the worker, which can crash QGIS if a layer is removed meanwhile",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/humanitarian_tools.py",
+      "src/cartogen_ai/core/agent/agent_orchestrator.py"
+    ],
+    "guards": [
+      "tests/test_osm_network_phase_threading.py::TestNetworkPhaseUsesTheContext::test_a_failed_request_with_a_context_touches_no_qgis_reader",
+      "tests/test_osm_network_phase_threading.py::TestNetworkPhaseUsesTheContext::test_a_country_scale_request_tries_the_local_extract_from_the_context_folder",
+      "tests/test_osm_network_phase_threading.py::TestNetworkPhaseUsesTheContext::test_the_backup_server_setting_comes_from_the_context_not_the_settings_store"
+    ],
+    "hand_verified": "Offline tests with the QGIS readers replaced by functions that fail the test if called. The race itself (a layer removed during a worker read) is rare and cannot be provoked on demand, so no hand row can prove its absence.",
+    "hand_row": null
+  },
+  {
     "id": "fetch-dem-off-gui-thread",
     "feature": "fetch_dem reads the elevation tiles on a worker thread, not the GUI thread: the orchestrator runs it as a three-step two-phase tool (dem_prepare on the main thread: the window, the tiles and the output path; dem_download on the worker, GDAL only, no QGIS object; dem_finish on the main thread: the layer, its source, datum and attribution). The tool and its reply are unchanged; QGIS stays responsive during the download. Found by the 2026-12-09 audit (AUD-01): the tiles used to be read over the network with QGIS frozen and Stop unable to interrupt it",
     "issues": [],

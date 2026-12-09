@@ -326,6 +326,24 @@ _OVERPASS_MIRRORS = (
 )
 
 
+def osm_fallback_context():
+    """MAIN THREAD. Everything the OSM network phase needs from QGIS, read up front as plain values: the local data folder (which reads the saved project's folder), the names of the layers in the project
+    (used as country hints) and the backup-server setting. The network phase runs on a worker thread, where QgsProject and QgsSettings must not be touched (audit 2026-12-09, AUD-02: the fallback walked
+    QgsProject.instance().mapLayers() from the worker, which can crash QGIS if a layer is removed meanwhile)."""
+    ctx = {"cache_dir": None, "layer_names": [], "mirrors": True}
+    if not QGIS_AVAILABLE:
+        return ctx
+    try:
+        from .. import local_data_loader
+        ctx["cache_dir"] = local_data_loader.data_dir()
+        from qgis.core import QgsProject
+        ctx["layer_names"] = [lyr.name() for lyr in QgsProject.instance().mapLayers().values()]
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="osm_fallback_context", error_class=type(_exc).__name__, error=True)
+    ctx["mirrors"] = _overpass_mirrors_enabled()
+    return ctx
+
+
 def _overpass_mirrors_enabled():
     """True unless the user turned mirrors off (Settings > backup map-data servers; QgsSettings cartogen_ai/overpass_mirrors, default on). Outside QGIS: on."""
     if not QGIS_AVAILABLE:
@@ -363,8 +381,9 @@ def _osm_feature(elem, clean_key, clean_value, geometry):
 
 def _fallback_to_local_osm_extract(key: str, value: str, bbox: list | None = None,  # noqa: C901  (a linear chain of fallbacks; splitting it is a separate change)
                                   center_lat: float | None = None, center_lon: float | None = None,
-                                  layer_name: str | None = None) -> dict | None:
-    """Finds cached Geofabrik OSM extract or shapefiles on disk for the query area."""
+                                  layer_name: str | None = None, context: dict | None = None) -> dict | None:
+    """Finds cached Geofabrik OSM extract or shapefiles on disk for the query area. `context` is osm_fallback_context() read on the main thread; without it (a direct call from the main thread) the
+    values are read here."""
     try:
         import os
         import zipfile
@@ -385,18 +404,18 @@ def _fallback_to_local_osm_extract(key: str, value: str, bbox: list | None = Non
         lat = float(center_lat)
         lon = float(center_lon)
 
-    cache_dir = local_data_loader.data_dir()
+    cache_dir = (context or {}).get("cache_dir") or local_data_loader.data_dir()
     index = local_data_loader.load_index(cache_dir)
     region = None
     if index and lon is not None and lat is not None:
         region = find_region(index, lon, lat)
 
     # If region not resolved by coords, check active project layers for ISO/name hints
-    if not region and QGIS_AVAILABLE:
+    if not region and (context is not None or QGIS_AVAILABLE):
         with contextlib.suppress(Exception):      # layer-name hints are best-effort
-            from qgis.core import QgsProject
-            for lyr in QgsProject.instance().mapLayers().values():
-                m_iso = re.search(r"\b([A-Z]{3})\b", lyr.name())
+            names = context["layer_names"] if context is not None else osm_fallback_context()["layer_names"]
+            for layer_title in names:
+                m_iso = re.search(r"\b([A-Z]{3})\b", layer_title)
                 if m_iso:
                     region = find_region_by_name(index, m_iso.group(1))
                     if region:
@@ -544,9 +563,11 @@ def ingest_osm_features_network_phase(
     center_lon: float | None = None,
     radius_km: float | None = None,
     layer_name: str | None = None,
+    context: dict | None = None,
 ) -> dict:
     """Pure network phase: queries Overpass API for OSM features and dumps a GeoJSON FeatureCollection
-    to a temporary local file. Safe to run on a background thread."""
+    to a temporary local file. Safe to run on a background thread when `context` (osm_fallback_context(), read on the main thread) is given; without it the QGIS values are read here, which is only
+    safe on the main thread."""
     if not key or not value:
         return {"error": "'key' and 'value' parameters are required (e.g. key='amenity', value='hospital')."}
 
@@ -563,7 +584,7 @@ def ingest_osm_features_network_phase(
     # extract or shapefile is cached on disk, prefer it directly.
     if (n - s) > 3.0 or (e - w) > 3.0:
         local_extract = _fallback_to_local_osm_extract(
-            clean_key, clean_value, bbox=[s, w, n, e], layer_name=layer_name
+            clean_key, clean_value, bbox=[s, w, n, e], layer_name=layer_name, context=context
         )
         if local_extract and "local_path" in local_extract:
             return local_extract
@@ -582,7 +603,8 @@ def ingest_osm_features_network_phase(
         f'{recurse}'
     )
     url = _OVERPASS_MAIN_URL
-    main_retries = _OVERPASS_RETRIES_WITH_BACKUPS if _overpass_mirrors_enabled() else _OVERPASS_RETRIES
+    mirrors_on = context["mirrors"] if context is not None else _overpass_mirrors_enabled()
+    main_retries = _OVERPASS_RETRIES_WITH_BACKUPS if mirrors_on else _OVERPASS_RETRIES
 
     # Retried here, not left to the model. Live-reported 2026-09-24: 4 back-to-back
     # ingest_osm_features calls all got 504, then the model fell back to one-by-one geocoding and
@@ -604,7 +626,7 @@ def ingest_osm_features_network_phase(
                 res_json = json.loads(_read_capped(response).decode("utf-8"))
         except Exception as main_error:
             # Only a transient failure of the main server tries the mirrors; a 400 (bad query) would fail on them too.
-            if not (_is_transient_overpass_error(main_error) and _overpass_mirrors_enabled()):
+            if not (_is_transient_overpass_error(main_error) and mirrors_on):
                 raise
             res_json = None
             for mirror in _OVERPASS_MIRRORS:
@@ -627,7 +649,7 @@ def ingest_osm_features_network_phase(
         # A local Geofabrik extract or shapefile already on disk can answer the request without
         # Overpass (country-scale queries hit timeouts).
         local_extract = _fallback_to_local_osm_extract(
-            clean_key, clean_value, bbox=[s, w, n, e], layer_name=layer_name
+            clean_key, clean_value, bbox=[s, w, n, e], layer_name=layer_name, context=context
         )
         if local_extract and "local_path" in local_extract:
             return local_extract
