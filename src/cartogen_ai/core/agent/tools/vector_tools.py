@@ -7,6 +7,7 @@ import difflib
 import math
 import os
 import random
+from ... import _background_processing as _bg
 from ... import _chunked as _ck
 from .registry import register_tool
 
@@ -62,6 +63,22 @@ def _find_layer_by_name(name):
     return layers[0]
 
 
+def _run_responsive(alg, params):
+    """processing.run(alg, params) that keeps QGIS responsive and honours Stop (audit 2026-12-09, AUD-21, PLAN-077 step 4).
+
+    Measured 2026-12-09 on 239,379 real Census block groups in the QGIS 4.2.2 image: spatial_join 69.5 s, dissolve_layer 38.9 s, buffer_analysis 35.6 s and
+    simplify_geometry 10.2 s, each a plain synchronous processing.run on the GUI thread (a frozen window, Stop not heard). A native (C++) algorithm is safe
+    in QGIS's task runner, so it goes through _background_processing.run_algorithm, as raster_tools._run already does. Python-implemented algorithms stay
+    synchronous (they crashed the live job on a worker thread, see is_thread_safe_algorithm). Off the GUI thread (tests, the kill-switch setting) it is
+    exactly processing.run. Raises _bg.AnalysisCancelledError on Stop: callers must let it through."""
+    if not _bg.is_thread_safe_algorithm(alg) or not _bg.can_run_in_background():
+        return processing.run(alg, params)
+    from qgis.core import QgsProcessingContext
+    context = QgsProcessingContext()
+    context.setProject(QgsProject.instance())
+    return _bg.run_algorithm(alg, params, context, fallback=lambda a, p, context=None: processing.run(a, p), label=alg.split(":")[-1])
+
+
 def _run_and_add(alg, params, new_name):
     """Shared Processing-run-and-register helper behind ~18 vector tools
     (intersect_layers, union_layers, spatial_join, buffer_analysis,
@@ -76,7 +93,7 @@ def _run_and_add(alg, params, new_name):
     automatically -- the same "extend the shared function" fix shape
     point 4's diagnose_topology extension already used."""
     try:
-        output = processing.run(alg, params)
+        output = _run_responsive(alg, params)
         new_layer = output["OUTPUT"]
         if hasattr(new_layer, "setName"):
             new_layer.setName(new_name)
@@ -98,6 +115,8 @@ def _run_and_add(alg, params, new_name):
                         "first."
                     )
         return result
+    except _bg.AnalysisCancelledError:
+        return {"error": f"Stopped before {alg} finished. Nothing was added to the project.", "cancelled": True}
     except Exception as e:
         return {"error": f"{alg} failed: {e}"}
 
@@ -336,7 +355,7 @@ def buffer_analysis(layer_name, distance, only_selected=False, output_name=None)
             "DISSOLVE": False,
             "OUTPUT": "memory:",
         }
-        output = processing.run("native:buffer", params)
+        output = _run_responsive("native:buffer", params)
         new_layer = output["OUTPUT"]
         # rc17 hand test D11 (2026-10-06): "name the result smoke_points_buffer_500m" came out as smoke_points_buffer_500 because
         # the tool had no way to be told a name.
@@ -380,6 +399,8 @@ def buffer_analysis(layer_name, distance, only_selected=False, output_name=None)
             log_event("swallowed_exception", tag="Tools", tool="buffer_crs_warning",
                       error_class=type(e).__name__, error=True)
         return result
+    except _bg.AnalysisCancelledError:
+        return {"error": "Stopped before the buffer finished. Nothing was added to the project.", "cancelled": True}
     except Exception as e:
         return {"error": f"Buffer analysis failed: {e}"}
 
