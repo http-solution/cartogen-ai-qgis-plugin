@@ -184,7 +184,8 @@
   "processing-scratch-layer-note": "a note in a tool reply that the model reads; no screen shows it, and no prompt reliably makes a model leave a scratch layer behind; covered offline by tests/test_processing_allowlist_tools.py",
   "live-tests-cannot-skip-themselves-with-an-object-repr": "a check on the test code and the CI runner itself; there is nothing to run in QGIS, and an offline test plants the faulty skip to prove it is caught",
   "overpass-fallback-seen-over-real-http": "a hermetic test of the fallback logic against local servers; whether the two public backup servers answer needs a machine that can reach them (DEF-7 stays open for that)",
-  "tool-choice-eval-harness": "a developer tool with its own offline tests; its output is the evidence a hand row would otherwise collect, and it is run with a provider key (OWN-15)"
+  "tool-choice-eval-harness": "a developer tool with its own offline tests; its output is the evidence a hand row would otherwise collect, and it is run with a provider key (OWN-15)",
+  "osm-network-phase-thread-safety": "a rare race (a layer removed while the worker reads the layer list) that cannot be provoked on demand; the guard tests replace the QGIS readers with functions that fail if the worker calls them"
  },
  "rows": [
   {

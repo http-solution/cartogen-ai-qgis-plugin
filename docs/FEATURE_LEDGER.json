@@ -4472,6 +4472,23 @@
     "hand_row": "C39-national-streams"
   },
   {
+    "id": "osm-network-phase-thread-safety",
+    "feature": "ingest_osm_features reads everything it needs from QGIS on the main thread (osm_fallback_context: the local data folder, the names of the layers in the project used as country hints, the backup-server setting) and hands plain values to its network phase, so the worker thread never touches QgsProject or QgsSettings; the local-extract fallback and the backup-server choice use that context. A direct call from the main thread without a context behaves as before. Found by the 2026-12-09 audit (AUD-02): the fallback walked QgsProject.instance().mapLayers() from the worker, which can crash QGIS if a layer is removed meanwhile",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/humanitarian_tools.py",
+      "src/cartogen_ai/core/agent/agent_orchestrator.py"
+    ],
+    "guards": [
+      "tests/test_osm_network_phase_threading.py::TestNetworkPhaseUsesTheContext::test_a_failed_request_with_a_context_touches_no_qgis_reader",
+      "tests/test_osm_network_phase_threading.py::TestNetworkPhaseUsesTheContext::test_a_country_scale_request_tries_the_local_extract_from_the_context_folder",
+      "tests/test_osm_network_phase_threading.py::TestNetworkPhaseUsesTheContext::test_the_backup_server_setting_comes_from_the_context_not_the_settings_store"
+    ],
+    "hand_verified": "Offline tests with the QGIS readers replaced by functions that fail the test if called. The race itself (a layer removed during a worker read) is rare and cannot be provoked on demand, so no hand row can prove its absence.",
+    "hand_row": null
+  },
+  {
     "id": "watershed-growing-window",
     "feature": "delineate_watershed starts at radius_km (default 8) and grows the window (12, 18, 27, 40 km) until the basin does not touch the window edge AND the next larger window gives the same area within 2 percent; a window above the 400,000-cell budget is averaged to coarser cells, never coarser than 120 m, and the reply says so; the reply reports the window used, the analysis cell size and whether the basin closed; a basin that did not close carries measurements_status 'NOT CONFIRMED WHOLE', is not asked for design inputs and is told not to be used for a peak flow. A later window starts from the outlet the previous window found (nearest main-channel cell, searched further out until it drains at least half the previous area). Checked against eighteen USGS gauges in eighteen states that the tool was never tuned on: 15 of 18 within 10 percent of USGS's published areas (three of the fifteen not confirmed whole by the tool), one (a flat spring-fed valley) flagged not closed, two (Montana +12.1, Pennsylvania -17.2 percent) recorded misses",
     "issues": [],
