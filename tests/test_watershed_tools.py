@@ -76,6 +76,38 @@ class TestDesignInputsAndWarnings(unittest.TestCase):
             self.assertIn(expected, text)
 
 
+class TestFewAnalysisCells(unittest.TestCase):
+    """PLAN-077 step 7, rule R2 (fixed 2026-12-09 before the change): fewer than 1,000 analysis cells on a coarsened window is not a trustworthy basin."""
+
+    @staticmethod
+    def _result(area_km2, cell=(101.5, 122.9), factor=4, closed=True):
+        return {"area_km2": area_km2, "analysis_cell_m": cell, "resample_factor": factor, "growth": {"closed": closed, "limit": None}}
+
+    def test_the_south_carolina_basin_is_judged_unreliable_and_a_passing_one_is_not(self):
+        self.assertTrue(wt.few_analysis_cells(self._result(1.8947)))          # 152 cells: closed, 1.89 km2 against 76.9 published
+        self.assertFalse(wt.few_analysis_cells(self._result(39.9677)))        # 3,742 cells: the smallest passing basin in the 107 saved stations
+
+    def test_the_limit_is_exactly_one_thousand_cells(self):
+        cell_km2 = 101.5 * 122.9 / 1e6
+        self.assertTrue(wt.few_analysis_cells(self._result(999 * cell_km2)))
+        self.assertFalse(wt.few_analysis_cells(self._result(1000 * cell_km2)))
+
+    def test_a_window_at_the_dems_own_resolution_is_never_judged_by_this_rule(self):
+        self.assertFalse(wt.few_analysis_cells(self._result(0.3, cell=(27.0, 27.0), factor=1)))
+        self.assertTrue(wt.few_analysis_cells(self._result(0.3, cell=(54.0, 54.0), factor=2)))
+
+    def test_missing_or_zero_inputs_do_not_raise_or_flag(self):
+        for bad in ({}, {"area_km2": None, "analysis_cell_m": (1, 1), "resample_factor": 4}, {"area_km2": 1.0, "analysis_cell_m": None, "resample_factor": 4},
+                    {"area_km2": 1.0, "analysis_cell_m": (0, 0), "resample_factor": 4}):
+            self.assertFalse(wt.few_analysis_cells(bad), bad)
+
+    def test_the_window_warning_says_so_in_plain_words_and_only_then(self):
+        text = " ".join(wt.window_warnings(self._result(1.8947)))
+        self.assertIn("spans only about 152 of those coarsened cells", text)
+        self.assertIn("reference_area_km2", text)
+        self.assertNotIn("spans only", " ".join(wt.window_warnings(self._result(39.9677))))
+
+
 class TestRouting(unittest.TestCase):
     def test_the_reported_request_is_offered_the_whole_chain(self):
         names = {t["function"]["name"] for t in ToolRouter(TOOLS_SCHEMA).filter_relevant_tools(REPORTED_QUERY)}

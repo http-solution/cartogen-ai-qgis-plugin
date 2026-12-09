@@ -1,0 +1,94 @@
+{
+ "what": "GUI responsiveness and Stop, before and after routing native Processing algorithms through the background runner (PLAN-077 step 4)",
+ "date": "2026-12-09",
+ "layer": "239,379 US Census 2022 block groups (see aud21_large_layer_timings_2026-12-09.json)",
+ "environment": "qgis/qgis image (QGIS 4.2.2), GUI-mode QgsApplication, offscreen, one run each",
+ "method": "a 100 ms QTimer on the main thread records its ticks; max_ui_gap_s is the longest time the event loop was not serviced. stop = should_stop turns true after 3 s",
+ "not_measured": "a real Windows desktop; a before/after for spatial_join (about 70 s); simplify_geometry and the ~14 other tools that share _run_and_add were not individually run",
+ "runs": [
+  {
+   "mode": "before",
+   "tool": "dissolve",
+   "seconds": 37.2,
+   "max_ui_gap_s": 37.23,
+   "result": {
+    "success": true,
+    "cancelled": null,
+    "error": null,
+    "feature_count": 51
+   }
+  },
+  {
+   "mode": "after",
+   "tool": "dissolve",
+   "seconds": 34.4,
+   "max_ui_gap_s": 0.11,
+   "result": {
+    "success": true,
+    "cancelled": null,
+    "error": null,
+    "feature_count": 51
+   }
+  },
+  {
+   "mode": "stop",
+   "tool": "dissolve",
+   "seconds": 3.6,
+   "max_ui_gap_s": 0.1,
+   "result": {
+    "success": null,
+    "cancelled": true,
+    "error": "Stopped before native:dissolve finished. Nothing was added to the project.",
+    "feature_count": null
+   }
+  },
+  {
+   "mode": "before",
+   "tool": "buffer",
+   "seconds": 32.8,
+   "max_ui_gap_s": 32.76,
+   "result": {
+    "success": true,
+    "cancelled": null,
+    "error": null,
+    "feature_count": null
+   }
+  },
+  {
+   "mode": "after",
+   "tool": "buffer",
+   "seconds": 34.1,
+   "max_ui_gap_s": 0.1,
+   "result": {
+    "success": true,
+    "cancelled": null,
+    "error": null,
+    "feature_count": null
+   }
+  },
+  {
+   "mode": "stop",
+   "tool": "buffer",
+   "seconds": 3.0,
+   "max_ui_gap_s": 0.11,
+   "result": {
+    "success": null,
+    "cancelled": true,
+    "error": "Stopped before the buffer finished. Nothing was added to the project.",
+    "feature_count": null
+   }
+  },
+  {
+   "mode": "stop",
+   "tool": "join",
+   "seconds": 3.3,
+   "max_ui_gap_s": 0.12,
+   "result": {
+    "success": null,
+    "cancelled": true,
+    "error": "Stopped before native:joinattributesbylocation finished. Nothing was added to the project.",
+    "feature_count": null
+   }
+  }
+ ]
+}

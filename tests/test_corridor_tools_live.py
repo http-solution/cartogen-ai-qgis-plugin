@@ -126,7 +126,9 @@ class TestCorridorToolsLive(unittest.TestCase):
         self.assertTrue(res.get("success"), res)
         layer = QgsProject.instance().mapLayersByName(res["layer_name"])[0]
         levels = sorted({round(f["ELEV"]) for f in layer.getFeatures()})
-        self.assertEqual(levels, [0, 10, 20, 30, 40, 50, 60, 70, 80, 90])     # 0 is the DEM's own first column
+        # 0 is the DEM's own first column, and only on the edge of the data: GDAL in QGIS 4.2.2 writes that 0 m line, the newer GDAL in 4.4.0 does not
+        # (found 2026-12-09 running this suite on qgis/qgis:4.4.0). The 10 to 90 m levels, the ones the tool is for, are still required exactly.
+        self.assertEqual([lv for lv in levels if lv != 0], [10, 20, 30, 40, 50, 60, 70, 80, 90])
         self.assertEqual(res["dem"]["pixel_size_x"], 10.0)
         self.assertEqual(res["dem"]["crs"], "EPSG:32638")
         self.assertIn("do not describe the contours as accurate", res["note"])

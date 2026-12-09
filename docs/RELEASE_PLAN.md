@@ -73,7 +73,7 @@ Gates
 | Defect fixes | Each fixed defect re-checked by hand | **Fix built, not hand-verified** (blocks) | about 20 `M-DEF-*` rows and M-LR-8 in the tracker |
 | Larger feature rows | Hand checks of the features built since 1.18 | **Not run** (blocks) | M-RM-*, M-PR-*, M-HU-*, M-TR-1, M-HT-*, M-AR-4, M-LEAD-*, M-OWN-16, M-LR-19; the user guide read once (R-14) |
 | Install / upgrade | Clean-profile install and in-place upgrade of the exact release zip | **Not run** (blocks) | tracker M-OWN-11 |
-| Rollback | Install `cartogen-ai-v1.18.5` over 1.20.0: plugin loads, settings and project data intact | **Not run** | gap: add it to M-OWN-11 and run it before publishing |
+| Rollback | Install `cartogen-ai-v1.18.5` over 1.20.0: plugin loads, settings and project data intact | **Partly verified** (Linux, headless) | `python3 tools/rollback_check.py` on the rc11 zip and the published 1.18.5 zip: 7 of 7 checks pass (files replaced, plugin starts, a setting, a saved project and a layer's sensitivity tag survive; evidence `docs/validation/rollback_check_2026-12-09.txt`). Not covered: a real Windows install through the Plugin Manager and the old version's user interface; that stays in M-OWN-11 |
 | Signing | Signature and timestamp | **Not applicable** | QGIS plugin zips are unsigned; integrity is the SHA-256 |
 | Hydrology accuracy limits | Disclosed, not hidden | **Disclosed** (R-16 built, awaiting hand check) | `docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md`: several basins remain wrong or flagged; R-17 (hydraulics validation) is deferred and does not block |
 | Publish | Owner approves; the tested draft is published, not rebuilt | **Not done** | after every blocking row above is Pass |

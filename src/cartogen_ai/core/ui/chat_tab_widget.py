@@ -942,7 +942,10 @@ class ChatTabWidget(QWidget):
                 self._on_export_action_clicked(QUrl(f"cartogen://export/{action_parts[1]}"))
                 return
             clean_text = " ".join(action_parts).replace("_", " ")
-            if clean_text and not clean_text.startswith("act_"):
+            # Audit 2026-12-09 (AUD-12, found by tests/test_chat_link_dispatch_live.py): this tested clean_text.startswith("act_") AFTER the underscores had been
+            # replaced by spaces, so it could never be true: a link to an expired action (its id is "act_" plus 8 hex digits, see ChatActionRegistry.register) put
+            # the text "act 1a2b3c4d" in the user's input box instead of saying the action is no longer available. The id itself is what carries the prefix.
+            if clean_text and not act_id.startswith("act_"):
                 self.input_edit.setPlainText(clean_text)
                 from qgis.PyQt.QtGui import QTextCursor
                 cursor = self.input_edit.textCursor()

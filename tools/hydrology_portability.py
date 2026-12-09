@@ -7,6 +7,7 @@
     python tools/hydrology_portability.py run sites.json out.json --use-reference   (the same, giving each site's published area as reference_area_km2: a check, see delineate_watershed)
     python tools/hydrology_portability.py run sites.json out.json --second-surface   (the same, then check_watershed_second_surface on each basin; recorded as second_surface)
     python tools/hydrology_portability.py run sites.json out.json --national-streams   (the same, then fetch_national_stream_network and a second delineation with those lines burned in; recorded as with_lines)
+    python tools/hydrology_portability.py run sites.json out.json --outline   (US gauges only: the same, then the overlap with the basin outline USGS publishes for that gauge; recorded as outline)
     python tools/hydrology_portability.py report sites.json out.json   (a plain table)
 
 The rule is fixed BEFORE any run (docs/validation/hydrology_portability_sites_2026-12-04.json holds the sites it chose): for each of six states with very different terrain and climate, the
@@ -55,8 +56,9 @@ def verdict(record):
         return "refused"
     if abs(record["error_percent"]) <= PASS_PERCENT:
         return "pass"
-    unmatched = str((record.get("delineate") or {}).get("measurements_status") or "").startswith("DOES NOT MATCH")
-    return "flagged" if (record.get("basin_closed") is False or unmatched) else "fail"
+    status = str((record.get("delineate") or {}).get("measurements_status") or "")
+    said_so = status.startswith(("DOES NOT MATCH", "UNRELIABLE"))      # UNRELIABLE: too few analysis cells on a coarsened window (PLAN-077 rule R2)
+    return "flagged" if (record.get("basin_closed") is False or said_so) else "fail"
 
 
 def select(states=None, target=TARGET_SQMI):
@@ -151,6 +153,53 @@ def select_international(target_sqmi=TARGET_SQMI, provinces=FIRST_SIX_PROVINCES)
             "pass_band": f"computed area within {PASS_PERCENT:g} percent of the published drainage area", "sites": sites}
 
 
+OUTLINE_RIGHT_PLACE_IOU = 0.8       # rules for the outline check, fixed 2026-12-09 BEFORE any run (PLAN-077 step 7). The check is a diagnosis, not a pass/fail gate:
+OUTLINE_WRONG_PLACE_SHARE = 0.5     # "right place" = overlap (intersection over union) of at least 0.8; "wrong place" = less than half of OUR basin lies inside USGS's; anything else = "right place, wrong extent".
+
+
+def outline_class(iou, share_of_ours_inside):
+    """Pure: where a delineated basin is, compared with the outline USGS publishes. 'right place', 'right place, wrong extent' or 'wrong place'."""
+    if iou >= OUTLINE_RIGHT_PLACE_IOU:
+        return "right place"
+    if share_of_ours_inside < OUTLINE_WRONG_PLACE_SHARE:
+        return "wrong place"
+    return "right place, wrong extent"
+
+
+def outline_check(site_no, basin_layer_name):
+    """Inside real QGIS, US gauges only: overlap of the plugin's basin with USGS's NLDI outline for the same gauge (an independent drawing, not the published area number)."""
+    from qgis.core import QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsFeatureRequest, QgsGeometry, QgsJsonUtils, QgsProject
+    try:
+        text = json.dumps(_get_json(f"https://api.water.usgs.gov/nldi/linked-data/nwissite/USGS-{site_no}/basin"))
+    except Exception as exc:       # the service or the network failed: say so, do not guess
+        return {"error": f"outline not fetched: {type(exc).__name__}: {exc}"}
+    feats = QgsJsonUtils.stringToFeatureList(text)
+    layers = QgsProject.instance().mapLayersByName(basin_layer_name)
+    if not feats or not feats[0].hasGeometry() or len(layers) != 1:
+        return {"error": f"no outline or no basin layer ({len(feats)} outline features, {len(layers)} layers)"}
+    equal_area = QgsCoordinateReferenceSystem("EPSG:5070")
+    ctx = QgsProject.instance().transformContext()
+    reference = QgsGeometry(feats[0].geometry())
+    reference.transform(QgsCoordinateTransform(QgsCoordinateReferenceSystem("EPSG:4326"), equal_area, ctx))
+    ours = None
+    to_equal = QgsCoordinateTransform(layers[0].crs(), equal_area, ctx)
+    for f in layers[0].getFeatures(QgsFeatureRequest()):
+        g = QgsGeometry(f.geometry())
+        g.transform(to_equal)
+        ours = g if ours is None else ours.combine(g)
+    if ours is None or ours.isEmpty():
+        return {"error": "the basin layer is empty"}
+    ours, reference = ours.makeValid(), reference.makeValid()
+    inter, union = ours.intersection(reference).area(), ours.combine(reference).area()
+    iou = inter / union if union else 0.0
+    share = inter / ours.area() if ours.area() else 0.0
+    out = {"iou": round(iou, 3), "our_km2": round(ours.area() / 1e6, 2), "usgs_outline_km2": round(reference.area() / 1e6, 2), "share_of_ours_inside_usgs": round(share, 3),
+           "share_of_usgs_covered": round(inter / reference.area(), 3) if reference.area() else 0.0,
+           "centroid_offset_km": round(ours.centroid().asPoint().distance(reference.centroid().asPoint()) / 1000, 2)}
+    out["class"] = outline_class(iou, share)
+    return out
+
+
 def _plain_download(url):
     """A plain https download to a temp file, used ONLY by the validation run in this sandbox. The shipped tool downloads through vector_tools._prefetch_url_to_temp, which checks every address with a local
     DNS lookup (SSRF guard); the sandbox's proxy resolves names itself, so that lookup fails here and the first run recorded 'URLError' for all 14 stations. The vetted download is therefore NOT exercised by this study."""
@@ -162,7 +211,7 @@ def _plain_download(url):
     return path
 
 
-def run(sites_path, out_path, use_reference=False, second_surface=False, national_streams=False):
+def run(sites_path, out_path, use_reference=False, second_surface=False, national_streams=False, outline=False):
     """Inside real QGIS only: the plugin's own tools on every site. Records the area, the window report and the tool's warnings."""
     from qgis.core import QgsApplication, QgsProject
     app = QgsApplication([], True)
@@ -181,7 +230,7 @@ def run(sites_path, out_path, use_reference=False, second_surface=False, nationa
         if dem.get("success"):
             w = watershed_tools.delineate_watershed(lat=s["lat"], lon=s["lon"], dem_layer=dem.get("layer_name"), layer_prefix=f"W{s['site_no']}",
                                                   reference_area_km2=s["published_area_km2"] if use_reference else None)
-            rec["delineate"] = {k: w.get(k) for k in ("success", "error", "measurements", "outlet", "window", "warnings", "measurements_status", "reference_check")}
+            rec["delineate"] = {k: w.get(k) for k in ("success", "error", "measurements", "outlet", "window", "warnings", "measurements_status", "reference_check", "main_stem_above_confluence")}
             if w.get("success"):
                 rec["computed_km2"] = w["measurements"]["watershed_area_km2"]
                 rec["error_percent"] = error_percent(rec["computed_km2"], s["published_area_km2"])
@@ -195,6 +244,8 @@ def run(sites_path, out_path, use_reference=False, second_surface=False, nationa
                         burned = watershed_tools.delineate_watershed(lat=s["lat"], lon=s["lon"], dem_layer=dem.get("layer_name"), layer_prefix=f"S{s['site_no']}", stream_layer="National streams")
                         rec["with_lines"] = ({"area": burned["measurements"]["watershed_area_km2"], "closed": bool(burned["window"]["basin_closed"])} if burned.get("success")
                                              else {"error": burned.get("error")})
+                if outline:
+                    rec["outline"] = outline_check(s["site_no"], f"W{s['site_no']} basin")
                 if second_surface:
                     from cartogen_ai.core.agent.tools import watershed_second_surface
                     c = watershed_second_surface.check_watershed_second_surface(basin_layer=f"W{s['site_no']} basin")
@@ -234,7 +285,7 @@ def main(argv=None):
         print(json.dumps(select_international(float(opts.get("--target", TARGET_SQMI)), provinces), indent=1))
     elif argv[0] == "run" and len(argv) in (3, 4):
         run(argv[1], argv[2], use_reference=len(argv) == 4 and argv[3] == "--use-reference", second_surface=len(argv) == 4 and argv[3] == "--second-surface",
-            national_streams=len(argv) == 4 and argv[3] == "--national-streams")
+            national_streams=len(argv) == 4 and argv[3] == "--national-streams", outline=len(argv) == 4 and argv[3] == "--outline")
     elif argv[0] == "report" and len(argv) == 3:
         print(report(argv[1], argv[2]))
     else:

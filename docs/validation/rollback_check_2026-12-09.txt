@@ -1,0 +1,12 @@
+Rollback check, 2026-12-09. QGIS 4.2.2 image, Linux, headless, throw-away profile.
+NEW = rc11 cartogen_ai_v1.20.0.zip sha256 91892a19a688fb4a67b8ae22d9431325a86168999a39f1903f3a852393591895
+OLD = published cartogen-ai-v1.18.5 cartogen_ai_v1.18.5.zip sha256 04b2a33765c6098911a9a00bd3895299d6f2797a3a3480ec26fcdb1f6c8353c7
+Command: python3 tools/rollback_check.py --new NEW.zip --old OLD.zip
+PASS  the old version's files are in place  1.20.0 -> 1.18.5
+PASS  the plugin starts after the downgrade  
+PASS  the setting written by the newer version is still there  'kept'
+PASS  the project saved by the newer version opens  
+PASS  the layer is intact  {'valid': True, 'features': 5, 'raw_properties': {'cartogen_ai/sensitivity': '{"level": "RESTRICTED", "reason": "rollbac
+PASS  the sensitivity tag survives in the project file  {'cartogen_ai/sensitivity': '{"level": "RESTRICTED", "reason": "rollback probe"}'}
+PASS  the old plugin reads the tag the new one wrote  'RESTRICTED'
+7 of 7 checks pass (1.20.0 then 1.18.5 over it)

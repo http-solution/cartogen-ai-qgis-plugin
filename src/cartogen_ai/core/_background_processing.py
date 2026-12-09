@@ -32,7 +32,7 @@ from . import cancel_signal
 try:
     from qgis.core import (
         QgsApplication, QgsMapLayer, QgsProcessingAlgRunnerTask, QgsProcessingFeedback,
-        QgsProcessingOutputMapLayer, QgsProcessingOutputRasterLayer, QgsProcessingOutputVectorLayer,
+        QgsProcessingOutputMapLayer, QgsProcessingOutputRasterLayer, QgsProcessingOutputVectorLayer, QgsTask,
     )
     from qgis.PyQt.QtCore import QCoreApplication, QEventLoop, QThread, QTimer
     QGIS_AVAILABLE = True
@@ -178,10 +178,9 @@ def run_algorithm(algorithm_id, params, context, fallback, use_background=True, 
     algorithm = QgsApplication.processingRegistry().createAlgorithmById(algorithm_id)
     if algorithm is None:
         return fallback(algorithm_id, params, context=context)   # let processing.run raise its own error
-
     feedback = _CollectingFeedback()
     task = QgsProcessingAlgRunnerTask(algorithm, params, context, feedback)
-    state = {"finished": False, "ok": False, "results": {}, "cancelled_at": None, "timed_out": False}
+    state = {"finished": False, "ok": False, "results": {}, "cancelled_at": None, "timed_out": False, "vanished": False, "ended_ticks": 0}
     loop = QEventLoop()
     log_event("network_analysis", tag="Tools", tool=algorithm_id, status="started")   # a hang shows as a start with no done/abandoned
 
@@ -195,6 +194,19 @@ def run_algorithm(algorithm_id, params, context, fallback, use_background=True, 
 
     def tick():
         now = time.monotonic()
+        # 2026-12-09 (PLAN-077 step 4): a task can END without ever emitting `executed`/`taskTerminated`/`taskCompleted` (reproduced in the QGIS 4.2.2 image: voronoi on an
+        # empty layer and a raster given to a vector algorithm both sit at status Terminated for good). Waiting for a signal that never comes froze the live job for two
+        # minutes. Two ticks in a row at an end state, with no result delivered, count as "ended silently" and the plain call is made instead (see below).
+        # A pre-check with algorithm.checkParameterValues was tried first and removed: it rejects valid parameters (BEHAVIOR of snapgeometries, DATASET_TIME of the mesh
+        # exports) that the real run accepts, which broke tools that worked.
+        if not state["finished"] and state["cancelled_at"] is None and task.status() in (QgsTask.TaskStatus.Terminated, QgsTask.TaskStatus.Complete):
+            state["ended_ticks"] += 1
+            if state["ended_ticks"] >= 2:
+                state["vanished"] = True
+                loop.quit()
+                return
+        else:
+            state["ended_ticks"] = 0
         if state["cancelled_at"] is None and max_runtime_s and now - started > max_runtime_s:
             state["cancelled_at"] = now
             state["timed_out"] = True
@@ -224,6 +236,9 @@ def run_algorithm(algorithm_id, params, context, fallback, use_background=True, 
         timer.stop()
 
     elapsed = time.monotonic() - started
+    if state["vanished"] and not state["finished"]:
+        log_event("network_analysis", tag="Tools", tool=algorithm_id, status="ended_silently", duration_ms=int(elapsed * 1000))
+        return fallback(algorithm_id, params, context=context)    # the plain call raises the algorithm's own message, or returns its (possibly empty) result
     if not state["finished"]:
         # abandoned: the worker still owns these -- see _ABANDONED
         _abandon((task, algorithm, feedback, context, params))
