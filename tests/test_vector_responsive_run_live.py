@@ -60,6 +60,15 @@ class TestResponsiveVectorRun(unittest.TestCase):
         self.assertNotIsInstance(caught.exception, bg.AnalysisCancelledError)
         self.assertTrue(vt._run_responsive)
 
+    def test_a_task_that_ends_without_reporting_does_not_hang_and_gives_the_plain_result(self):
+        # voronoi on an empty layer: the background task ends at status Terminated and emits nothing (found 2026-12-09 in test_every_tool_live, which hung 2 minutes).
+        from cartogen_ai.core.agent.tools import vector_tools as vt
+        QgsProject.instance().addMapLayer(QgsVectorLayer("Point?crs=EPSG:4326&field=n:string", "empty_pts", "memory"))
+        started = time.monotonic()
+        out = vt.voronoi_polygons("empty_pts")
+        self.assertLess(time.monotonic() - started, 20, "an empty layer must not wait")
+        self.assertIsInstance(out, dict)
+
     def test_stop_ends_the_run_and_adds_nothing(self):
         from cartogen_ai.core import cancel_signal
         from cartogen_ai.core.agent.tools import vector_tools as vt
