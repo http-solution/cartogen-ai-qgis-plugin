@@ -68,6 +68,11 @@ class TestValidate(unittest.TestCase):
         self.assertIsNotNone(g.validate_options(99))
         self.assertIsNotNone(g.validate_options("big"))
 
+    def test_validate_options_takes_only_the_cell_size(self):
+        # AUD-07: an unused max_tasks argument made it look as if this function enforced the task limit; it does not (the limit is checked after the grid is cut).
+        import inspect
+        self.assertEqual(list(inspect.signature(g.validate_options).parameters), ["cell_size_m"])
+
 
 class TestWiring(unittest.TestCase):
     def test_registered_as_create(self):

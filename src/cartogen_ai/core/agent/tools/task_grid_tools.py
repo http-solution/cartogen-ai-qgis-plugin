@@ -36,8 +36,12 @@ PRIORITY_LABELS = ("High", "Medium", "Low")
 
 # ---------------------------------------------------------------- pure --
 
-def validate_options(cell_size_m, max_tasks=MAX_TASKS):
-    """Error text for an invalid cell size, else None. Pure."""
+def validate_options(cell_size_m):
+    """Error text for an invalid cell size, else None. Pure.
+
+    Audit 2026-12-09 (AUD-07): this used to take a `max_tasks` argument it never read (vulture, 100 percent confidence). The task limit is not checked here: it is
+    enforced after the grid is cut, in the refusal built from MAX_TASKS, because only then is the real task count known.
+    """
     try:
         size = float(cell_size_m)
     except (TypeError, ValueError):
