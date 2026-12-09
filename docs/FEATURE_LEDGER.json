@@ -4474,6 +4474,22 @@
     "hand_row": "C39-national-streams"
   },
   {
+    "id": "osm-extract-unpack-caps",
+    "feature": "Unpacking a downloaded OpenStreetMap regional extract refuses a member whose declared size is above 4 GB and one that would not fit on the disk with a 500 MB margin left, with a plain message and nothing written; Python's zip reader never yields more than the header declares, so the declared size is a real limit. Found by the 2026-12-09 audit (AUD-08): the unpack had no limit on the expanded size",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/local_data_loader.py"
+    ],
+    "guards": [
+      "tests/test_local_data_loader.py::TestExtract::test_a_member_declared_larger_than_the_cap_is_refused_and_nothing_is_written",
+      "tests/test_local_data_loader.py::TestExtract::test_a_member_that_would_not_fit_on_the_disk_is_refused",
+      "tests/test_local_data_loader.py::TestExtract::test_an_unknown_free_space_does_not_block_a_normal_extract"
+    ],
+    "hand_verified": "Offline unit tests with a patched size cap and free-space reader. Not tried with a real oversized archive.",
+    "hand_row": null
+  },
+  {
     "id": "osm-network-phase-thread-safety",
     "feature": "ingest_osm_features reads everything it needs from QGIS on the main thread (osm_fallback_context: the local data folder, the names of the layers in the project used as country hints, the backup-server setting) and hands plain values to its network phase, so the worker thread never touches QgsProject or QgsSettings; the local-extract fallback and the backup-server choice use that context. A direct call from the main thread without a context behaves as before. Found by the 2026-12-09 audit (AUD-02): the fallback walked QgsProject.instance().mapLayers() from the worker, which can crash QGIS if a layer is removed meanwhile",
     "issues": [],

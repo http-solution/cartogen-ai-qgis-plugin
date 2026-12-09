@@ -95,6 +95,31 @@ class TestExtract(_TmpDir):
         self.assertFalse(any("buildings" in n for n in names))
         self.assertNotIn("README", names)
 
+    def _zip_file(self):
+        zpath = os.path.join(self.dir, "x.zip")
+        with open(zpath, "wb") as f:
+            f.write(_zip_bytes())
+        return zpath
+
+    def test_a_member_declared_larger_than_the_cap_is_refused_and_nothing_is_written(self):
+        # audit 2026-12-09 (AUD-08): a damaged or hostile archive must not fill the disk
+        out = os.path.join(self.dir, "out")
+        with patch.object(ldl, "EXTRACT_MEMBER_MAX_BYTES", 0), self.assertRaises(ValueError) as ctx:
+            ldl.extract_members(self._zip_file(), out)
+        self.assertIn("expands to", str(ctx.exception))
+        self.assertFalse(any(n.endswith(".shp") for n in os.listdir(out)))
+
+    def test_a_member_that_would_not_fit_on_the_disk_is_refused(self):
+        out = os.path.join(self.dir, "out")
+        with patch.object(ldl, "_free_bytes", return_value=10), self.assertRaises(ValueError) as ctx:
+            ldl.extract_members(self._zip_file(), out)
+        self.assertIn("free in the data folder", str(ctx.exception))
+
+    def test_an_unknown_free_space_does_not_block_a_normal_extract(self):
+        out = os.path.join(self.dir, "out")
+        with patch.object(ldl, "_free_bytes", return_value=None):
+            self.assertEqual(set(ldl.extract_members(self._zip_file(), out)), set(ldl.MEMBERS))
+
 
 class TestResolveRegion(_TmpDir):
     INDEX: ClassVar = {"features": [{"type": "Feature",
