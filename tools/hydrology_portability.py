@@ -230,7 +230,7 @@ def run(sites_path, out_path, use_reference=False, second_surface=False, nationa
         if dem.get("success"):
             w = watershed_tools.delineate_watershed(lat=s["lat"], lon=s["lon"], dem_layer=dem.get("layer_name"), layer_prefix=f"W{s['site_no']}",
                                                   reference_area_km2=s["published_area_km2"] if use_reference else None)
-            rec["delineate"] = {k: w.get(k) for k in ("success", "error", "measurements", "outlet", "window", "warnings", "measurements_status", "reference_check")}
+            rec["delineate"] = {k: w.get(k) for k in ("success", "error", "measurements", "outlet", "window", "warnings", "measurements_status", "reference_check", "main_stem_above_confluence")}
             if w.get("success"):
                 rec["computed_km2"] = w["measurements"]["watershed_area_km2"]
                 rec["error_percent"] = error_percent(rec["computed_km2"], s["published_area_km2"])

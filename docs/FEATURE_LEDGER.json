@@ -3836,6 +3836,25 @@
     "hand_verified": "CI only; real QGIS 4.2.2 on 2026-12-01 on a Copernicus 30 m DEM of the Wadi Musa - Petra catchment run through the plugin's own tool (docs/case_studies/wadi_musa_petra/INTEGRATION_AUDIT_2026-12-01.md). Not run on Windows; not compared with an engineer's report."
   },
   {
+    "id": "watershed-unreliable-and-main-stem",
+    "feature": "delineate_watershed (1) says a basin is UNRELIABLE (measurements_status, and a plain warning) when the window had to be coarsened and the basin spans fewer than 1,000 analysis cells, instead of calling it closed (South Carolina 021473428: closed, 1.89 km2 against 76.9 published, 7 km from USGS's own outline; of 107 saved stations the five basins below 1,000 cells were all wrong and the smallest passing one had 3,742), and (2) returns the main-stem figure above a nearby confluence as its own field main_stem_above_confluence beside the unchanged headline area (Kansas 06914950: headline 88.12, main stem 73.64 against 74.33 published). On the 36 US stations the headline areas were identical to the run before and no passing station was flagged",
+    "issues": [],
+    "since": "1.20.0-rc12",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/watershed_tools.py",
+      "tools/hydrology_portability.py"
+    ],
+    "guards": [
+      "tests/test_watershed_tools.py::TestFewAnalysisCells::test_the_south_carolina_basin_is_judged_unreliable_and_a_passing_one_is_not",
+      "tests/test_watershed_tools.py::TestFewAnalysisCells::test_the_limit_is_exactly_one_thousand_cells",
+      "tests/test_watershed_tools.py::TestFewAnalysisCells::test_a_window_at_the_dems_own_resolution_is_never_judged_by_this_rule",
+      "tests/test_watershed_tools.py::TestFewAnalysisCells::test_the_window_warning_says_so_in_plain_words_and_only_then",
+      "tests/test_hydrology_portability.py::TestOutlineClass::test_a_basin_the_tool_calls_unreliable_is_flagged_not_failed"
+    ],
+    "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) through the plugin's own tool on the 36 US stations (docs/validation/hydrology_us_outline_run_r1r2_2026-12-09.json): headline areas identical to the run before, South Carolina now UNRELIABLE, Kansas carries the main-stem field (73.64 km2); the rule applied offline to all 448 saved records of 107 stations fires on 5 stations, all wrong, none passing. Not run on Windows; the five stations are from the same set that informed the rule, so a fresh set is the real test.",
+    "hand_row": null
+  },
+  {
     "id": "slope-result-styled-under-vectors",
     "feature": "slope_analysis adds its raster in an ordered opaque ramp (output_style 'surface') under the vector layers instead of QGIS's raw grey stretch on top of them; the numbers are unchanged",
     "issues": [],
