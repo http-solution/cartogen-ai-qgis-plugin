@@ -1,0 +1,84 @@
+{
+ "what": "Wall-clock time of real plugin tools on one large real layer, headless, on the calling thread (in the plugin that is the GUI thread)",
+ "date": "2026-12-09",
+ "layer": "US Census 2022 cartographic block groups, all states merged to one GeoPackage",
+ "source": "https://www2.census.gov/geo/tiger/GENZ2022/shp/cb_2022_<state fips>_bg_500k.zip (the national file is refused by the host firewall, so the per-state files were merged)",
+ "features": 239379,
+ "environment": "qgis/qgis docker image 6ffe6b316462 (QGIS 4.2.2), Linux sandbox, offscreen, one run each (no repeats)",
+ "heavy_rule": "over 5 seconds on 239,379 features (fixed in PLAN-077 before the run)",
+ "not_measured": "whether Stop interrupts each tool (needs the GUI thread and a feedback object); spatial_join was a worst case (layer joined to itself); sandbox CPU is not a user's PC",
+ "timings": [
+  {
+   "tool": "field_statistics(ALAND)",
+   "features": 239379,
+   "seconds": 2.02,
+   "ok": true,
+   "note": "",
+   "heavy": false
+  },
+  {
+   "tool": "select_by_attribute(STATEFP=06)",
+   "features": 239379,
+   "seconds": 0.12,
+   "ok": true,
+   "note": "",
+   "heavy": false
+  },
+  {
+   "tool": "dissolve_layer(STATEFP)",
+   "features": 239379,
+   "seconds": 38.88,
+   "ok": true,
+   "note": "",
+   "heavy": true
+  },
+  {
+   "tool": "centroid",
+   "features": 239379,
+   "seconds": 4.13,
+   "ok": true,
+   "note": "",
+   "heavy": false
+  },
+  {
+   "tool": "calculate_area",
+   "features": 239379,
+   "seconds": 12.43,
+   "ok": true,
+   "note": "",
+   "heavy": true
+  },
+  {
+   "tool": "simplify_geometry(0.01)",
+   "features": 239379,
+   "seconds": 10.23,
+   "ok": true,
+   "note": "",
+   "heavy": true
+  },
+  {
+   "tool": "reproject_layer(EPSG:5070)",
+   "features": 239379,
+   "seconds": 3.17,
+   "ok": true,
+   "note": "",
+   "heavy": false
+  },
+  {
+   "tool": "buffer_analysis(0.01)",
+   "features": 239379,
+   "seconds": 35.59,
+   "ok": true,
+   "note": "",
+   "heavy": true
+  },
+  {
+   "tool": "spatial_join(bg,bg)",
+   "features": 239379,
+   "seconds": 69.54,
+   "ok": true,
+   "note": "",
+   "heavy": true
+  }
+ ]
+}
