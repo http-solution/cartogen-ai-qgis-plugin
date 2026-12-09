@@ -60,7 +60,10 @@
  "data_sources": [
   "hdx",
   "hapi",
-  "geocoding"
+  "geocoding",
+  "fact_checks",
+  "grounded_search",
+  "model_weights"
  ],
  "style_profile": "general",
  "layout_templates": [
