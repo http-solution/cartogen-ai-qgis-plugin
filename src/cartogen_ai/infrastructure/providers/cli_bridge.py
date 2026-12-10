@@ -402,8 +402,14 @@ _REPLY_MARKER = "\n\nYour reply (one JSON object):"
 def retry_prompt(prompt, tool_name, tool_names):
     """The prompt for the one retry after a reply named a tool that was not offered: the same prompt plus a correction that lists the tools
     that exist. The list is the names already in the prompt, so it adds nothing the model could not see."""
+    names = [n for n in tool_names if n]
+    # DEF-33 follow-up (2026-12-10): both round-3 names (import_humanitarian_table, execute_pyqgis_script) are real plugin tools the router
+    # left out of that turn, and find_tools (offered on every turn since PLAN-042) is how a model gets such a tool into the list. The first
+    # correction only said "use these", so a model that needed the left-out tool could only give up in words.
+    lookup = (" If the tool you need is not in this list, call find_tools first with a short description of the step; it adds the matching tools."
+              if "find_tools" in names else "")
     note = (f"\n\nCORRECTION: your last reply asked for the tool {tool_name!r}, which is not available in this request. Use only these tools: "
-            f"{', '.join(n for n in tool_names if n) or '(none)'}. If none fits, answer in words with {{\"final\": \"...\"}} and say what you cannot do.")
+            f"{', '.join(names) or '(none)'}.{lookup} If none fits, answer in words with {{\"final\": \"...\"}} and say what you cannot do.")
     head = prompt[:-len(_REPLY_MARKER)] if prompt.endswith(_REPLY_MARKER) else prompt
     return head + note + _REPLY_MARKER
 

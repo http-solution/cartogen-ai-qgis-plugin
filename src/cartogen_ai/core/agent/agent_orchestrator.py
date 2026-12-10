@@ -2418,9 +2418,13 @@ class CartogenAi:
                     messages, tools=active_tools, max_tokens=_max_tokens_for_iteration(iteration_index)
                 )
             except Exception as e:
-                self._record_model_call(turn_id, iteration_index, active_tools, messages, call_started, None, "exception", error=str(e))
-                # A request dropped because the user pressed Stop (net.py polls it) is a stop, not an API failure.
-                return self._stopped_reply(user_message, should_stop) or f"[API error] {e}"
+                # A request dropped because the user pressed Stop (net.py polls it) is a stop, not an API failure. DEF-32 follow-up: the
+                # 2026-11-09 fix covered only the {"error": ...} reply below; a client that RAISES when Stop or an unload cuts its request
+                # still wrote outcome "exception" at error level, the same CRITICAL model_call line row V1 reported. Ask first, then record.
+                stopped = self._stopped_reply(user_message, should_stop)
+                self._record_model_call(turn_id, iteration_index, active_tools, messages, call_started, None,
+                                        "cancelled" if stopped else "exception", error=str(e))
+                return stopped or f"[API error] {e}"
 
             if not isinstance(result, dict):
                 self._record_model_call(turn_id, iteration_index, active_tools, messages, call_started, None, "bad_response")
