@@ -848,7 +848,7 @@ def run_isolated_script(script: str) -> dict:
 
     tempdir = tempfile.mkdtemp(prefix="cartogen_isolation_")
     try:
-        withheld = []
+        withheld: list[str] = []
         scratch_path, memory_layer_ids = _build_scratch_project(tempdir, withheld)
         result_path = os.path.join(tempdir, f"result_{uuid.uuid4().hex}.qgz")
 
