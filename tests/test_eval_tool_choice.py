@@ -177,5 +177,63 @@ class TestTwoTurn(unittest.TestCase):
         self.assertEqual(Client.n, 1)
 
 
+class TestFixtureProject(unittest.TestCase):
+    """HT-3, 2026-12-10: the 2026-12-03 two-turn run told the model only what the prompt named, so 8 of 12 second moves asked for a layer the stand-in lacked
+    (the road network for C3/C4, the JIAF table for E2). The fixtures stand-in answers as a project with every hand-test fixture loaded would."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.project = ev.fixture_project()
+        cls.by_name = {la["name"]: la for la in cls.project}
+
+    def test_the_layers_the_first_run_lacked_are_there_with_their_real_fields(self):
+        self.assertIn("speed_kmh", self.by_name["roads_grid_fixture"]["fields"])
+        self.assertEqual(self.by_name["roads_grid_fixture"]["geometry"], "LineString")
+        self.assertEqual(self.by_name["jiaf_hxl_fixture"]["type"], "table")
+        self.assertEqual(self.by_name["admin_units_fixture"]["features"], 6)
+        self.assertIn("ADM2_PCODE", self.by_name["admin_units_fixture"]["fields"])
+        self.assertEqual(self.by_name["population_fixture"]["type"], "raster")
+
+    def test_a_field_the_prompt_invents_is_not_in_the_project(self):
+        # C3 says "using speed_blocked": that field exists only after C1 runs, so the stand-in must NOT hand it over the way the prompt stand-in does
+        self.assertNotIn("speed_blocked", self.by_name["roads_grid_fixture"]["fields"])
+
+    def test_get_layers_lists_everything_and_a_layer_look_answers_for_that_layer_only(self):
+        listed = ev.canned_look_result("get_layers", "anything", self.project)
+        self.assertEqual(len(listed["layers"]), len(self.project))
+        one = ev.canned_look_result("get_attributes", "x", self.project, {"layer_name": "msna_fixture"})
+        self.assertEqual(one["fields"], ["governorate", "water_access", "weight"])
+        missing = ev.canned_look_result("get_layer_info", "x", self.project, {"layer_name": "no_such"})
+        self.assertFalse(missing["success"])
+        self.assertIn("roads_grid_fixture", missing["available_layers"])
+
+    def test_the_second_turn_gets_the_fixture_answer_for_the_layer_the_model_named(self):
+        class Client:
+            def __init__(self): self.calls = []
+            def complete(self, messages, tools=None, max_tokens=None):
+                self.calls.append(messages)
+                if len(self.calls) == 1:
+                    return {"message": {"role": "assistant", "content": None, "tool_calls": [
+                        {"id": "c1", "function": {"name": "get_attributes", "arguments": json.dumps({"layer_name": "roads_grid_fixture"})}}]}}
+                return reply("travel_time_matrix")
+        c = Client()
+        out = ev.run(c, {"C4": ("travel times from origin_fixture to hospitals_grid_fixture", ["travel_time_matrix"])}, repeats=1, two_turn=True,
+                     project=self.project)[0]
+        self.assertEqual((out["second_verdict"], out["canned"]), ("pass", "fixtures"))
+        told = json.loads(c.calls[1][-1]["content"])
+        self.assertEqual(told["name"], "roads_grid_fixture")
+        self.assertIn("every hand-test fixture loaded", ev.summarize([out]))
+
+
+class TestCompactFlag(unittest.TestCase):
+    def test_compact_offers_the_same_tools_in_short_form(self):
+        from cartogen_ai.core.services import schema_compaction as sc
+        prompt = ROWS["S5"][0]
+        _m, full = ev.build_request(prompt)
+        _m2, short = ev.build_request(prompt, compact=True)
+        self.assertEqual([t["function"]["name"] for t in short], [t["function"]["name"] for t in full])
+        self.assertLessEqual(sc.size(short), sc.size(full))
+
+
 if __name__ == "__main__":
     unittest.main()
