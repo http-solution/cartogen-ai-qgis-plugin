@@ -3,7 +3,13 @@
 Why: the offline test of AUD-30 used a fake signal, so it could not see that disconnect() on the signal of a layer QGIS has just destroyed
 is a segfault. The rc13 test audit (2026-12-10) found it with field_statistics on a 2,000,000-point layer: real QGIS 4.2.2 crashed in
 _chunked._watched's finally block. This test removes the layer from a timer while field_statistics is running."""
+import faulthandler
+import sys
 import unittest
+
+# One CI run (2026-12-10, both images) segfaulted inside this test while five full local live runs and the next CI run passed. If it happens
+# again, the Python stack of every thread goes to the job log instead of a bare "Segmentation fault".
+faulthandler.enable(file=sys.stderr, all_threads=True)
 
 try:
     from qgis.core import QgsFeature, QgsGeometry, QgsPointXY, QgsProject, QgsVectorLayer
