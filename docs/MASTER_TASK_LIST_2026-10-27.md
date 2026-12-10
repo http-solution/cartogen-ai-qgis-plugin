@@ -1,4 +1,4 @@
-# Master task list (2026-10-27, after release 1.18.4)
+# Master task list (started 2026-10-27; 'State today' refreshed 2026-12-10)
 
 One list to follow up and plan from. It replaces the session task list (101 entries: 84 done, 17 open) and consolidates the open work of PLAN-022, PLAN-023 and the unmerged master list (W-1 to W-58, O-1 to O-11), the roadmap audit, and what the 1.18.2 to 1.18.4 hand runs found. The same rows are in `docs/MASTER_TASK_LIST_2026-10-27.csv` for a spreadsheet.
 
@@ -8,13 +8,13 @@ One list to follow up and plan from. It replaces the session task list (101 entr
 
 | Item | Value |
 |---|---|
-| Latest release | 1.18.5 (published 2026-10-28). `main` on 2026-10-30 holds unreleased work (Connections window, CLI guided setup, PLAN-040 structure audit); 1.18.6 is held. Checked by the offline suite and CI on QGIS 4.2.2; hand verification of the new work is OWN-16 |
-| Offline tests / registered tools | about 5,450 run in CI (about 790 skipped, live-QGIS only) / 296 |
-| Open GitHub issues | 2: #362, #380 (waiting on hand rows V3 to V8) |
-| Feature ledger | 119 entries; 48 'not verified', 5 'partly' |
-| Plans | 40 plan files (PLAN-001 to PLAN-041; HY-1 corrected the stale statuses) |
-| Remote branches | 13 (the work branches of 2026-10-29/30 and main) |
-| Unmerged documents | branch claude/pending-work-master-list (earlier master list and PLAN-023) |
+| Latest release | **Published: 1.18.5 (2026-10-28).** 1.20.0 is not published: `cartogen-ai-v1.20.0-rc12` (draft pre-release, built from `8854a68`, 2026-12-10) is the current candidate after rc1 to rc11. Hand verification of the 1.20.0 work is the gate in `docs/RELEASE_1.20_TRACKER.md` (checked 2026-12-10) |
+| Offline tests / registered tools | see README (7,583 offline tests on 2026-12-04) and `docs/TOOLS_REFERENCE.md` (363 tools on 2026-12-04); the 2026-10-27 figures here were out of date |
+| Open GitHub issues | 4 (2026-12-10): #380, #510, #576, #635, all waiting on hand verification; #362 closed 2026-11-09. See `docs/OPEN_ISSUES_STATUS_2026-12-10.md` |
+| Feature ledger | 267 entries (`docs/FEATURE_LEDGER.json`); the tracker counts 9 hand-verified |
+| Plans | 77 plan files (PLAN-001 to PLAN-077); PLAN-077 (open audit items) merged 2026-12-09 |
+| Remote branches | 61 on 2026-12-10 (see `docs/BRANCH_PRUNE_DRYRUN_2026-11-09.md`) |
+| Unmerged documents | none known; the OWN-8 decision on branch claude/pending-work-master-list is Closed |
 
 ## Do these first (the next two weeks)
 
