@@ -13,10 +13,18 @@ class _CancelledClient:
         return {"error": "The CLI request was cancelled."}
 
 
+class _RaisingClient:
+    """A client that raises when its request is cut (net.py's Stop polling), rather than returning {"error": ...}."""
+    def complete(self, messages, tools=None, max_tokens=None):
+        raise RuntimeError("Request cancelled.")
+
+
 class TestOrchestratorLogsACancelAsAStop(unittest.TestCase):
+    client_class = _CancelledClient
+
     def _run(self, should_stop):
         logged = []
-        agent = _make_bare_agent(_CancelledClient())
+        agent = _make_bare_agent(self.client_class())
         with patch.object(agent_mod.CartogenAi, "_apply_auto_model_selection", lambda self, q: None), \
              patch("cartogen_ai.core.agent.agent_orchestrator.build_system_prompt", return_value="sys"), \
              patch("cartogen_ai.core.agent.agent_orchestrator.TOOLS_SCHEMA", []), \
@@ -42,6 +50,20 @@ class TestOrchestratorLogsACancelAsAStop(unittest.TestCase):
         reply, model_calls = self._run(lambda: False)
         self.assertTrue(reply.startswith("[API error]"))
         self.assertEqual(model_calls[0][1]["outcome"], "provider_error")
+        self.assertTrue(model_calls[0][1]["error"])
+
+
+class TestARaisedCancelIsAlsoAStop(TestOrchestratorLogsACancelAsAStop):
+    """DEF-32 follow-up (2026-12-10): the exception path recorded outcome "exception" at error level before asking whether Stop was pressed."""
+    client_class = _RaisingClient
+
+    def test_a_cancelled_call_is_a_stop_and_not_an_error_line(self):     # named here so the feature ledger can guard it
+        super().test_a_cancelled_call_is_a_stop_and_not_an_error_line()
+
+    def test_the_same_error_without_a_stop_is_still_an_error_line(self):
+        reply, model_calls = self._run(lambda: False)
+        self.assertTrue(reply.startswith("[API error]"))
+        self.assertEqual(model_calls[0][1]["outcome"], "exception")
         self.assertTrue(model_calls[0][1]["error"])
 
 
