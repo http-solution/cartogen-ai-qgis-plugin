@@ -152,7 +152,7 @@
  },
  "not_hand_testable": {
   "watershed-unreliable-and-main-stem": "validated headlessly in real QGIS on the 36 US gauges and checked against the basin outlines USGS publishes (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md, 2026-12-09 sections); the new status and field are text and numbers in the reply that a script compares with published areas, so a person at the screen adds nothing the study does not already show",
-    "watershed-growing-window": "validated headlessly in real QGIS against six USGS gauges (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md); the reply is text and numbers a script checks against published areas, so a person at the screen adds nothing the study does not already show",
+  "watershed-growing-window": "validated headlessly in real QGIS against six USGS gauges (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md); the reply is text and numbers a script checks against published areas, so a person at the screen adds nothing the study does not already show",
   "tool-choice-benchmark": "a scoring definition and a report generator over saved result files; nothing runs inside QGIS and a test compares the committed table with the files",
   "hecras-depth-raster-comparison": "the statistics are covered by unit tests; a hand run needs a depth raster exported from HEC-RAS by an engineer, which no smoke fixture can stand in for (it is on the engineer-review list, PR-R4)",
   "population-raster-unit-values-check": "a threshold rule on a raster's largest value, covered by unit tests; no smoke fixture holds a density raster yet, so a hand run waits for one (listed in docs/STAGE2_HAND_CHECKS_2026-12-03.md)",
@@ -244,6 +244,23 @@
    "files": [],
    "pass_if": "all five steps behave as Expect; the Test button never raises an error dialog with a traceback.",
    "cost": "free, 10 minutes"
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C43'). Screenshots after (1) and after (3) -> results\\screens\\C43-busy.png, C43-stopped.png.",
+   "files": [],
+   "cost": "two requests",
+   "id": "C43-attach-while-busy",
+   "title": "A file cannot be attached beside a running request, and Stop ends an attachment",
+   "covers": [
+    "attachment-runs-as-a-task"
+   ],
+   "needs": "QGIS and the plugin with a working model key; any PDF of a few pages",
+   "starts_from": "A new empty project; the plugin enabled.",
+   "do": "(1) send a long request (for example: Download the admin 2 boundaries of Kenya and summarise them), and while it runs press Attach. (2) After it ends, attach the PDF. (3) While the PDF is being analysed, press Stop.",
+   "expect": "(1) no file dialog opens; a line says another request is still running. (2) Send is greyed out and Stop is active during the analysis. (3) Stop ends the analysis and Send comes back.",
+   "pass_if": "(1) no second request starts and (3) Stop works. A file dialog during (1), or an analysis Stop cannot end, is a Fail."
   },
   {
    "id": "A3-cli-bridge",

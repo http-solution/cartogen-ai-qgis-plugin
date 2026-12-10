@@ -15,7 +15,6 @@ by name (via chat_tab_widget.py's thin delegators), so those two stay reachable 
 
 import contextlib
 import os
-import threading
 import traceback
 
 from qgis.core import QgsSettings
@@ -52,6 +51,9 @@ class ChatInputController:
         from qgis.PyQt.QtWidgets import QFileDialog
 
         w = self.widget
+        if self.request_in_flight():
+            self.say_busy()
+            return
         filters = (
             "Supported files (*.pdf *.docx *.png *.jpg *.jpeg *.csv *.xlsx);;"
             "PDF (*.pdf);;Word (*.docx);;Images (*.png *.jpg *.jpeg);;"
@@ -60,7 +62,31 @@ class ChatInputController:
         path, _ = QFileDialog.getOpenFileName(w, "Attach file", "", filters)
         if not path:
             return
+        self.start_attachment(path)
 
+    def say_busy(self):
+        self.widget._dock.receiveMessageSignal.emit(
+            "ai", "Another request is still running. Attach the file when it has finished, or press Stop first.")
+
+    def request_in_flight(self):
+        """True while a reply, a workflow, a download or an attachment analysis is running (the same test send_message makes)."""
+        w = self.widget
+        return w._active_task is not None or not w.send_btn.isEnabled()
+
+    def start_attachment(self, path, runner=None):
+        """Reads and analyses an attached file as a QGIS task, like a typed message (audit 2026-12-10, AUD-29 / BUG-2026-12-10-7).
+
+        It used to start a bare threading.Thread that ran agent.run() with no in-flight check, Send left enabled and no should_stop: a file
+        attached while a reply ran (or a message sent while a file was analysed) put two turns on the same agent at once, and their per-turn
+        state (task plan, turn tool log, transaction log) is not guarded; Stop could not end it either. Now it is refused while anything else
+        runs, it is the widget's _active_task (Send disabled, Stop enabled, Stop cancels it), and the agent is given should_stop.
+        `runner(description, fn, on_done)` defaults to task_runner.run_background_call; tests pass their own. MAIN THREAD."""
+        w = self.widget
+        if self.request_in_flight():
+            self.say_busy()
+            return None
+        if runner is None:
+            from ..services.task_runner import run_background_call as runner
         name = os.path.basename(path)
         disclosure = self.attachment_disclosure_note()
         w._dock.receiveMessageSignal.emit(
@@ -71,12 +97,24 @@ class ChatInputController:
         if w._agent_provider:
             agent = w._agent_provider()
 
-        thread = threading.Thread(
-            target=self.read_and_analyze_file, args=(agent, name, path), daemon=True
-        )
-        thread.start()
+        w.send_btn.setEnabled(False)
+        w.stop_btn.setEnabled(True)
 
-    def read_and_analyze_file(self, agent, name, path):
+        def work(is_cancelled):
+            self.read_and_analyze_file(agent, name, path, should_stop=is_cancelled)
+
+        def on_done(_result, error):
+            w._active_task = None
+            w.send_btn.setEnabled(True)
+            w.stop_btn.setEnabled(False)
+            if error is not None and not isinstance(error, InterruptedError):
+                w._dock.receiveMessageSignal.emit("ai", f"**Error analyzing file:** {error}")
+            w._refresh_usage_label(agent)
+
+        w._active_task = runner(f"Cartogen AI: analyse {name}", work, on_done)
+        return w._active_task
+
+    def read_and_analyze_file(self, agent, name, path, should_stop=None):
         """PERF-005, 2026-09-13 audit: read_attached_file (pypdf/docx/pandas parsing) used
         to run synchronously on the Qt main thread inside attach_file(), before the
         background analysis thread below was even started -- a large PDF/DOCX/table-heavy
@@ -101,9 +139,9 @@ class ChatInputController:
             "ai", f"📎 **File attached:** {name}{carried}\n\nAnalyzing...")
         w._dock.statusSignal.emit("Analyzing...")
 
-        self.analyze_file(agent, name, path, data)
+        self.analyze_file(agent, name, path, data, should_stop=should_stop)
 
-    def analyze_file(self, agent, name, path, data):
+    def analyze_file(self, agent, name, path, data, should_stop=None):
         w = self.widget
         try:
             from ...infrastructure.auth import CredentialManager
@@ -161,7 +199,8 @@ class ChatInputController:
                     f"File content:\n{data.get('text') or ''}\n\n"
                     "Please analyze this file and suggest what can be done with it in QGIS."
                 )
-                response = agent.run(prompt)
+                # should_stop only when there is one, so a test double whose run() takes just the prompt keeps working.
+                response = agent.run(prompt, should_stop=should_stop) if should_stop is not None else agent.run(prompt)
 
             if client is not None and hasattr(client, "set_status_callback"):
                 client.set_status_callback(None)

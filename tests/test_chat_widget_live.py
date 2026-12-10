@@ -741,6 +741,56 @@ class TestChatWidgetLive(unittest.TestCase):
         finally:
             os.remove(path)
 
+    def _text_file(self, text="hello from a test attachment"):
+        import tempfile
+        fd, path = tempfile.mkstemp(suffix=".txt")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        self.addCleanup(os.remove, path)
+        return path
+
+    def test_an_attachment_is_refused_while_another_request_runs(self):
+        """AUD-29 (BUG-2026-12-10-7): attaching used to start a second agent turn beside the running one, on the same agent."""
+        agent = _FakeAgent(script=[{"message": {"role": "assistant", "content": "should not run"}}])
+        ct = self._make_dock(agent).chat_tab_widget
+        busy = object()
+        ct._active_task = busy
+        started = []
+        handle = ct.input_controller.start_attachment(self._text_file(), runner=lambda *a: started.append(a))
+        _pump(until=lambda: "still running" in self._chat_text(ct))
+        self.assertIsNone(handle)
+        self.assertEqual(started, [])
+        self.assertIs(ct._active_task, busy)
+        self.assertEqual(agent.conversation_history, [])
+
+    def test_an_attachment_runs_as_the_active_task_with_stop(self):
+        """AUD-29: the analysis is the widget's _active_task (Send off, Stop on) until it ends, and the agent receives should_stop."""
+        agent = _FakeAgent(script=[{"message": {"role": "assistant", "content": "This looks like a plain text note."}}])
+        seen_stop = []
+        real_run = agent.run
+
+        def run(user_text, map_context=None, should_stop=None, tool_step_callback=None):
+            seen_stop.append(should_stop)
+            return real_run(user_text, map_context, should_stop, tool_step_callback)
+        agent.run = run
+        ct = self._make_dock(agent).chat_tab_widget
+        captured = {}
+
+        def runner(description, fn, on_done):
+            captured.update(fn=fn, on_done=on_done)
+            return "handle"
+        self.assertEqual(ct.input_controller.start_attachment(self._text_file(), runner=runner), "handle")
+        self.assertEqual(ct._active_task, "handle")
+        self.assertFalse(ct.send_btn.isEnabled())
+        self.assertTrue(ct.stop_btn.isEnabled())
+        captured["fn"](lambda: False)
+        captured["on_done"](None, None)
+        _pump(until=lambda: "plain text note" in self._chat_text(ct))
+        self.assertIsNone(ct._active_task)
+        self.assertTrue(ct.send_btn.isEnabled())
+        self.assertEqual(len(seen_stop), 1)
+        self.assertTrue(callable(seen_stop[0]))
+
     def _attach_under_gate(self, base_url, mode="enforce", strict=True, reply="Analyzed."):
         """Drives the real attachment path (_read_and_analyze_file on a real background
         thread, a real file on disk) with the cloud-provider egress gate set in real
