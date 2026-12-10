@@ -3,6 +3,8 @@
 **[1.3.0] and earlier moved to `CHANGELOG_ARCHIVE.md`** in the 2026-08-31 documentation pass -- this file had grown to 2,146 lines covering every version since `[0.1.2]`, most of it from the very early, rapid `[1.2.x]` patch cycle. The split point is `[1.4.0]`, this project's own documented milestone (the dual-tree-to-single-tree consolidation --
 see the `[1.4.0]` entry below and `CONTRIBUTING.md`). Entries were relocated verbatim, not rewritten, per this project's convention that past changelog entries are a historical record (`CONTRIBUTING.md` §2) -- only the file they live in changed.
 
+**Correction, 2026-12-10:** the `[1.20.0]` entry below and its table row say "Stable release" and "Released". No 1.20.0 has been published: the last published release is 1.18.5, and 1.20.0 exists only as unpublished draft pre-releases (rc12 is the newest). The entry is kept as written (it is the draft release notes); see `docs/RELEASE_PLAN.md` for the real state.
+
 **Recent releases at a glance:**
 
 | Version | Date | Summary |
