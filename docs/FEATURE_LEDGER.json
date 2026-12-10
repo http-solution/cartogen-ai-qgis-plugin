@@ -4567,6 +4567,30 @@
     ],
     "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) on real Copernicus DEM data for eighteen USGS gauges (three sets of six, each frozen before its run): 15 of 18 pass, Arizona flagged, Montana +12.1 and Pennsylvania -17.2 percent misses (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md). Not seen in desktop QGIS on Windows; not tested outside the United States; basin size only, no discharge or depth validation. Outside the US (12 stations, 6 Canadian provinces and 6 UK regions, rule fixed first): 7 within 10 percent, 1 flagged, 4 wrong, four of the five problem sites reported as confirmed whole; upland catchments within 6 percent, low-relief or modified ones unreliable (docs/validation/hydrology_portability_international_run_2026-12-06.json). Optional reference_area_km2 (a known gauge area): the outlet is chosen among stream cells within 1.5 km by it, and a basin that matches nothing is marked DOES NOT MATCH THE REFERENCE AREA and gets no design inputs; on the 12 non-US stations 8 within 10 percent, 4 flagged, none confidently wrong (areas that the reference chose are circular evidence); ungauged points unchanged. A later window keeps a small gauged stream beside a larger river (anchor_cells: the bar is the lower of half the circle maximum and half the previous area, when the carried stream was a real channel): re-run on all 77 stations, 74 unchanged, passes 52 to 52, closed-and-wrong 14 to 12, England north with the national lines from +158 to -5 percent.",
     "hand_row": null
+  },
+  {
+    "id": "audit-2026-12-10-safety-fixes",
+    "feature": "Three safety fixes from the 2026-12-10 audit (PLAN-079): no tool schema advertises `confirmed`, so the model cannot approve its own undo_last_operation or export_hecras_geometry (AUD-25); the execute_pyqgis_script validator refuses QGIS's own network, file-writing, settings, credential and Python-runner classes (AUD-27); find_broken_layers masks passwords and keys in layer sources and names a RESTRICTED or SENSITIVE layer (own, inherited or unknown ancestry) without its source, failing closed when the protection lookup fails (AUD-28)",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/transaction_tools.py",
+      "src/cartogen_ai/core/agent/tools/hecras_exchange_tool.py",
+      "src/cartogen_ai/core/agent/tools/system_tools.py",
+      "src/cartogen_ai/core/agent/tools/data_source_tools.py"
+    ],
+    "guards": [
+      "tests/test_audit_2026_12_10_fixes.py::TestNoSchemaAdvertisesConfirmed::test_no_tool_schema_offers_an_unadvertised_argument",
+      "tests/test_audit_2026_12_10_fixes.py::TestModelCannotSelfApproveUndo::test_a_model_sent_confirmed_still_gets_the_card",
+      "tests/test_audit_2026_12_10_fixes.py::TestModelCannotSelfApproveUndo::test_the_persons_confirm_still_runs_the_undo",
+      "tests/test_audit_2026_12_10_fixes.py::TestScriptValidatorBlocksQgisCapabilityClasses::test_each_name_is_refused_as_an_import",
+      "tests/test_audit_2026_12_10_fixes.py::TestScriptValidatorBlocksQgisCapabilityClasses::test_an_ordinary_layer_script_still_passes",
+      "tests/test_audit_2026_12_10_fixes.py::TestFindBrokenLayersSendsNoSecretOrProtectedPath::test_a_database_password_is_masked",
+      "tests/test_audit_2026_12_10_fixes.py::TestFindBrokenLayersSendsNoSecretOrProtectedPath::test_a_restricted_layer_is_named_without_its_path",
+      "tests/test_audit_2026_12_10_fixes.py::TestFindBrokenLayersSendsNoSecretOrProtectedPath::test_a_failing_lookup_withholds_rather_than_sends"
+    ],
+    "hand_verified": "not verified: CI only (offline tests that fail on main at 1781c43). Not run in a real QGIS session.",
+    "hand_row": "none: no hand-test row exists yet; PLAN-079 acceptance item 4 describes the check (undo card appears; find broken layers hides a PostGIS password)"
   }
 ]
 }
