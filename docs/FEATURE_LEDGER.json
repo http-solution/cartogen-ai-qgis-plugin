@@ -4710,7 +4710,7 @@
       "tests/test_smoke_core.py::TestRowsFile::test_every_row_has_steps_and_checks_that_name_real_steps",
       "tests/test_run_smoke_headless_live.py::TestAgentRunSmoke::test_every_shipped_row_passes_with_complete_evidence"
     ],
-    "hand_verified": "not verified: offline tests and the QGIS CI job only; never run on a real Windows QGIS",
+    "hand_verified": "not verified: offline tests and the QGIS CI live jobs only (H22 to H24 PASS on QGIS 4.2.2 and 4.4.0 in docker, PR 802, 2026-12-10); never run on a real Windows QGIS",
     "hand_row": "none: test tooling, proved when a Windows headless run shows H22 to H24 PASS"
   },
   {
