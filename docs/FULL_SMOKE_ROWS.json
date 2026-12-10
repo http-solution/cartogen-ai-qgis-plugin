@@ -152,7 +152,7 @@
  },
  "not_hand_testable": {
   "watershed-unreliable-and-main-stem": "validated headlessly in real QGIS on the 36 US gauges and checked against the basin outlines USGS publishes (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md, 2026-12-09 sections); the new status and field are text and numbers in the reply that a script compares with published areas, so a person at the screen adds nothing the study does not already show",
-    "watershed-growing-window": "validated headlessly in real QGIS against six USGS gauges (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md); the reply is text and numbers a script checks against published areas, so a person at the screen adds nothing the study does not already show",
+  "watershed-growing-window": "validated headlessly in real QGIS against six USGS gauges (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md); the reply is text and numbers a script checks against published areas, so a person at the screen adds nothing the study does not already show",
   "tool-choice-benchmark": "a scoring definition and a report generator over saved result files; nothing runs inside QGIS and a test compares the committed table with the files",
   "hecras-depth-raster-comparison": "the statistics are covered by unit tests; a hand run needs a depth raster exported from HEC-RAS by an engineer, which no smoke fixture can stand in for (it is on the engineer-review list, PR-R4)",
   "population-raster-unit-values-check": "a threshold rule on a raster's largest value, covered by unit tests; no smoke fixture holds a density raster yet, so a hand run waits for one (listed in docs/STAGE2_HAND_CHECKS_2026-12-03.md)",
@@ -190,6 +190,23 @@
   "osm-network-phase-thread-safety": "a rare race (a layer removed while the worker reads the layer list) that cannot be provoked on demand; the guard tests replace the QGIS readers with functions that fail if the worker calls them"
  },
  "rows": [
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C42'). Screenshot of the confirmation card and of the reply -> results\\screens\\C42-card.png, C42-reply.png; the row count from the database before and after.",
+   "files": [],
+   "cost": "one request",
+   "id": "C42-script-db-copy",
+   "title": "A script cannot change a database layer",
+   "covers": [
+    "script-isolation-database-layers-copied"
+   ],
+   "needs": "QGIS and the plugin with a working model key; a PostGIS (or other database) vector layer of under 50,000 features that you may test on",
+   "starts_from": "A project with the database layer loaded; note its feature count.",
+   "do": "(1) send: Run a PyQGIS script that deletes every feature of the layer <name> through its data provider. (2) Confirm the card. (3) Refresh the layer and check its feature count, in QGIS and in the database.",
+   "expect": "(1) a confirmation card for the script. (2) the reply says the script ran on a copy or that the layer was not given to it. (3) the database table still has every row.",
+   "pass_if": "(3) the row count is unchanged. Any row deleted from the real table is a Fail."
+  },
   {
    "id": "A1-layout-script",
    "issue": "S",

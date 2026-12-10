@@ -23,8 +23,10 @@ raster layers beyond letting them serialize into the project file unconditionall
 
 Known, documented limitations (not silently claimed as fixed):
 - Local-file vector and raster layers are handed to the worker as COPIES in the temp directory (audit A06), so a script cannot
-  modify the user's files; edits it makes to such a layer are discarded, not reconciled. Database/web-service layers have no file
-  to copy; they are locked read-only in the scratch project (#220).
+  modify the user's files; edits it makes to such a layer are discarded, not reconciled. A vector layer with no file to copy
+  (database, web feature service) is snapshotted into a GeoPackage copy too when it has at most MAX_SNAPSHOT_FEATURES features, and
+  is left out of the scratch project otherwise, with the reply naming it (audit 2026-12-10, AUD-26: the read-only flag used in #220
+  did not stop a script writing through the data provider).
 - Layer removal/reordering/style edits made by a script are not reconciled back into the live
   project -- only new layers (added) and existing MEMORY layers' feature data (since that's the
   one case where the pre-serialize export step already builds a mapping to reconcile) are synced
@@ -249,7 +251,7 @@ def _write_snapshot_of_live_project(live, snapshot_path):
         live.setDirty(was_dirty)
 
 
-def _build_scratch_project(tempdir):
+def _build_scratch_project(tempdir, withheld=None):
     """Snapshots the live project into a scratch copy where every MEMORY-provider
     layer's data is exported to a real GPKG file and swapped in, so the worker
     process actually receives its features. Leaves the live QgsProject singleton's layers
@@ -293,10 +295,16 @@ def _build_scratch_project(tempdir):
             memory_layer_ids.append(layer_id)
 
     repointed = _copy_file_backed_layers(scratch, live, tempdir, set(memory_layer_ids))
-    _lock_uncopyable_layers(scratch, set(memory_layer_ids) | set(repointed))
+    left_out = _detach_uncopyable_layers(scratch, live, tempdir, set(memory_layer_ids) | set(repointed))
+    if withheld is not None:
+        withheld.extend(left_out)
 
     scratch_path = os.path.join(tempdir, "scratch_project.qgz")
     scratch.write(scratch_path)
+    # The snapshot still names every original source, including a database connection a layer was left out for; the worker's script
+    # can call QgsProject.read() on a path it builds from homePath(), so the file must not outlive this function (AUD-26).
+    with contextlib.suppress(OSError):
+        os.remove(snapshot_path)
     return scratch_path, memory_layer_ids
 
 
@@ -345,22 +353,56 @@ def _copy_file_backed_layers(scratch, live, tempdir, already_handled):
     return repointed
 
 
-def _lock_uncopyable_layers(scratch, handled):
-    """Marks every vector layer that is neither a copy nor a re-exported memory layer read-only in the scratch project (#220, A06).
+# A database table is read in full to make the copy, on the GUI thread, before the script runs. 50,000 features is the size the MCP approval
+# dialog already treats as "may freeze QGIS" (mcp_policy.LARGE_INPUT_FEATURES); a judgement, not a measurement.
+MAX_SNAPSHOT_FEATURES = 50_000
 
-    Database and web-service layers have no file to copy, so the worker reaches the real source. Read-only is written into the
-    scratch project file, so startEditing() refuses in the worker and a script can read the layer but not change it. A script's own
-    new layers are unaffected. Returns the ids locked. A layer that rejects the flag is left as it was and logged."""
-    locked = []
+
+def _export_ok(layer, path):
+    """True when QgsVectorFileWriter wrote `path` without error. _export_layer_to_gpkg ignores the writer's answer; for a layer that will
+    otherwise be left out of the scratch project the answer matters."""
+    options = QgsVectorFileWriter.SaveVectorOptions()
+    options.driverName = "GPKG"
+    options.fileEncoding = "UTF-8"
+    result = QgsVectorFileWriter.writeAsVectorFormatV3(layer, path, QgsCoordinateTransformContext(), options)
+    code = result[0] if isinstance(result, tuple) else result
+    return int(code) == 0 and os.path.isfile(path)
+
+
+def _detach_uncopyable_layers(scratch, live, tempdir, handled):
+    """Audit 2026-12-10, AUD-26 (BUG-2026-12-10-4): every vector layer that is neither a memory layer nor a copied local file is either
+    snapshotted into a GeoPackage in `tempdir` (at most MAX_SNAPSHOT_FEATURES features) or removed from the scratch project. Returns the
+    names of the removed layers so the reply can say the script did not get them.
+
+    Why not read-only any more: #220 locked these layers with setReadOnly(True), but that flag only stops the layer's edit buffer.
+    `layer.dataProvider().deleteFeatures(...)`, `layer.setReadOnly(False)` and `QgsVectorLayer(layer.source(), ...)` all pass the script
+    validator and reach the real PostGIS / WFS-T / SpatiaLite table from the worker. A copy is the only state in which the script can read
+    the data and certainly not change it. Non-vector layers (WMS, XYZ, web rasters) have no write path and are left as they are."""
+    left_out = []
     for layer_id, layer in list(scratch.mapLayers().items()):
-        if layer_id in handled or not hasattr(layer, "setReadOnly") or not hasattr(layer, "providerType"):
+        if layer_id in handled or not hasattr(layer, "providerType") or not hasattr(layer, "getFeatures"):
             continue
+        live_layer = live.mapLayer(layer_id) or layer
+        name = layer.name()
         try:
-            layer.setReadOnly(True)
-            locked.append(layer_id)
+            count = int(live_layer.featureCount())
         except Exception as exc:
-            log_event("script_isolation", tag="Tools", status="lock_skipped", error=True, error_class=type(exc).__name__)
-    return locked
+            log_event("script_isolation", tag="Tools", status="count_failed", error=True, error_class=type(exc).__name__)
+            count = -1
+        copied = False
+        if 0 <= count <= MAX_SNAPSHOT_FEATURES:
+            copy_path = os.path.join(tempdir, f"db_{len(left_out)}_{uuid.uuid4().hex[:8]}.gpkg")
+            try:
+                if _export_ok(live_layer, copy_path):
+                    layer.setDataSource(copy_path, name, "ogr")
+                    copied = True
+            except Exception as exc:
+                log_event("script_isolation", tag="Tools", status="snapshot_failed", error=True, error_class=type(exc).__name__)
+        if not copied:
+            scratch.removeMapLayer(layer_id)
+            left_out.append(name)
+            log_event("script_isolation", tag="Tools", status="layer_withheld", features=count)
+    return left_out
 
 
 # --- result adoption ---------------------------------------------------------------------------------------------------------
@@ -806,7 +848,8 @@ def run_isolated_script(script: str) -> dict:
 
     tempdir = tempfile.mkdtemp(prefix="cartogen_isolation_")
     try:
-        scratch_path, memory_layer_ids = _build_scratch_project(tempdir)
+        withheld = []
+        scratch_path, memory_layer_ids = _build_scratch_project(tempdir, withheld)
         result_path = os.path.join(tempdir, f"result_{uuid.uuid4().hex}.qgz")
 
         response = _worker.submit({
@@ -816,7 +859,7 @@ def run_isolated_script(script: str) -> dict:
         })
 
         if response.get("error"):
-            return response
+            return with_withheld_note(response, withheld)
 
         if not os.path.exists(result_path):
             return {"error": "Isolation worker reported success but wrote no result project -- treat as a failure."}
@@ -830,9 +873,21 @@ def run_isolated_script(script: str) -> dict:
                 updated_memory_layers=len(updated_memory_layers),
                 problems=len(problems),
             )
-        return script_reply(response.get("result"), new_layers, updated_memory_layers, problems)
+        return with_withheld_note(script_reply(response.get("result"), new_layers, updated_memory_layers, problems), withheld)
     finally:
         shutil.rmtree(tempdir, ignore_errors=True)
+
+
+def with_withheld_note(reply, withheld):
+    """`reply` plus a `withheld_layers` line when layers were left out of the script's project (AUD-26), so a script that failed to find
+    one, or the model reading a result, knows why. Pure."""
+    if not withheld or not isinstance(reply, dict):
+        return reply
+    names = ", ".join(repr(n) for n in withheld)
+    return {**reply, "withheld_layers": list(withheld),
+            "withheld_note": (f"Not given to the script: {names}. A database or web layer is handed to a script only as a copy, and these were too "
+                              f"large to copy (more than {MAX_SNAPSHOT_FEATURES:,} features) or could not be copied. Use a dedicated tool on them, "
+                              "or filter them to a smaller layer first.")}
 
 
 def script_reply(script_result, new_layers, updated_memory_layers, problems):

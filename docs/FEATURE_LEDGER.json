@@ -2,6 +2,24 @@
  "_about": "Features that were fixed or built and must not be broken again. Each entry names the source files that implement it and the tests that guard it. tests/test_feature_ledger.py fails if a guard test or source file disappears. Add an entry in the same PR as every fix or feature (CONTRIBUTING.md section 10). hand_verified says honestly what has and has not been seen in a real QGIS session.",
  "features": [
   {
+   "id": "script-isolation-database-layers-copied",
+   "feature": "execute_pyqgis_script hands a database or web-feature-service vector layer to the isolated worker only as a GeoPackage copy (at most 50,000 features); a larger layer, one with an unknown count or one whose copy fails is left out of the scratch project and named in the reply (withheld_layers); the snapshot naming the original sources is deleted before the script runs. Replaces #220's read-only flag, which a data-provider write ignored (audit 2026-12-10, AUD-26, PLAN-080)",
+   "issues": [],
+   "since": "1.20.0",
+   "sources": [
+    "src/cartogen_ai/core/agent/services/script_isolation.py"
+   ],
+   "guards": [
+    "tests/test_script_isolation_readonly_live.py::TestDetachUncopyableLayers::test_a_small_database_layer_is_handed_over_as_a_copy",
+    "tests/test_script_isolation_readonly_live.py::TestDetachUncopyableLayers::test_a_large_database_layer_is_left_out_and_named",
+    "tests/test_script_isolation_readonly_live.py::TestDetachUncopyableLayers::test_a_layer_whose_copy_fails_or_count_is_unknown_is_left_out",
+    "tests/test_script_isolation_readonly_live.py::TestDetachUncopyableLayers::test_the_reply_names_a_withheld_layer",
+    "tests/test_script_isolation_readonly_live.py::TestScratchProjectIsReadOnlyCopy::test_a_layer_with_no_file_to_copy_is_handed_over_as_a_copy_the_script_cannot_write_through"
+   ],
+   "hand_verified": "not verified: offline tests and one CI-live test (QGIS 4.2.2 docker, /vsimem/ stand-in for a database). Not run against a real PostGIS database.",
+   "hand_row": "C42-script-db-copy"
+  },
+  {
    "id": "router-top-k",
    "feature": "Router offers 28 tool definitions per request (setting cartogen_ai/tool_router_top_k, range 12-60)",
    "issues": [],
