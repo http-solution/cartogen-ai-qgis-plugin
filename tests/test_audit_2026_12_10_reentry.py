@@ -106,7 +106,8 @@ class TestARemovedLayerStopsTheLoop(unittest.TestCase):
                 got.append(item)  # noqa: PERF402 -- the pump reads len(got) while the loop runs
         self.assertIn("roads", str(ctx.exception))
         self.assertLess(len(got), layer.n)
-        self.assertEqual(len(layer.willBeDeleted.disconnected), 1)
+        # The layer is being destroyed when willBeDeleted fires, so its signal must not be touched again (disconnect on it crashed QGIS).
+        self.assertEqual(len(layer.willBeDeleted.disconnected), 0)
 
     def test_an_untouched_layer_is_read_whole_and_the_watch_is_dropped(self):
         layer = _Layer()
