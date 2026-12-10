@@ -4572,6 +4572,30 @@
     "hand_row": null
   },
   {
+    "id": "audit-2026-12-10-safety-fixes",
+    "feature": "Three safety fixes from the 2026-12-10 audit (PLAN-079): no tool schema advertises `confirmed`, so the model cannot approve its own undo_last_operation or export_hecras_geometry (AUD-25); the execute_pyqgis_script validator refuses QGIS's own network, file-writing, settings, credential and Python-runner classes (AUD-27); find_broken_layers masks passwords and keys in layer sources and names a RESTRICTED or SENSITIVE layer (own, inherited or unknown ancestry) without its source, failing closed when the protection lookup fails (AUD-28)",
+    "issues": [],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/tools/transaction_tools.py",
+      "src/cartogen_ai/core/agent/tools/hecras_exchange_tool.py",
+      "src/cartogen_ai/core/agent/tools/system_tools.py",
+      "src/cartogen_ai/core/agent/tools/data_source_tools.py"
+    ],
+    "guards": [
+      "tests/test_audit_2026_12_10_fixes.py::TestNoSchemaAdvertisesConfirmed::test_no_tool_schema_offers_an_unadvertised_argument",
+      "tests/test_audit_2026_12_10_fixes.py::TestModelCannotSelfApproveUndo::test_a_model_sent_confirmed_still_gets_the_card",
+      "tests/test_audit_2026_12_10_fixes.py::TestModelCannotSelfApproveUndo::test_the_persons_confirm_still_runs_the_undo",
+      "tests/test_audit_2026_12_10_fixes.py::TestScriptValidatorBlocksQgisCapabilityClasses::test_each_name_is_refused_as_an_import",
+      "tests/test_audit_2026_12_10_fixes.py::TestScriptValidatorBlocksQgisCapabilityClasses::test_an_ordinary_layer_script_still_passes",
+      "tests/test_audit_2026_12_10_fixes.py::TestFindBrokenLayersSendsNoSecretOrProtectedPath::test_a_database_password_is_masked",
+      "tests/test_audit_2026_12_10_fixes.py::TestFindBrokenLayersSendsNoSecretOrProtectedPath::test_a_restricted_layer_is_named_without_its_path",
+      "tests/test_audit_2026_12_10_fixes.py::TestFindBrokenLayersSendsNoSecretOrProtectedPath::test_a_failing_lookup_withholds_rather_than_sends"
+    ],
+    "hand_verified": "not verified: CI only (offline tests that fail on main at 1781c43). Not run in a real QGIS session.",
+    "hand_row": "C41-audit-safety"
+  },
+  {
     "id": "compact-tool-schemas-setting",
     "feature": "With the setting cartogen_ai/compact_tool_schemas on (OFF by default), the agent sends the bookkeeping tools and the six best-ranked other offered tools in full and every later offered tool as its name, first sentence and parameter shapes (names, types, enums, required); a compacted tool the model calls is sent in full for the rest of the turn. Off, the request is identical to before",
     "issues": [

@@ -278,6 +278,17 @@ _BLOCKED_QT_NAMES = {
     # default shell association -- for an executable, that association IS to
     # run it, making this a real "launch an arbitrary local program" vector.
     "QDesktopServices",
+    # QGIS's own wrappers of the same capabilities (audit 2026-12-10, AUD-27 / BUG-2026-12-10-5). The Qt classes above were blocked by
+    # name, but the validator accepted the QGIS equivalents: QgsBlockingNetworkRequest / QgsNetworkAccessManager / QgsFileDownloader
+    # send anything the script can read (the whole project in the worker, protected layers included) to any host;
+    # QgsVectorFileWriter / QgsRasterFileWriter / QgsZipUtils / QgsFileUtils write outside the temporary copy; QgsSettings changes
+    # persistent settings (this plugin's own keys among them); QgsAuthManager.instance() reaches the credential store (only the
+    # `authManager` attribute was blocked); QgsPythonRunner runs unrestricted Python where a runner is installed. A script that needs a
+    # file written uses export_layer; one that needs data from the web uses a fetch tool.
+    "QgsBlockingNetworkRequest", "QgsNetworkAccessManager", "QgsFileDownloader", "QgsNetworkContentFetcher",
+    "QgsNetworkContentFetcherTask", "QgsNetworkContentFetcherRegistry",
+    "QgsVectorFileWriter", "QgsRasterFileWriter", "QgsZipUtils", "QgsFileUtils",
+    "QgsSettings", "QgsAuthManager", "QgsPythonRunner",
 }
 _BLOCKED_CALLS |= _BLOCKED_QT_NAMES
 _BLOCKED_DUNDER_ATTRS |= _BLOCKED_QT_NAMES

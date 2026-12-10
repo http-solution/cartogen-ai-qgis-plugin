@@ -15,6 +15,7 @@ import os
 import re
 from urllib.parse import quote, urlparse
 
+from ...logger import log_event
 from ._paths import resolve_output_path
 from .registry import register_tool
 
@@ -348,6 +349,51 @@ def replacement_source(old_source, new_file):
     return new_file + ("|" + parts[1] if len(parts) > 1 else "")
 
 
+# Audit 2026-12-10 (AUD-28 / BUG-2026-12-10-6): find_broken_layers returned the raw layer.source(). Tool results go to the model provider and,
+# for this tool (mcp_policy.ALLOWED_TOOLS), to an MCP client with no approval, and nothing on that path redacts them (logger._redact runs on
+# logs, evidence folders and the API trace only). A database or WMS layer whose server is down is "broken", and its URI can hold the
+# password ("password='...'", "https://user:pass@host"); and a RESTRICTED layer's path is exactly what the egress gate keeps from a cloud
+# model. So the password is masked here, and a protected layer is named without its source.
+_PASSWORD_KV = re.compile(r"(?i)\b(password|passwd|pwd|api[_-]?key|apikey|access_token|token|secret)(\s*=\s*)('(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|[^\s&|]+)")
+_URL_USERINFO = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)([^/@\s:]+):([^/@\s]+)@")
+_WITHHELD = "(source withheld: the layer is marked {level})"
+
+
+def redact_source(source):
+    """`source` with any password or key masked: key=value forms (quoted values may hold spaces; a value ends at '&', '|' or a space, so
+    the rest of a WMS/WFS source stays readable for repair_layer_source) and a URL's user:password@. Provider key formats are masked by
+    logger's own patterns (not its generic key=value one, which would swallow the rest of an '&'-joined source). Pure."""
+    from ...logger import _SECRET_PATTERNS, _REDACTED
+    text = _PASSWORD_KV.sub(lambda m: f"{m.group(1)}{m.group(2)}***", str(source or ""))
+    text = _URL_USERINFO.sub(lambda m: f"{m.group(1)}{m.group(2)}:***@", text)
+    for pattern in _SECRET_PATTERNS:
+        if not pattern.groups:
+            text = pattern.sub(_REDACTED, text)
+    return text
+
+
+def _broken_layer_entry(layer, level):
+    """One find_broken_layers row. `level` is the layer's protection level (RESTRICTED / SENSITIVE) or None. Pure apart from the layer calls."""
+    if level:
+        return {"layer_name": layer.name(), "source": _WITHHELD.format(level=level), "file": None, "protected": level}
+    source = layer.source()
+    return {"layer_name": layer.name(), "source": redact_source(source), "file": source_file_path(source)}
+
+
+def _protection_level(layer, all_layers):
+    """The protection level the egress gate would use for this layer (its own tag, or inherited, or unknown ancestry); None when open. A
+    lookup that fails counts as SENSITIVE: withholding a path costs little, sending a protected one cannot be undone."""
+    try:
+        from ..protection import lookups
+        get_level, get_sources = lookups(all_layers)
+        from ...models.egress_gate import most_protective_level
+        level = most_protective_level([get_level(layer.name())] + [get_level(n) for n in get_sources(layer.name())])     # derived from a protected layer counts too
+    except Exception as exc:
+        log_event("swallowed_exception", tag="Tools", tool="find_broken_layers", error_class=type(exc).__name__, error=True)
+        return "SENSITIVE"
+    return level if level in ("RESTRICTED", "SENSITIVE") else None
+
+
 @register_tool(
     "find_broken_layers",
     "List the project layers whose data source cannot be read (moved or deleted file, lost drive) with the path they point to. Read-only.",
@@ -360,8 +406,8 @@ def replacement_source(old_source, new_file):
 def find_broken_layers():
     if not QGIS_AVAILABLE:
         return {"error": "QGIS not available"}
-    broken = [{"layer_name": lyr.name(), "source": lyr.source(), "file": source_file_path(lyr.source())}
-              for lyr in QgsProject.instance().mapLayers().values() if not lyr.isValid()]
+    layers = list(QgsProject.instance().mapLayers().values())
+    broken = [_broken_layer_entry(lyr, _protection_level(lyr, layers)) for lyr in layers if not lyr.isValid()]
     return {"success": True, "broken_count": len(broken), "layers": broken,
             "message": "No broken layers." if not broken else "Use repair_layer_source to point a layer at the new location."}
 
