@@ -303,7 +303,12 @@ class McpServer:
             return False
         self._approving = True
         try:
-            return bool(self._approve(name, text))
+            # AUD-31 (audit 2026-12-10): the dialog runs a nested event loop, so a chat turn's next tool (a queued ToolDispatcher call)
+            # used to run while the person read the text, and could change the very layer the text names and sizes. Marked as nested,
+            # ToolDispatcher refuses such calls with a retryable BUSY result until the person has answered (core/reentry.py).
+            from .. import reentry
+            with reentry.nested():
+                return bool(self._approve(name, text))
         finally:
             self._approving = False
 
@@ -314,5 +319,14 @@ class McpServer:
         return mcp_policy.tool_descriptors(self._schema_list(), writes=self.writes_enabled)
 
     def _call_on_main(self, name, arguments):
-        result = self._run_on_main(lambda _a: self._call(name, arguments), None)
+        result = self._run_on_main(lambda _a: self._call_if_running(name, arguments), None)
         return result if result is not None else {"error": "The tool returned nothing."}
+
+    def _call_if_running(self, name, arguments):
+        """MAIN THREAD. AUD-32 (audit 2026-12-10): a request that passed the token check just before the person chose Stop still sat in
+        the GUI thread's queue, and ran its tool after the server had been stopped (the queued call holds the dispatcher). The check is
+        made again here, on the GUI thread, where stop() also runs, so nothing runs once the server is stopped."""
+        if self._httpd is None:
+            log_event("mcp_call", tag="MCP", tool=name, status="server_stopped")
+            return {"error": "The MCP server was stopped in QGIS before this call ran. Nothing was run.", "status": "STOPPED"}
+        return self._call(name, arguments)

@@ -54,6 +54,29 @@
    "hand_verified": "not hand-tested; row A4 of the rc47 bundle"
   },
   {
+   "id": "no-tool-runs-inside-another",
+   "feature": "A queued ToolDispatcher call (a chat turn's next tool or an MCP request) that arrives while a GUI-thread tool pumps events, waits in a nested event loop, or while the MCP approval dialog is open, is refused with a retryable BUSY result instead of running inside it (core/reentry.py); a layer removed while _chunked.features reads it stops the tool with LayerRemovedError naming it; an MCP call queued before Stop returns STOPPED and runs nothing (audit 2026-12-10, AUD-30, AUD-31, AUD-32, PLAN-082)",
+   "issues": [],
+   "since": "1.20.0",
+   "sources": [
+    "src/cartogen_ai/core/reentry.py",
+    "src/cartogen_ai/core/_chunked.py",
+    "src/cartogen_ai/core/_background_processing.py",
+    "src/cartogen_ai/core/agent/tool_dispatcher.py",
+    "src/cartogen_ai/core/agent/mcp_server.py"
+   ],
+   "guards": [
+    "tests/test_audit_2026_12_10_reentry.py::TestDispatcherRefusesANestedCall::test_a_chat_tool_arriving_while_another_tool_pumps_is_refused",
+    "tests/test_audit_2026_12_10_reentry.py::TestDispatcherRefusesANestedCall::test_an_mcp_call_arriving_while_another_tool_pumps_is_refused",
+    "tests/test_audit_2026_12_10_reentry.py::TestTheSlicePumpIsMarked::test_default_pump_runs_process_events_inside_nested",
+    "tests/test_audit_2026_12_10_reentry.py::TestARemovedLayerStopsTheLoop::test_removing_the_layer_mid_loop_raises_with_its_name",
+    "tests/test_audit_2026_12_10_reentry.py::TestMcpApprovalAndStop::test_the_approval_dialog_is_marked_nested",
+    "tests/test_audit_2026_12_10_reentry.py::TestMcpApprovalAndStop::test_a_call_queued_before_stop_does_not_run_after_it"
+   ],
+   "hand_verified": "not verified: offline tests with fakes for Qt, the layer signal and the dialog; not run in a real QGIS session.",
+   "hand_row": "C44-remove-layer-mid-tool"
+  },
+  {
    "id": "raster-expression-routing",
    "feature": "A QGIS raster expression (dem@1 > 100) offers raster_calculator",
    "issues": [

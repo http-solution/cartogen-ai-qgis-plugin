@@ -17,9 +17,10 @@ heard), checks whether the user pressed Stop, and now and then reports progress.
 Pressing Stop raises _background_processing.AnalysisCancelledError, which every tool already lets through to the dispatcher. Off the
 GUI thread (a worker, tests) nothing is pumped: the loop just runs. Pure Python apart from the optional Qt import; the clock, the pump,
 the cancel check and the progress report are all injectable, which is how the offline tests exercise it."""
+import contextlib
 import time
 
-from . import cancel_signal
+from . import cancel_signal, reentry
 from ._background_processing import AnalysisCancelledError, QGIS_AVAILABLE, _on_gui_thread
 from .logger import log_event
 
@@ -33,7 +34,8 @@ CHECK_EVERY = 64              # items between clock reads: a monotonic() call pe
 
 def _default_pump():
     if QGIS_AVAILABLE and _on_gui_thread():
-        QCoreApplication.processEvents()
+        with reentry.nested():          # AUD-30: a queued MCP or chat call delivered by this pump is refused, not run mid-loop (reentry.py)
+            QCoreApplication.processEvents()
 
 
 class Yielder:
@@ -83,14 +85,58 @@ def chunked(iterable, label="Working", total=None, **kwargs):
         yield item
 
 
+class LayerRemovedError(AnalysisCancelledError):
+    """The layer a tool was reading was removed from the project (or deleted) while the tool gave Qt a turn. A subclass of the Stop
+    error, so every tool already lets it through to the dispatcher, which reports it instead of carrying on with a half-read layer."""
+
+
 def features(layer, label="Working", request=None, **kwargs):
-    """A drop-in for `layer.getFeatures()` (or `layer.getFeatures(request)`) that keeps QGIS responsive and honours Stop."""
+    """A drop-in for `layer.getFeatures()` (or `layer.getFeatures(request)`) that keeps QGIS responsive and honours Stop.
+
+    Audit 2026-12-10 (AUD-30): the pump between slices also processes the person's clicks, so the layer can be removed from the Layers
+    panel in the middle of the loop. The layer's willBeDeleted signal is watched for the length of the loop; once it fires, the next
+    slice raises LayerRemovedError with the layer's name instead of reading on (the result would be built from part of a layer that no
+    longer exists, and any later call on the deleted object fails with a bare RuntimeError)."""
     try:
         total = int(layer.featureCount())
     except Exception as _exc:
         log_event("swallowed_exception", tag="Tools", tool="features", error_class=type(_exc).__name__, error=True)
         total = None
-    return chunked(layer.getFeatures(request) if request is not None else layer.getFeatures(), label, total=total, **kwargs)
+    try:
+        name = str(layer.name())
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="features_name", error_class=type(_exc).__name__, error=True)
+        name = "the layer"
+    iterator = layer.getFeatures(request) if request is not None else layer.getFeatures()
+    return _watched(iterator, layer, name, label, total, kwargs)
+
+
+def _watched(iterator, layer, name, label, total, kwargs):
+    removed = []
+    signal = getattr(layer, "willBeDeleted", None)
+
+    def on_removed():
+        removed.append(True)
+    connected = False
+    if signal is not None and hasattr(signal, "connect"):
+        try:
+            signal.connect(on_removed)
+            connected = True
+        except Exception as exc:
+            log_event("swallowed_exception", tag="Tools", tool="features_watch", error_class=type(exc).__name__, error=True)
+    user_cancelled = kwargs.pop("cancelled", None) or cancel_signal.is_cancelled
+
+    def cancelled():
+        if removed:
+            raise LayerRemovedError(f"{label}: the layer '{name}' was removed from the project while it was being read. Nothing was "
+                                    "finished; load the layer again and repeat the request.")
+        return user_cancelled()
+    try:
+        yield from chunked(iterator, label, total=total, cancelled=cancelled, **kwargs)
+    finally:
+        if connected:
+            with contextlib.suppress(Exception):          # the layer may already be gone; a dead connection is harmless
+                signal.disconnect(on_removed)
 
 
 def ensure_within(count, limit, what, advice="Clip or filter the input first."):

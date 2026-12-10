@@ -41,6 +41,9 @@ except ImportError:
         BlockingQueuedConnection = 1
 
 
+from .. import reentry  # a leaf module (core/reentry.py)
+
+
 class ToolDispatcher(QObject):
     # The result-container parameter is `object`, NOT `list` -- this is the actual fix for
     # a confirmed bug (diagnosed live, not guessed): PyQt's `list`-typed signal parameters
@@ -62,8 +65,15 @@ class ToolDispatcher(QObject):
         self.request_execution.connect(self._do_execute, Qt.ConnectionType.BlockingQueuedConnection)
         self.request_callable.connect(self._do_execute_callable, Qt.ConnectionType.BlockingQueuedConnection)
 
+    # Audit 2026-12-10 (AUD-30, AUD-31): these slots are BlockingQueuedConnection targets, so they run whenever the GUI thread processes
+    # events -- including inside another tool's slice pump or nested event loop (_chunked.py, _background_processing.py) and inside the
+    # MCP approval dialog. A call that arrives then would run in the middle of that tool, against the same layers. It is refused with a
+    # retryable BUSY result instead; the caller (a chat turn or an MCP client) sees it and can try again a moment later.
     @pyqtSlot(str, object, object)
     def _do_execute(self, name, arguments, result_container):
+        if reentry.busy():
+            result_container.append(reentry.busy_result())
+            return
         try:
             result_container.append(self.agent._real_execute_tool(name, arguments))
         except Exception as e:
@@ -71,6 +81,9 @@ class ToolDispatcher(QObject):
 
     @pyqtSlot(object, object, object)
     def _do_execute_callable(self, func, arg, result_container):
+        if reentry.busy():
+            result_container.append(reentry.busy_result())
+            return
         try:
             result_container.append(func(arg))
         except Exception as e:
