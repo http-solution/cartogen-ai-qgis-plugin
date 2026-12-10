@@ -57,6 +57,9 @@ class TestARaisedCancelIsAlsoAStop(TestOrchestratorLogsACancelAsAStop):
     """DEF-32 follow-up (2026-12-10): the exception path recorded outcome "exception" at error level before asking whether Stop was pressed."""
     client_class = _RaisingClient
 
+    def test_a_cancelled_call_is_a_stop_and_not_an_error_line(self):     # named here so the feature ledger can guard it
+        super().test_a_cancelled_call_is_a_stop_and_not_an_error_line()
+
     def test_the_same_error_without_a_stop_is_still_an_error_line(self):
         reply, model_calls = self._run(lambda: False)
         self.assertTrue(reply.startswith("[API error]"))
