@@ -4590,7 +4590,7 @@
       "tests/test_audit_2026_12_10_fixes.py::TestFindBrokenLayersSendsNoSecretOrProtectedPath::test_a_failing_lookup_withholds_rather_than_sends"
     ],
     "hand_verified": "not verified: CI only (offline tests that fail on main at 1781c43). Not run in a real QGIS session.",
-    "hand_row": "none: no hand-test row exists yet; PLAN-079 acceptance item 4 describes the check (undo card appears; find broken layers hides a PostGIS password)"
+    "hand_row": "C41-audit-safety"
   }
 ]
 }
