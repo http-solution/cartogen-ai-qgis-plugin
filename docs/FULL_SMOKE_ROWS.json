@@ -250,6 +250,23 @@
    "cost": "free, 10 minutes"
   },
   {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C43'). Screenshots after (1) and after (3) -> results\\screens\\C43-busy.png, C43-stopped.png.",
+   "files": [],
+   "cost": "two requests",
+   "id": "C43-attach-while-busy",
+   "title": "A file cannot be attached beside a running request, and Stop ends an attachment",
+   "covers": [
+    "attachment-runs-as-a-task"
+   ],
+   "needs": "QGIS and the plugin with a working model key; any PDF of a few pages",
+   "starts_from": "A new empty project; the plugin enabled.",
+   "do": "(1) send a long request (for example: Download the admin 2 boundaries of Kenya and summarise them), and while it runs press Attach. (2) After it ends, attach the PDF. (3) While the PDF is being analysed, press Stop.",
+   "expect": "(1) no file dialog opens; a line says another request is still running. (2) Send is greyed out and Stop is active during the analysis. (3) Stop ends the analysis and Send comes back.",
+   "pass_if": "(1) no second request starts and (3) Stop works. A file dialog during (1), or an analysis Stop cannot end, is a Fail."
+  },
+  {
    "id": "A3-cli-bridge",
    "issue": "S",
    "session": "A",

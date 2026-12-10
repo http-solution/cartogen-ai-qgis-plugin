@@ -19,6 +19,22 @@
    "hand_verified": "not hand-tested; not measured against live model answers"
   },
   {
+   "id": "attachment-runs-as-a-task",
+   "feature": "Attaching a file is refused while another request runs, and the analysis of an attached file runs as the chat widget's active QGIS task (Send off, Stop on, should_stop passed to the agent) instead of a bare thread beside the running turn (audit 2026-12-10, AUD-29, PLAN-081)",
+   "issues": [],
+   "since": "1.20.0",
+   "sources": [
+    "src/cartogen_ai/core/ui/chat_input_controller.py",
+    "src/cartogen_ai/core/ui/chat_tab_widget.py"
+   ],
+   "guards": [
+    "tests/test_chat_widget_live.py::TestChatWidgetLive::test_an_attachment_is_refused_while_another_request_runs",
+    "tests/test_chat_widget_live.py::TestChatWidgetLive::test_an_attachment_runs_as_the_active_task_with_stop"
+   ],
+   "hand_verified": "not verified: two CI-live tests (QGIS 4.2.2 docker) with a fake task runner; not run by hand.",
+   "hand_row": "C43-attach-while-busy"
+  },
+  {
    "id": "fragment-guard",
    "feature": "Short imperative requests ('Set the project CRS', 'Assign EPSG', 'Go to the bookmark', 'animate', 'produce') are never dismissed as pasted fragments; 'template: access_map' still is",
    "issues": [
