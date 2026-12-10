@@ -350,6 +350,23 @@
    ]
   },
   {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C44'). Screenshot of the reply after the layer was removed -> results\\screens\\C44-removed.png; the CartogenAI log.",
+   "files": [],
+   "cost": "one request",
+   "id": "C44-remove-layer-mid-tool",
+   "title": "Removing a layer while a tool reads it stops the tool cleanly",
+   "covers": [
+    "no-tool-runs-inside-another"
+   ],
+   "needs": "QGIS and the plugin with a working model key; a vector layer large enough that a statistics request takes at least ten seconds (several hundred thousand features)",
+   "starts_from": "A project with the large layer loaded.",
+   "do": "(1) send: Give me statistics for every numeric field of <layer>. (2) While the status line shows progress, remove the layer in the Layers panel.",
+   "expect": "(2) the reply says the layer was removed while it was being read and nothing was finished; QGIS keeps running.",
+   "pass_if": "QGIS does not crash and the reply names the removed layer. A crash, a frozen window or a result built from part of the layer is a Fail."
+  },
+  {
    "id": "B2-routing-places-data",
    "issue": "S",
    "session": "B",

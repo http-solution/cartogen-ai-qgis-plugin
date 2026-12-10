@@ -27,7 +27,7 @@ import threading
 import time
 
 from .logger import log_event
-from . import cancel_signal
+from . import cancel_signal, reentry
 
 try:
     from qgis.core import (
@@ -231,7 +231,8 @@ def run_algorithm(algorithm_id, params, context, fallback, use_background=True, 
     timer.start()
     QgsApplication.taskManager().addTask(task)
     try:
-        loop.exec()
+        with reentry.nested():          # AUD-30: queued MCP/chat calls are refused while this tool waits, not run inside it (reentry.py)
+            loop.exec()
     finally:
         timer.stop()
 
@@ -300,7 +301,8 @@ def run_synchronously_with_repaint(algorithm_id, run, min_interval_s=0.25):
             now = time.monotonic()
             if now - self._last >= min_interval_s:
                 self._last = now
-                QCoreApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
+                with reentry.nested():      # user input is excluded, but posted cross-thread calls are not (AUD-30)
+                    QCoreApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
 
         def setProgress(self, progress):  # noqa: N802
             super().setProgress(progress)
@@ -374,7 +376,8 @@ def run_callable(fn, label="Analysis", use_background=True, poll_ms=100, status_
     timer.start()
     thread.start()
     try:
-        loop.exec()
+        with reentry.nested():          # AUD-30, as in run_algorithm above
+            loop.exec()
     finally:
         timer.stop()
     elapsed_ms = int((time.monotonic() - started) * 1000)
