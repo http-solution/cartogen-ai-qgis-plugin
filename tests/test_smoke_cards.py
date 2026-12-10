@@ -444,6 +444,13 @@ class TestTheBuiltPackage(unittest.TestCase):
         self.assertTrue(any(n.startswith("plugin/cartogen_ai/core/") for n in names))
         self.assertTrue(any(n.startswith("3_test_files/smoke_districts_cases") for n in names))
 
+    def test_the_headless_runner_finds_the_modules_it_imports_in_tools(self):
+        """rc13 test audit (2026-12-10): run_smoke_headless imports mcp_probe and check_workflow_file from tools/ for rows H22 to H24; the package
+        had them only in 6_tools/, so those three rows ended in ModuleNotFoundError when the package ran in real QGIS."""
+        names = self.names()
+        for need in ("tools/mcp_probe.py", "tools/check_workflow_file.py"):
+            self.assertIn(need, names)
+
     def test_cards_json_matches_the_rows_and_the_prompt_gives_full_authority_with_limits(self):
         cards = json.loads(self.zip.read(f"{self.top}/cards.json"))
         self.assertEqual(len(cards), self.n)
