@@ -2195,15 +2195,15 @@ class ChatTabWidget(QWidget):
         """See chat_input_controller.ChatInputController.attach_file."""
         self.input_controller.attach_file()
 
-    def _read_and_analyze_file(self, agent, name, path):
+    def _read_and_analyze_file(self, agent, name, path, should_stop=None):
         """See chat_input_controller.ChatInputController.read_and_analyze_file. Thin
         delegator, kept under its original name since test_chat_widget_live.py calls it
         directly to drive the attachment flow without a real QFileDialog."""
-        self.input_controller.read_and_analyze_file(agent, name, path)
+        self.input_controller.read_and_analyze_file(agent, name, path, should_stop=should_stop)
 
-    def _analyze_file(self, agent, name, path, data):
+    def _analyze_file(self, agent, name, path, data, should_stop=None):
         """See chat_input_controller.ChatInputController.analyze_file."""
-        self.input_controller.analyze_file(agent, name, path, data)
+        self.input_controller.analyze_file(agent, name, path, data, should_stop=should_stop)
 
     def _analyze_image(self, agent, name, data):
         """See chat_input_controller.ChatInputController.analyze_image."""

@@ -1612,7 +1612,6 @@
  "export_hecras_geometry": {
   "properties": [
    "channel_threshold_km2",
-   "confirmed",
    "dem_layer",
    "discharge_m3s",
    "discharge_source",
@@ -3908,9 +3907,7 @@
   ]
  },
  "undo_last_operation": {
-  "properties": [
-   "confirmed"
-  ],
+  "properties": [],
   "required": []
  },
  "undo_manual_edit": {

@@ -319,5 +319,21 @@ class TestHttp(unittest.TestCase):
             urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/mcp", data=b"{}", method="POST"), timeout=2)
 
 
+
+class TestEgressCheckFailureIsAnError(unittest.TestCase):
+    """BUG-2026-12-10-2: when the gate itself could not run, egress_refusal returned the whole decision dict, which mcp_policy did not recognise
+    as a refusal, so the client got isError false for a call that never ran."""
+
+    def test_a_gate_that_cannot_run_gives_the_blocked_result_and_the_client_sees_an_error(self):
+        from unittest import mock
+        from cartogen_ai.core.agent import mcp_policy
+        with mock.patch("cartogen_ai.core.agent.protection.lookups", side_effect=RuntimeError("boom")):
+            blocked = mcp_server.egress_refusal("buffer_analysis", {"layer_name": "x"})
+        self.assertEqual(blocked["status"], "EGRESS_BLOCKED")
+        reply = mcp_policy.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "get_feature_count", "arguments": {}}},
+                                  list, lambda name, args: blocked, known_tools={"get_feature_count"})
+        self.assertTrue(reply["result"]["isError"])
+
+
 if __name__ == "__main__":
     unittest.main()

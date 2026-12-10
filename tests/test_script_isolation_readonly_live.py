@@ -32,41 +32,84 @@ class TestLocalFilePath(unittest.TestCase):
         self.assertEqual(local_file_path(path + "|layername=roads"), path)
 
 
-class TestLockUncopyableLayers(unittest.TestCase):
-    """#220 (audit A06): layers with no file to copy are locked read-only in the scratch project. Pure, with fakes."""
+class TestDetachUncopyableLayers(unittest.TestCase):
+    """AUD-26 (BUG-2026-12-10-4), replacing #220's read-only lock: setReadOnly(True) did not stop a script writing through the data
+    provider, so a layer with no file to copy is handed over as a GeoPackage copy, or left out when it is too large or cannot be copied.
+    Pure, with fakes."""
 
     class _Layer:
-        def __init__(self, can_lock=True):
-            self.read_only = False
-            self._can_lock = can_lock
+        def __init__(self, name, count=10, provider="postgres", vector=True):
+            self._name, self._count, self._provider = name, count, provider
+            self.source_now = None
+            if vector:
+                self.getFeatures = lambda *a: iter(())
+
+        def name(self):
+            return self._name
 
         def providerType(self):
-            return "postgres"
+            return self._provider
 
-        def setReadOnly(self, value):
-            if not self._can_lock:
-                raise RuntimeError("no")
-            self.read_only = value
+        def featureCount(self):
+            if isinstance(self._count, Exception):
+                raise self._count
+            return self._count
+
+        def setDataSource(self, path, name, provider):
+            self.source_now = (path, provider)
 
     class _Project:
         def __init__(self, layers):
-            self._layers = layers
+            self.layers = dict(layers)
 
         def mapLayers(self):
-            return dict(self._layers)
+            return dict(self.layers)
 
-    def test_unhandled_layers_are_locked_and_handled_ones_are_not(self):
-        from cartogen_ai.core.agent.services.script_isolation import _lock_uncopyable_layers
-        db, copied = self._Layer(), self._Layer()
-        locked = _lock_uncopyable_layers(self._Project({"db": db, "copied": copied}), {"copied"})
-        self.assertEqual(locked, ["db"])
-        self.assertTrue(db.read_only)
-        self.assertFalse(copied.read_only)
+        def mapLayer(self, layer_id):
+            return self.layers.get(layer_id)
 
-    def test_a_layer_that_rejects_the_flag_does_not_stop_the_others(self):
-        from cartogen_ai.core.agent.services.script_isolation import _lock_uncopyable_layers
-        bad, good = self._Layer(can_lock=False), self._Layer()
-        self.assertEqual(_lock_uncopyable_layers(self._Project({"bad": bad, "good": good}), set()), ["good"])
+        def removeMapLayer(self, layer_id):
+            self.layers.pop(layer_id, None)
+
+    def _run(self, layers, handled=(), export_ok=True):
+        from unittest.mock import patch
+        from cartogen_ai.core.agent.services import script_isolation as si
+        scratch = self._Project(layers)
+        with patch.object(si, "_export_ok", return_value=export_ok):
+            left_out = si._detach_uncopyable_layers(scratch, self._Project({}), tempfile.gettempdir(), set(handled))
+        return scratch, left_out
+
+    def test_a_small_database_layer_is_handed_over_as_a_copy(self):
+        db = self._Layer("roads_pg", count=100)
+        scratch, left_out = self._run({"db": db})
+        self.assertEqual(left_out, [])
+        self.assertEqual(db.source_now[1], "ogr")
+        self.assertTrue(db.source_now[0].endswith(".gpkg"))
+        self.assertIn("db", scratch.layers)
+
+    def test_a_large_database_layer_is_left_out_and_named(self):
+        from cartogen_ai.core.agent.services import script_isolation as si
+        scratch, left_out = self._run({"big": self._Layer("parcels", count=si.MAX_SNAPSHOT_FEATURES + 1)})
+        self.assertEqual(left_out, ["parcels"])
+        self.assertNotIn("big", scratch.layers)
+
+    def test_a_layer_whose_copy_fails_or_count_is_unknown_is_left_out(self):
+        scratch, left_out = self._run({"a": self._Layer("a"), "b": self._Layer("b", count=RuntimeError("down"))}, export_ok=False)
+        self.assertEqual(sorted(left_out), ["a", "b"])
+        self.assertEqual(scratch.layers, {})
+
+    def test_handled_and_non_vector_layers_are_untouched(self):
+        copied, wms = self._Layer("copied"), self._Layer("basemap", provider="wms", vector=False)
+        scratch, left_out = self._run({"copied": copied, "wms": wms}, handled={"copied"})
+        self.assertEqual((left_out, copied.source_now, wms.source_now), ([], None, None))
+        self.assertEqual(set(scratch.layers), {"copied", "wms"})
+
+    def test_the_reply_names_a_withheld_layer(self):
+        from cartogen_ai.core.agent.services.script_isolation import with_withheld_note
+        reply = with_withheld_note({"success": True, "result": 3}, ["parcels"])
+        self.assertEqual(reply["withheld_layers"], ["parcels"])
+        self.assertIn("parcels", reply["withheld_note"])
+        self.assertEqual(with_withheld_note({"success": True}, []), {"success": True})
 
 
 @unittest.skipUnless(QGIS_LIVE_AVAILABLE, "requires real QGIS")
@@ -110,8 +153,10 @@ class TestScratchProjectIsReadOnlyCopy(unittest.TestCase):
         reopened = QgsVectorLayer(user_file, "check", "ogr")
         self.assertEqual(reopened.featureCount(), 3)
 
-    def test_a_layer_with_no_file_to_copy_cannot_be_edited_in_the_scratch_project(self):
-        """#220: a /vsimem/ source stands in for a database layer (an OGR layer that local_file_path does not treat as a file)."""
+    def test_a_layer_with_no_file_to_copy_is_handed_over_as_a_copy_the_script_cannot_write_through(self):
+        """#220, then AUD-26: a /vsimem/ source stands in for a database layer (an OGR layer that local_file_path does not treat as a file).
+        It used to be locked read-only, which a provider-level delete ignored; now the scratch project holds a GeoPackage copy, and a
+        delete through the copy's data provider leaves the original untouched. The snapshot file naming the original source is gone."""
         from osgeo import gdal
         from cartogen_ai.core.agent.services import script_isolation as si
         name = "/vsimem/cartogen_no_copy.geojson"
@@ -127,8 +172,11 @@ class TestScratchProjectIsReadOnlyCopy(unittest.TestCase):
         scratch = QgsProject()
         scratch.read(scratch_path)
         layer = scratch.mapLayersByName("no_copy")[0]
-        self.assertTrue(layer.readOnly())
-        self.assertFalse(layer.startEditing())
+        self.assertNotIn("vsimem", layer.source())
+        self.assertTrue(layer.dataProvider().deleteFeatures([f.id() for f in layer.getFeatures()]))
+        original = QgsVectorLayer(name, "check", "ogr")
+        self.assertEqual(original.featureCount(), 1)
+        self.assertFalse(os.path.exists(os.path.join(work, "live_snapshot.qgz")))
 
 
 if __name__ == "__main__":

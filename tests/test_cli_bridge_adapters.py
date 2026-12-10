@@ -346,6 +346,16 @@ class TestUnofferedToolGetsOneRetry(unittest.TestCase):
         self.assertEqual(run.call_count, 2)
         self.assertIn("not available", result["error"])
 
+    def test_retry_points_at_find_tools_when_it_is_offered(self):
+        """DEF-33 follow-up: the round-3 names are real tools the router left out, and find_tools is how a model gets one into the list."""
+        prompt = cb.retry_prompt("p" + cb._REPLY_MARKER, "import_humanitarian_table", ["find_tools", "add_layer"])
+        self.assertIn("call find_tools first", prompt)
+        self.assertTrue(prompt.endswith("Your reply (one JSON object):"))
+
+    def test_retry_does_not_mention_find_tools_when_it_is_not_offered(self):
+        prompt = cb.retry_prompt("p" + cb._REPLY_MARKER, "import_humanitarian_table", ["add_layer"])
+        self.assertNotIn("find_tools", prompt)
+
     def test_a_valid_first_reply_does_not_retry(self):
         _, run = self._run([self.GOOD])
         self.assertEqual(run.call_count, 1)

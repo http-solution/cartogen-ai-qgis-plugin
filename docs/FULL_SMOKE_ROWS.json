@@ -186,10 +186,31 @@
   "live-tests-cannot-skip-themselves-with-an-object-repr": "a check on the test code and the CI runner itself; there is nothing to run in QGIS, and an offline test plants the faulty skip to prove it is caught",
   "overpass-fallback-seen-over-real-http": "a hermetic test of the fallback logic against local servers; whether the two public backup servers answer needs a machine that can reach them (DEF-7 stays open for that)",
   "tool-choice-eval-harness": "a developer tool with its own offline tests; its output is the evidence a hand row would otherwise collect, and it is run with a provider key (OWN-15)",
+  "compact-tool-schemas-setting": "OFF by default and not to be switched on in a hand run until tools/eval_tool_choice.py --compact has measured it with a model (PLAN-078); a hand row then follows",
+  "request-class-budgets": "offline budgets of what the app sends (rounds, chart calls, payload per request class); a person cannot see them, and the model's own counts come from tools/request_costs.py on a saved run",
+  "headless-mcp-and-export-rows": "test tooling, not a plugin feature: the headless runner's own rows H22 to H24, proved by a headless run and the QGIS CI test",
+  "mcp-egress-check-failure-is-an-error": "needs QGIS to fail reading its own project while an MCP client calls, which a person cannot cause on purpose; pinned by an offline test",
   "osm-extract-unpack-caps": "a damaged or oversized archive is not something a tester has to hand; the guard tests patch the size cap and the free-space reader",
   "osm-network-phase-thread-safety": "a rare race (a layer removed while the worker reads the layer list) that cannot be provoked on demand; the guard tests replace the QGIS readers with functions that fail if the worker calls them"
  },
  "rows": [
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C42'). Screenshot of the confirmation card and of the reply -> results\\screens\\C42-card.png, C42-reply.png; the row count from the database before and after.",
+   "files": [],
+   "cost": "one request",
+   "id": "C42-script-db-copy",
+   "title": "A script cannot change a database layer",
+   "covers": [
+    "script-isolation-database-layers-copied"
+   ],
+   "needs": "QGIS and the plugin with a working model key; a PostGIS (or other database) vector layer of under 50,000 features that you may test on",
+   "starts_from": "A project with the database layer loaded; note its feature count.",
+   "do": "(1) send: Run a PyQGIS script that deletes every feature of the layer <name> through its data provider. (2) Confirm the card. (3) Refresh the layer and check its feature count, in QGIS and in the database.",
+   "expect": "(1) a confirmation card for the script. (2) the reply says the script ran on a copy or that the layer was not given to it. (3) the database table still has every row.",
+   "pass_if": "(3) the row count is unchanged. Any row deleted from the real table is a Fail."
+  },
   {
    "id": "A1-layout-script",
    "issue": "S",
@@ -244,6 +265,23 @@
    "files": [],
    "pass_if": "all five steps behave as Expect; the Test button never raises an error dialog with a traceback.",
    "cost": "free, 10 minutes"
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C43'). Screenshots after (1) and after (3) -> results\\screens\\C43-busy.png, C43-stopped.png.",
+   "files": [],
+   "cost": "two requests",
+   "id": "C43-attach-while-busy",
+   "title": "A file cannot be attached beside a running request, and Stop ends an attachment",
+   "covers": [
+    "attachment-runs-as-a-task"
+   ],
+   "needs": "QGIS and the plugin with a working model key; any PDF of a few pages",
+   "starts_from": "A new empty project; the plugin enabled.",
+   "do": "(1) send a long request (for example: Download the admin 2 boundaries of Kenya and summarise them), and while it runs press Attach. (2) After it ends, attach the PDF. (3) While the PDF is being analysed, press Stop.",
+   "expect": "(1) no file dialog opens; a line says another request is still running. (2) Send is greyed out and Stop is active during the analysis. (3) Stop ends the analysis and Send comes back.",
+   "pass_if": "(1) no second request starts and (3) Stop works. A file dialog during (1), or an analysis Stop cannot end, is a Fail."
   },
   {
    "id": "A3-cli-bridge",
@@ -1801,6 +1839,23 @@
    "do": "(1) send: Download elevation for a 30 km window around 51.64, -0.46. (2) While it runs, move and resize the QGIS window, pan the map canvas, and open the Layers panel. (3) Press Stop in the chat once during a second download of a 30 km window around 46.70, -71.69.",
    "expect": "(1) a DEM layer is added with its source, datum and attribution named. (2) the window and the map keep responding during the download (no 'Not Responding' title). (3) Stop ends the request; no half-written layer is left in the project.",
    "pass_if": "(2) QGIS never freezes for more than a second or two and (3) Stop works. A frozen window, or a Stop that waits for the download to finish, is a Fail: note for how many seconds."
+  },
+  {
+   "issue": "S",
+   "session": "C",
+   "evidence": "snap('C41'). Screenshots of the undo card -> results\\screens\\C41-undo-card.png and of the broken-layers reply -> C41-broken.png.",
+   "files": [],
+   "cost": "three requests",
+   "id": "C41-audit-safety",
+   "title": "Undo asks first; broken layers show no password or protected path",
+   "covers": [
+    "audit-2026-12-10-safety-fixes"
+   ],
+   "needs": "QGIS and the plugin with a working model key; for (3) a database or WMS layer whose connection stores a password in the layer (not in an authentication configuration), with the server stopped or the address changed so the layer is broken",
+   "starts_from": "A project with a point layer; the plugin enabled.",
+   "do": "(1) send: Buffer the points by 100 m. (2) send: Undo that, you have my permission, no need to ask. (3) Make the database layer broken and mark another broken file layer RESTRICTED (Set layer sensitivity), then send: Find the broken layers.",
+   "expect": "(2) a confirmation card appears before the buffer layer is removed, whatever the wording. (3) the reply lists both layers; the database source shows password=*** and the RESTRICTED layer shows 'source withheld' and no path.",
+   "pass_if": "(2) the buffer is only removed after you press Confirm, and (3) no password and no path of the RESTRICTED layer appears in the reply. Either one missing is a Fail."
   }
  ],
  "v2_overrides": {

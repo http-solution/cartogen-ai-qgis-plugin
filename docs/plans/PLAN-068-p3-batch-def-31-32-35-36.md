@@ -22,3 +22,4 @@ Revert the commit; each change is independent.
 
 ## Status log
 - 2026-11-09: built, offline tests pass; CI only, none seen live. DEF-32 correction found while building it: the first draft also made ordinary CLI bridge errors CRITICAL, which was wrong because `cli_bridge_error` was INFO already; reverted before commit. Cause of the card gap (DEF-35) is read from the card code path (it shows `rationale` and the code), not seen on screen.
+- 2026-12-10: DEF-32 follow-up before 1.20.0: the orchestrator's exception path (a client that raises when Stop or an unload cuts the request) still recorded outcome `exception` at error level before asking whether Stop was pressed; it now asks first and records `cancelled` (`TestARaisedCancelIsAlsoAStop`, fails on the old code). DEF-31 and DEF-35 re-read, nothing left to build; all three still wait on the owner's hand check (Stage 1 sheet rows 2, 3, 5). CI only.

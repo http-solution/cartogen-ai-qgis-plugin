@@ -1,5 +1,5 @@
 {
- "_about": "Rows of the agent-run smoke package (tools/run_smoke_headless.py). Each row is steps (load a shipped input, tag a layer, call a plugin tool with real arguments) plus machine checks. covers_row names the hand row whose numbers it repeats. No model, no network, no screenshot: a row that needs a person looking at a map is not here. Step kinds: load {file,name}; tag {layer,level}; tool {name,args}. Check kinds: on a tool result {step,path,op,value,tol} or on a layer {layer,field,op,value,tol}.",
+ "_about": "Rows of the agent-run smoke package (tools/run_smoke_headless.py). Each row is steps (load a shipped input, tag a layer, call a plugin tool with real arguments) plus machine checks. covers_row names the hand row whose numbers it repeats. No model, no network, no screenshot: a row that needs a person looking at a map is not here. Step kinds: load {file,name}; load_raster {file,name}; tag {layer,level}; tool {name,args,lineage?} (\"{row_out}\" in an argument is the row's evidence folder; lineage true tags created layers as the chat does); validate_workflow {file}; check_workflow_output {step}; mcp_probe {layer,sensitive_layer}; mcp_call {tool,args,answer: allow|deny|timeout}. Check kinds: on a tool result {step,path,op,value,tol} or on a layer {layer,field,op,value,tol}.",
  "rows": [
   {
    "id": "H1-rates-crude",
@@ -1551,6 +1551,331 @@
      "path": "first_problem",
      "op": "contains",
      "value": "is not a role declared in `roles`"
+    }
+   ]
+  },
+  {
+   "id": "H22-mcp-read-only-probe",
+   "title": "The local MCP server refuses a wrong token, Host and Origin, lists only reviewed read tools, refuses a script tool and a SENSITIVE layer, returns no coordinates, and cannot be reached once stopped (hand row W6, which needed a terminal)",
+   "covers_row": "W6-mcp-probe",
+   "steps": [
+    {
+     "do": "load",
+     "file": "smoke_clinics.geojson",
+     "name": "clinics"
+    },
+    {
+     "do": "load",
+     "file": "smoke_clients.geojson",
+     "name": "clients"
+    },
+    {
+     "do": "tag",
+     "layer": "clients",
+     "level": "SENSITIVE"
+    },
+    {
+     "do": "mcp_probe",
+     "layer": "clinics",
+     "sensitive_layer": "clients"
+    }
+   ],
+   "checks": [
+    {
+     "what": "all ten probe checks ran (P1a-c, P2a-c, P3, P4a-b, P5)",
+     "step": 4,
+     "path": "check_count",
+     "op": "eq",
+     "value": 10
+    },
+    {
+     "what": "no probe check failed",
+     "step": 4,
+     "path": "failed",
+     "op": "eq",
+     "value": []
+    },
+    {
+     "what": "a wrong token is refused (P1a)",
+     "step": 4,
+     "path": "checks.P1a",
+     "op": "eq",
+     "value": true
+    },
+    {
+     "what": "tools/list holds at least 24 read tools and no script, delete or remove tool (P2b, P2c)",
+     "step": 4,
+     "path": "checks.P2c",
+     "op": "eq",
+     "value": true
+    },
+    {
+     "what": "a read on the SENSITIVE layer is refused (P5)",
+     "step": 4,
+     "path": "checks.P5",
+     "op": "eq",
+     "value": true
+    },
+    {
+     "what": "after the server is stopped a request cannot connect (status 0)",
+     "step": 4,
+     "path": "after_stop_status",
+     "op": "eq",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "H23-mcp-write-approval",
+   "title": "A write over MCP waits for approval: Deny and no answer make nothing, Allow once makes the layer, a SENSITIVE layer is refused without asking (hand row W7's logic; the dialog's wording stays a person check)",
+   "covers_row": "W7-mcp-dialog",
+   "steps": [
+    {
+     "do": "load",
+     "file": "smoke_clinics.geojson",
+     "name": "clinics"
+    },
+    {
+     "do": "load",
+     "file": "smoke_clients.geojson",
+     "name": "clients"
+    },
+    {
+     "do": "mcp_call",
+     "tool": "buffer_analysis",
+     "args": {
+      "layer_name": "clinics",
+      "distance": 0.01,
+      "output_name": "mcp_denied"
+     },
+     "answer": "deny"
+    },
+    {
+     "do": "mcp_call",
+     "tool": "buffer_analysis",
+     "args": {
+      "layer_name": "clinics",
+      "distance": 0.01,
+      "output_name": "mcp_unanswered"
+     },
+     "answer": "timeout"
+    },
+    {
+     "do": "mcp_call",
+     "tool": "buffer_analysis",
+     "args": {
+      "layer_name": "clinics",
+      "distance": 0.01,
+      "output_name": "mcp_allowed"
+     },
+     "answer": "allow"
+    },
+    {
+     "do": "tag",
+     "layer": "clients",
+     "level": "SENSITIVE"
+    },
+    {
+     "do": "mcp_call",
+     "tool": "buffer_analysis",
+     "args": {
+      "layer_name": "clients",
+      "distance": 0.01,
+      "output_name": "mcp_sensitive"
+     },
+     "answer": "allow"
+    }
+   ],
+   "checks": [
+    {
+     "what": "Deny: the person was asked once, about buffer_analysis",
+     "step": 3,
+     "path": "asked_tool",
+     "op": "eq",
+     "value": "buffer_analysis"
+    },
+    {
+     "what": "Deny: the approval text shows the arguments as sent",
+     "step": 3,
+     "path": "asked_text",
+     "op": "contains",
+     "value": "mcp_denied"
+    },
+    {
+     "what": "Deny: the client is told DENIED",
+     "step": 3,
+     "path": "status",
+     "op": "eq",
+     "value": "DENIED"
+    },
+    {
+     "what": "Deny: no layer was made",
+     "layer": "mcp_denied",
+     "field": "name",
+     "op": "absent"
+    },
+    {
+     "what": "No answer: the client is told DENIED",
+     "step": 4,
+     "path": "status",
+     "op": "eq",
+     "value": "DENIED"
+    },
+    {
+     "what": "No answer: no layer was made",
+     "layer": "mcp_unanswered",
+     "field": "name",
+     "op": "absent"
+    },
+    {
+     "what": "Allow once: the call succeeds",
+     "step": 5,
+     "path": "is_error",
+     "op": "eq",
+     "value": false
+    },
+    {
+     "what": "Allow once: the layer has one buffer per clinic",
+     "layer": "mcp_allowed",
+     "field": "name",
+     "op": "count_eq",
+     "value": 3
+    },
+    {
+     "what": "SENSITIVE: the call is refused",
+     "step": 7,
+     "path": "is_error",
+     "op": "eq",
+     "value": true
+    },
+    {
+     "what": "SENSITIVE: nobody was asked",
+     "step": 7,
+     "path": "asked",
+     "op": "eq",
+     "value": 0
+    },
+    {
+     "what": "SENSITIVE: no layer was made",
+     "layer": "mcp_sensitive",
+     "field": "case_id",
+     "op": "absent"
+    }
+   ]
+  },
+  {
+   "id": "H24-workflow-export",
+   "title": "Exporting the workflow behind a layer shows a preview first, then writes a file the plugin accepts, with the steps in order and no path, key, email or coordinates (hand row W8's file checks; the model choosing the tools stays a person row)",
+   "covers_row": "W8-export",
+   "steps": [
+    {
+     "do": "load",
+     "file": "smoke_clinics.geojson",
+     "name": "clinics"
+    },
+    {
+     "do": "load",
+     "file": "smoke_clients.geojson",
+     "name": "clients"
+    },
+    {
+     "do": "tool",
+     "name": "buffer_analysis",
+     "args": {
+      "layer_name": "clinics",
+      "distance": 0.01,
+      "output_name": "clinics_reach"
+     },
+     "lineage": true
+    },
+    {
+     "do": "tool",
+     "name": "spatial_join",
+     "args": {
+      "target_layer": "clinics_reach",
+      "join_layer": "clients"
+     },
+     "lineage": true
+    },
+    {
+     "do": "tool",
+     "name": "export_workflow_file",
+     "args": {
+      "layer_names": [
+       "clinics_reach_joined"
+      ],
+      "name": "Clinic reach"
+     }
+    },
+    {
+     "do": "tool",
+     "name": "export_workflow_file",
+     "args": {
+      "layer_names": [
+       "clinics_reach_joined"
+      ],
+      "name": "Clinic reach",
+      "output_path": "{row_out}/Clinic reach.cgworkflow.json",
+      "confirmed": true
+     }
+    },
+    {
+     "do": "check_workflow_output",
+     "step": 6
+    }
+   ],
+   "checks": [
+    {
+     "what": "the join made clinics_reach_joined",
+     "step": 4,
+     "path": "layer_name",
+     "op": "eq",
+     "value": "clinics_reach_joined"
+    },
+    {
+     "what": "without confirmation a preview comes back and no file is written",
+     "step": 5,
+     "path": "status",
+     "op": "eq",
+     "value": "PREVIEW_REQUIRED"
+    },
+    {
+     "what": "after confirmation the file is written",
+     "step": 6,
+     "path": "success",
+     "op": "eq",
+     "value": true
+    },
+    {
+     "what": "the file holds two steps",
+     "step": 6,
+     "path": "steps",
+     "op": "eq",
+     "value": 2
+    },
+    {
+     "what": "the plugin's own validator accepts the file",
+     "step": 7,
+     "path": "accepted",
+     "op": "eq",
+     "value": true
+    },
+    {
+     "what": "its steps are buffer_analysis then spatial_join, in that order",
+     "step": 7,
+     "path": "steps",
+     "op": "eq",
+     "value": [
+      "buffer_analysis",
+      "spatial_join"
+     ]
+    },
+    {
+     "what": "no path, key, email address or coordinate list is in the file",
+     "step": 7,
+     "path": "leak_count",
+     "op": "eq",
+     "value": 0
     }
    ]
   }
