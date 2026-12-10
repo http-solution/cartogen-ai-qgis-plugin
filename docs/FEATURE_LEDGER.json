@@ -4214,7 +4214,7 @@
   },
   {
     "id": "tool-choice-eval-harness",
-    "feature": "tools/eval_tool_choice.py sends each runbook row's prompt, the tools the router would offer and the real system prompt to a provider through the plugin's own client (one turn, no QGIS) and records which tool the model called first: pass, asked (no tool call) or wrong, per row and repeat, with a markdown summary. The key comes from the environment and is never printed or saved. It measures only the first move; arguments and later steps are not tested",
+    "feature": "tools/eval_tool_choice.py sends each runbook row's prompt, the tools the router would offer and the real system prompt to a provider through the plugin's own client (one turn, no QGIS) and records which tool the model called first: pass, asked (no tool call) or wrong, per row and repeat, with a markdown summary. The key comes from the environment and is never printed or saved. It measures only the first move; arguments and later steps are not tested. --canned fixtures answers look-first calls as a project holding every hand-test fixture would (HT-3, 2026-12-10); --compact offers the tools in the compact-schemas form (LR-24)",
     "issues": [],
     "since": "1.20.0-rc12",
     "sources": [
@@ -4224,7 +4224,8 @@
       "tests/test_eval_tool_choice.py::TestRun::test_each_row_and_repeat_is_one_call_with_the_offered_tools_and_a_verdict",
       "tests/test_eval_tool_choice.py::TestClientAndCli::test_the_key_is_never_printed_or_written",
       "tests/test_eval_tool_choice.py::TestTwoTurn::test_a_look_first_reply_gets_a_second_turn_and_is_graded_again",
-      "tests/test_eval_tool_choice.py::TestRequest::test_the_request_carries_the_routers_tools_and_a_system_prompt_built_for_them"
+      "tests/test_eval_tool_choice.py::TestRequest::test_the_request_carries_the_routers_tools_and_a_system_prompt_built_for_them",
+      "tests/test_eval_tool_choice.py::TestFixtureProject::test_the_second_turn_gets_the_fixture_answer_for_the_layer_the_model_named"
     ],
     "hand_verified": "CI only with a scripted client; run for real on 2026-12-03 through the Claude Code CLI bridge (17 of 30 first moves called a needed tool; docs/DEF17_tool_choice_claude_cli_2026-12-03.json). Never run against a native API provider: no key was available (the owner declined). --two-turn feeds a canned prompt-derived answer to a look-first reply and grades the second move.",
     "hand_row": null
@@ -4567,6 +4568,83 @@
     ],
     "hand_verified": "Run in real QGIS 4.2.2 (CI image, Linux, no screen) on real Copernicus DEM data for eighteen USGS gauges (three sets of six, each frozen before its run): 15 of 18 pass, Arizona flagged, Montana +12.1 and Pennsylvania -17.2 percent misses (docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md). Not seen in desktop QGIS on Windows; not tested outside the United States; basin size only, no discharge or depth validation. Outside the US (12 stations, 6 Canadian provinces and 6 UK regions, rule fixed first): 7 within 10 percent, 1 flagged, 4 wrong, four of the five problem sites reported as confirmed whole; upland catchments within 6 percent, low-relief or modified ones unreliable (docs/validation/hydrology_portability_international_run_2026-12-06.json). Optional reference_area_km2 (a known gauge area): the outlet is chosen among stream cells within 1.5 km by it, and a basin that matches nothing is marked DOES NOT MATCH THE REFERENCE AREA and gets no design inputs; on the 12 non-US stations 8 within 10 percent, 4 flagged, none confidently wrong (areas that the reference chose are circular evidence); ungauged points unchanged. A later window keeps a small gauged stream beside a larger river (anchor_cells: the bar is the lower of half the circle maximum and half the previous area, when the carried stream was a real channel): re-run on all 77 stations, 74 unchanged, passes 52 to 52, closed-and-wrong 14 to 12, England north with the national lines from +158 to -5 percent.",
     "hand_row": null
+  },
+  {
+    "id": "compact-tool-schemas-setting",
+    "feature": "With the setting cartogen_ai/compact_tool_schemas on (OFF by default), the agent sends the bookkeeping tools and the six best-ranked other offered tools in full and every later offered tool as its name, first sentence and parameter shapes (names, types, enums, required); a compacted tool the model calls is sent in full for the rest of the turn. Off, the request is identical to before",
+    "issues": [
+      "LR-24"
+    ],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/services/schema_compaction.py",
+      "src/cartogen_ai/core/agent/agent_orchestrator.py",
+      "src/cartogen_ai/infrastructure/settings_keys.py"
+    ],
+    "guards": [
+      "tests/test_schema_compaction.py::TestTheLoop::test_off_by_default_sends_exactly_the_routers_schemas",
+      "tests/test_schema_compaction.py::TestTheLoop::test_on_sends_short_forms_and_the_called_tool_in_full_afterwards",
+      "tests/test_schema_compaction.py::TestPure::test_every_registered_tool_still_has_its_parameter_names_in_short_form",
+      "tests/test_schema_compaction.py::TestMeasuredSaving::test_the_saving_over_the_routing_rows_is_what_the_module_says"
+    ],
+    "hand_verified": "not verified: offline tests only; the saving (-34 % schema characters over 168 routing rows) is measured offline, the effect on a model's tool choice is not measured (tools/eval_tool_choice.py --compact needs a model)",
+    "hand_row": "none: measured by tools/eval_tool_choice.py --compact against a real provider, then a hand session with the setting on"
+  },
+  {
+    "id": "request-class-budgets",
+    "feature": "Budgets per request class held in tests: the agent loop adds no model round beyond one per tool call plus the answer (26 recorded sessions), a chart done with chart_field_by_category takes 2 model calls (within request_costs' CHART_CALL_BUDGET of 3), and the system prompt plus offered schemas per call stay under a ceiling for short, medium and long requests (and a lower one with compact schemas)",
+    "issues": [
+      "LR-24"
+    ],
+    "since": "1.20.0",
+    "sources": [
+      "tests/test_request_budgets.py",
+      "tools/request_costs.py"
+    ],
+    "guards": [
+      "tests/test_request_budgets.py::TestRounds::test_the_app_adds_no_round_to_any_recorded_session",
+      "tests/test_request_budgets.py::TestChartBudget::test_a_chart_done_in_one_tool_call_stays_within_the_chart_budget",
+      "tests/test_request_budgets.py::TestPayloadPerClass::test_no_request_passes_its_class_ceiling"
+    ],
+    "hand_verified": "offline measurements by design (no hand check applies to the budgets themselves); the model's own call counts and real tokens need a live run saved as a project (tools/request_costs.py)",
+    "hand_row": null
+  },
+  {
+    "id": "headless-mcp-and-export-rows",
+    "feature": "The headless runner checks hand rows W6, W7 and W8 without a terminal: H22 runs the MCP probe (wrong token, Host and Origin refused, only reviewed read tools listed, script tool and SENSITIVE layer refused, no coordinates, stopped server unreachable) against the plugin's own server; H23 makes write calls answered Deny, no answer, Allow once and on a SENSITIVE layer; H24 exports the workflow behind a layer built with lineage and judges the written file with the plugin's validator and the leak scan",
+    "issues": [
+      "LR-15"
+    ],
+    "since": "1.20.0",
+    "sources": [
+      "tools/run_smoke_headless.py",
+      "docs/AGENT_RUN_ROWS.json",
+      "tools/smoke_cards.py"
+    ],
+    "guards": [
+      "tests/test_headless_mcp_and_export_rows.py::TestMcpProbeAgainstTheRealServer::test_the_layer_free_checks_pass_and_a_stopped_server_cannot_be_reached",
+      "tests/test_headless_mcp_and_export_rows.py::TestToolAndWorkflowSteps::test_a_good_written_workflow_is_accepted_and_a_leak_is_counted",
+      "tests/test_smoke_core.py::TestRowsFile::test_every_row_has_steps_and_checks_that_name_real_steps",
+      "tests/test_run_smoke_headless_live.py::TestAgentRunSmoke::test_every_shipped_row_passes_with_complete_evidence"
+    ],
+    "hand_verified": "not verified: offline tests and the QGIS CI job only; never run on a real Windows QGIS",
+    "hand_row": "none: test tooling, proved when a Windows headless run shows H22 to H24 PASS"
+  },
+  {
+    "id": "mcp-egress-check-failure-is-an-error",
+    "feature": "When the MCP server's data-protection check cannot run, the call is refused with status EGRESS_BLOCKED and the client is told it is an error (isError true); nothing runs",
+    "issues": [
+      "BUG-2026-12-10-2"
+    ],
+    "since": "1.20.0",
+    "sources": [
+      "src/cartogen_ai/core/agent/mcp_server.py"
+    ],
+    "guards": [
+      "tests/test_mcp_server.py::TestEgressCheckFailureIsAnError::test_a_gate_that_cannot_run_gives_the_blocked_result_and_the_client_sees_an_error"
+    ],
+    "hand_verified": "not verified: offline test only (a gate that cannot run is hard to cause in a real QGIS session)",
+    "hand_row": "none: the failure needs QGIS to fail reading its own project, which a person cannot cause on purpose"
   }
 ]
 }

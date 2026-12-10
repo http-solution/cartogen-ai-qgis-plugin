@@ -45,7 +45,10 @@ def egress_refusal(name, arguments):
             strict=egress_gate.read_strict(), visible_layer_names=None)
     except Exception as _exc:
         log_event("swallowed_exception", tag="Tools", tool="egress_refusal", error_class=type(_exc).__name__, error=True)
-        return egress_gate.check_failed_decision(name)
+        # The RESULT part, like the block branch below. Returning the whole decision ({"action", "layers", "result", ...}) handed the client a
+        # payload with no "error" key and no EGRESS_BLOCKED status, so mcp_policy marked it isError false: the tool did not run, but the client
+        # was told the call succeeded (found 2026-12-10 driving the real server with no QGIS project, tests/test_headless_mcp_and_export_rows.py).
+        return egress_gate.check_failed_decision(name)["result"]
     if decision is not None and decision.get("action") == "block":
         return decision["result"]
     return None

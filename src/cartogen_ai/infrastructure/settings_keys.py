@@ -85,6 +85,11 @@ SETTINGS_PROMPT_PREVIEW_ENABLED = "cartogen_ai/prompt_preview_enabled"
 # separately from map_context.py's always-on summary.
 SETTINGS_PROJECT_INSPECTOR_ENABLED = "cartogen_ai/project_inspector_enabled"
 
+# Compact tool schemas (LR-24, PLAN-078) -- OFF by default. Lower-ranked offered tools are sent as name, first sentence and parameter
+# shapes (core/services/schema_compaction.py, about -34 % schema characters per call, measured offline). Stays off until a model run
+# (tools/eval_tool_choice.py --compact) shows tool choice does not get worse; owner decision 2026-12-10.
+SETTINGS_COMPACT_TOOL_SCHEMAS = "cartogen_ai/compact_tool_schemas"
+
 # Plan-validation gate (IMPLEMENTATION_TRACKER.md §1.6, option (b)) -- OFF by default. See
 # core/models/plan_gate.py's module docstring for why this is feature-flagged rather than
 # always-on: it's a real narrow experiment awaiting live-LLM evaluation, not a settled default.

@@ -65,10 +65,13 @@ def grade(needed, picked, row=None):
 LOOK_FIRST = frozenset({"get_layers", "get_attributes", "get_project_info", "get_layer_info", "get_layer_fields"})
 
 
-def canned_look_result(tool, prompt):
-    """A stand-in answer to a look-first call, built ONLY from words in the prompt: the layer names the user typed (tokens ending in _fixture) exist, and any
-    snake_case word the user typed is a field of them. Favourable by design (the project holds exactly what was asked about), so a second-move pass is an upper
-    bound on what the model does in a real project. Pure."""
+def canned_look_result(tool, prompt, project=None, arguments=None):
+    """A stand-in answer to a look-first call. With `project` None (the 2026-12-03 run): built ONLY from words in the prompt -- the layer names the user typed
+    (tokens ending in _fixture) exist, and any snake_case word the user typed is a field of them; favourable by design, so a second-move pass is an upper
+    bound. With `project` (fixture_project()): the answer QGIS would give for a project with every hand-test fixture loaded, so a layer the prompt never
+    names (the road network for C3/C4, the JIAF table for E2) is there to be found, and a layer that does not exist is reported missing. Pure."""
+    if project is not None:
+        return _project_look_result(tool, project, arguments or {})
     import re
     layers = list(dict.fromkeys(re.findall(r"[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*_fixture", prompt)))
     fields = [w for w in dict.fromkeys(re.findall(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+", prompt)) if not w.endswith("_fixture")]
@@ -77,37 +80,90 @@ def canned_look_result(tool, prompt):
     return {"success": True, "layers": [{"name": n, "type": "vector", "fields": fields} for n in layers], "note": "canned stand-in for the evaluation"}
 
 
-def second_move(client, messages, tools, response, prompt, max_tokens):
+def _project_look_result(tool, project, arguments):
+    """get_layers/get_project_info list every layer; a per-layer look (get_attributes, get_layer_info, get_layer_fields) answers for the layer named in
+    `layer_name` (or `layer`), or says it is not in the project and lists what is. Pure."""
+    note = "stand-in: a project with every hand-test fixture loaded (tools/make_test_fixtures.py)"
+    wanted = arguments.get("layer_name") or arguments.get("layer")
+    if tool in ("get_layers", "get_project_info") or not wanted:
+        return {"success": True, "layers": project, "note": note}
+    for layer in project:
+        if layer["name"] == wanted:
+            return {"success": True, **layer, "note": note}
+    return {"success": False, "error": f"Layer '{wanted}' not found.", "available_layers": [la["name"] for la in project], "note": note}
+
+
+def fixture_project(folder=None):
+    """The layers QGIS would list for a project with every file tools/make_test_fixtures.py writes loaded (vector layers from the GeoJSON, tables from the CSV,
+    rasters from the ASCII grids): name, kind, geometry, feature count and fields, read from the files themselves. Writes the fixtures to a temporary folder
+    unless `folder` already holds them. Assumption, stated: the runbook loads these files before its rows; a real tester's project may hold fewer. Pure apart
+    from the files."""
+    import csv
+    import tempfile
+    sys.path.insert(0, str(ROOT / "tools"))
+    import make_test_fixtures
+    if folder is None:
+        folder = tempfile.mkdtemp(prefix="ht3_fixtures_")
+        make_test_fixtures.main(folder)
+    layers = []
+    for path in sorted(Path(folder).iterdir()):
+        name = path.stem
+        if path.suffix == ".geojson":
+            features = json.loads(path.read_text(encoding="utf-8")).get("features") or []
+            fields = list(dict.fromkeys(k for f in features for k in (f.get("properties") or {})))
+            geometry = ((features[0].get("geometry") or {}).get("type") if features else None) or "Unknown"
+            layers.append({"name": name, "type": "vector", "geometry": geometry, "features": len(features), "fields": fields})
+        elif path.suffix == ".csv":
+            with path.open(encoding="utf-8", newline="") as fh:
+                rows = list(csv.reader(fh))
+            layers.append({"name": name, "type": "table", "geometry": "NoGeometry", "features": max(0, len(rows) - 1), "fields": rows[0] if rows else []})
+        elif path.suffix == ".asc":
+            layers.append({"name": name, "type": "raster", "bands": 1, "fields": []})
+    return layers
+
+
+def second_move(client, messages, tools, response, prompt, max_tokens, project=None):
     """After a look-first reply, answers every look-first call with the canned result and asks again. Returns the new reply's tool names and text. Pure apart from the client."""
     message = dict((response or {}).get("message") or {})
     calls = message.get("tool_calls") or []
     follow = [*messages, message]
     for i, call in enumerate(calls):
-        name = ((call or {}).get("function") or {}).get("name")
+        function = (call or {}).get("function") or {}
+        name = function.get("name")
+        try:
+            arguments = json.loads(function.get("arguments") or "{}")
+        except (TypeError, ValueError):
+            arguments = {}
         follow.append({"role": "tool", "tool_call_id": (call or {}).get("id") or f"call_{i}", "name": name,
-                       "content": json.dumps(canned_look_result(name, prompt)) if name in LOOK_FIRST else json.dumps({"success": True})})
+                       "content": json.dumps(canned_look_result(name, prompt, project, arguments if isinstance(arguments, dict) else {}))
+                       if name in LOOK_FIRST else json.dumps({"success": True})})
     again = client.complete(follow, tools=tools, max_tokens=max_tokens)
     if isinstance(again, dict) and again.get("error"):
         raise RuntimeError(str(again["error"]))
     return picked_tools(again), ((again or {}).get("message") or {}).get("content")
 
 
-def build_request(prompt, tools_schema=None):
-    """(messages, offered tools) for one row, exactly as the agent would assemble a first turn: the router's tools and the system prompt built for them. Pure apart from imports."""
+def build_request(prompt, tools_schema=None, compact=False):
+    """(messages, offered tools) for one row, exactly as the agent would assemble a first turn: the router's tools and the system prompt built for them. With
+    `compact`, the tools go in the short form the compact-schemas setting sends (LR-24, services/schema_compaction.py), so a run with and one without
+    the flag measure what that setting costs in tool choice. Pure apart from imports."""
     from cartogen_ai.core.agent.prompts import TOOLS_SCHEMA, build_system_prompt
     from cartogen_ai.core.services.tool_router import ToolRouter
     schema = tools_schema or TOOLS_SCHEMA
     tools = ToolRouter(schema).filter_relevant_tools(prompt)
     names = [t["function"]["name"] for t in tools]
+    if compact:
+        from cartogen_ai.core.services.schema_compaction import compact_offered
+        tools = compact_offered(tools)[0]
     system = build_system_prompt(None, None, None, active_tool_names=names)
     return [{"role": "system", "content": system}, {"role": "user", "content": prompt}], tools
 
 
-def run(client, rows, repeats=1, pause=0.0, max_tokens=1024, two_turn=False):
+def run(client, rows, repeats=1, pause=0.0, max_tokens=1024, two_turn=False, project=None, compact=False):
     """One result per (row, repeat): {row, repeat, prompt, needed, offered (names), picked, verdict, error}. A provider error is recorded, not raised, so one failure does not end the run."""
     results = []
     for row_id, (prompt, needed) in rows.items():
-        messages, tools = build_request(prompt)
+        messages, tools = build_request(prompt, compact=compact)
         offered = [t["function"]["name"] for t in tools]
         for repeat in range(1, repeats + 1):
             entry = {"row": row_id, "repeat": repeat, "prompt": prompt, "needed": list(needed), "offered": offered, "picked": [], "verdict": "error", "error": None}
@@ -121,8 +177,9 @@ def run(client, rows, repeats=1, pause=0.0, max_tokens=1024, two_turn=False):
                 if entry["verdict"] in ("asked", "asked-ok") and text:
                     entry["said"] = str(text)[:300]
                 if two_turn and entry["verdict"] == "wrong" and entry["picked"] and set(entry["picked"]) <= LOOK_FIRST:
-                    entry["second_picked"], said = second_move(client, messages, tools, response, prompt, max_tokens)
+                    entry["second_picked"], said = second_move(client, messages, tools, response, prompt, max_tokens, project)
                     entry["second_verdict"] = grade(needed, entry["second_picked"], row_id)
+                    entry["canned"] = "fixtures" if project is not None else "prompt"
                     if said and entry["second_verdict"] in ("asked", "asked-ok"):
                         entry["second_said"] = str(said)[:300]
             except Exception as e:                       # a provider failure is data here, not a crash
@@ -159,7 +216,8 @@ def summarize(results):
     if looked:
         second = sum(1 for r in looked if r["second_verdict"] in ("pass", "asked-ok"))
         lines.append("")
-        lines.append(f"Look-first replies followed by a second turn (canned layer/field answer built from the prompt's own words): {second} of {len(looked)} then called a needed tool; "
+        source = ("every hand-test fixture loaded" if any(r.get("canned") == "fixtures" for r in looked) else "canned layer/field answer built from the prompt's own words")
+        lines.append(f"Look-first replies followed by a second turn ({source}): {second} of {len(looked)} then called a needed tool; "
                      "others: " + (", ".join(sorted({'+'.join(r.get('second_picked') or ['words']) for r in looked if r['second_verdict'] not in ('pass', 'asked-ok')})) or "none"))
     lines.append("")
     lines.append(f"{passes} of {total} replies called a needed tool. One turn only: arguments and later moves were not tested.")
@@ -201,6 +259,9 @@ def main(argv=None):
     ap.add_argument("--rows", default=None, help="comma-separated row ids (default: all)")
     ap.add_argument("--repeats", type=int, default=3, help="replies per row (default 3: a model varies)")
     ap.add_argument("--two-turn", action="store_true", help="after a look-first reply (get_layers/get_attributes), answer it with a canned result and grade the second move too")
+    ap.add_argument("--canned", choices=("prompt", "fixtures"), default="prompt",
+                    help="what a look-first call is told with --two-turn: 'prompt' (only the layers and fields the prompt names) or 'fixtures' (every hand-test fixture loaded)")
+    ap.add_argument("--compact", action="store_true", help="offer the tools in the short form of the compact-schemas setting (LR-24); compare with a run without it")
     ap.add_argument("--pause", type=float, default=0.0, help="seconds between calls")
     ap.add_argument("--out", default=None, help="write the full results as JSON here (the key is never written)")
     args = ap.parse_args(argv)
@@ -209,10 +270,12 @@ def main(argv=None):
         print(problem, file=sys.stderr)
         return 2
     rows = load_rows(args.rows)
-    results = run(client, rows, repeats=max(1, args.repeats), pause=args.pause, two_turn=args.two_turn)
+    project = fixture_project() if args.canned == "fixtures" else None
+    results = run(client, rows, repeats=max(1, args.repeats), pause=args.pause, two_turn=args.two_turn, project=project, compact=args.compact)
     print(summarize(results))
     if args.out:
-        Path(args.out).write_text(json.dumps({"provider": args.provider, "model": getattr(client, "model", args.model), "repeats": args.repeats, "results": results}, indent=1), encoding="utf-8")
+        Path(args.out).write_text(json.dumps({"provider": args.provider, "model": getattr(client, "model", args.model), "repeats": args.repeats,
+                                              "canned": args.canned if args.two_turn else None, "compact": args.compact, "results": results}, indent=1), encoding="utf-8")
         print(f"\nfull results: {args.out}")
     return 0 if all(r["verdict"] != "error" for r in results) else 1
 
