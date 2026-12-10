@@ -65,9 +65,9 @@ def get_turn_transaction_log():
     "skips without saying so. Destructive action requiring UI confirmation.",
     {
         "type": "object",
-        "properties": {
-            "confirmed": {"type": "boolean", "description": "Set true only after the user has confirmed the undo."},
-        },
+        # No `confirmed` here (audit 2026-12-10, AUD-25 / BUG-2026-12-10-3): the dispatcher keeps every argument the schema advertises, so
+        # listing it let a model send confirmed=True and undo with no card. The person's Confirm adds it after the schema filter.
+        "properties": {},
         "required": [],
     },
     keywords=[

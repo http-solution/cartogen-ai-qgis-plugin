@@ -92,8 +92,8 @@ def build_import(info, transform, main, nc, no, river, reach):
         "half_width_m": {"type": "number", "description": "How far each side of the channel the sections reach, metres (default 150)."},
         "section_spacing_m": {"type": "number", "description": "Distance between cross-sections, metres (default 50, at least two cells)."},
         "downstream_water_level_m": {"type": "number", "description": "A known water level at the outlet (the DEM's own datum); needed where the bed is flat."},
-        "channel_threshold_km2": {"type": "number", "description": "Upstream area in km2 that makes a cell channel (default 1)."},
-        "confirmed": {"type": "boolean", "description": "Set by the confirmation step when an existing file would be replaced."}},
+        "channel_threshold_km2": {"type": "number", "description": "Upstream area in km2 that makes a cell channel (default 1)."}},
+    # No `confirmed` property (AUD-25 / BUG-2026-12-10-3): advertised, it let the model replace existing files without the card.
      "required": ["dem_layer", "discharge_m3s", "discharge_source", "outlet_lat", "outlet_lon"]},
     keywords=["export to hec-ras", "hec-ras geometry", "hec-ras import file", "rasimport", "send cross-sections to hec-ras", "hec-geo-ras", "hecras", "export cross sections for hydraulic model",
               "validate against hec-ras", "ras mapper import"],

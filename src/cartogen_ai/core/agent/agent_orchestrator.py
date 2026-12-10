@@ -60,6 +60,7 @@ from ...infrastructure.settings_keys import (
     SETTINGS_OPENAI_MODEL, SETTINGS_CLAUDE_MODEL, SETTINGS_CARTOGEN_MODEL,
     SETTINGS_CARTOGEN_GATEWAY_URL, SETTINGS_OPENROUTER_MODEL,
     SETTINGS_PROJECT_INSPECTOR_ENABLED,
+    SETTINGS_COMPACT_TOOL_SCHEMAS,
     SETTINGS_PLAN_VALIDATION_GATE_ENABLED,
     SETTINGS_MAX_TOOL_ITERATIONS,
     SETTINGS_MAX_TURN_TOKENS,
@@ -578,6 +579,35 @@ class CartogenAi:
         except Exception as _exc:
             log_event("swallowed_exception", tag="Tools", tool="_is_project_inspector_enabled", error_class=type(_exc).__name__, error=True)
             return False
+
+    def _is_compact_schemas_enabled(self) -> bool:
+        """LR-24 compact tool schemas (services/schema_compaction.py), OFF by default until a measured model run shows no loss in tool
+        choice (owner decision 2026-12-10). Same shape as _is_project_inspector_enabled; never raises."""
+        if not QGIS_AVAILABLE:
+            return False
+        try:
+            return bool(QgsSettings().value(SETTINGS_COMPACT_TOOL_SCHEMAS, False, type=bool))
+        except Exception as _exc:
+            log_event("swallowed_exception", tag="Tools", tool="_is_compact_schemas_enabled", error_class=type(_exc).__name__, error=True)
+            return False
+
+    def _compact_turn_tools(self, active_tools):
+        """The turn's tools with the lower-ranked ones in short form when the setting is on, else unchanged. Records which were compacted
+        so _expand_called_tool can restore one the model calls. Logs sizes only (metadata), never schema text."""
+        from ..services import schema_compaction
+        self._compacted_tools = set()
+        if not self._is_compact_schemas_enabled():
+            return active_tools
+        tools, self._compacted_tools = schema_compaction.compact_offered(active_tools)
+        log_event("tool_schemas_compacted", tag="Agent", count=len(self._compacted_tools),
+                  chars_before=schema_compaction.size(active_tools), chars_after=schema_compaction.size(tools))
+        return tools
+
+    def _expand_called_tool(self, active_tools, name):
+        """A compacted tool the model has just called is sent in full for the rest of the turn (its notes matter for a retry or a second call)."""
+        from ..services import schema_compaction
+        tools, self._compacted_tools = schema_compaction.expand(active_tools, name, TOOLS_SCHEMA, getattr(self, "_compacted_tools", set()))
+        return tools
 
     def _model_view_policy(self):
         """(gate mode, provider is local, strict) for models/model_view.py."""
@@ -2328,6 +2358,7 @@ class CartogenAi:
         # old ordering (confirmed by reading this whole function before reordering it).
         active_tools, _active_tool_names, system_prompt_content = self._prepare_turn_prompt(user_query, map_context)
         base_tool_names = {t.get("function", {}).get("name") for t in active_tools}     # what the router chose; find_tools additions are capped against it
+        active_tools = self._compact_turn_tools(active_tools)       # LR-24: no change unless the compact-schemas setting is on
 
         self._remember_grounding(user_query)
         self._remember_grounding(map_context)
@@ -2387,9 +2418,13 @@ class CartogenAi:
                     messages, tools=active_tools, max_tokens=_max_tokens_for_iteration(iteration_index)
                 )
             except Exception as e:
-                self._record_model_call(turn_id, iteration_index, active_tools, messages, call_started, None, "exception", error=str(e))
-                # A request dropped because the user pressed Stop (net.py polls it) is a stop, not an API failure.
-                return self._stopped_reply(user_message, should_stop) or f"[API error] {e}"
+                # A request dropped because the user pressed Stop (net.py polls it) is a stop, not an API failure. DEF-32 follow-up: the
+                # 2026-11-09 fix covered only the {"error": ...} reply below; a client that RAISES when Stop or an unload cuts its request
+                # still wrote outcome "exception" at error level, the same CRITICAL model_call line row V1 reported. Ask first, then record.
+                stopped = self._stopped_reply(user_message, should_stop)
+                self._record_model_call(turn_id, iteration_index, active_tools, messages, call_started, None,
+                                        "cancelled" if stopped else "exception", error=str(e))
+                return stopped or f"[API error] {e}"
 
             if not isinstance(result, dict):
                 self._record_model_call(turn_id, iteration_index, active_tools, messages, call_started, None, "bad_response")
@@ -2464,6 +2499,7 @@ class CartogenAi:
                     with contextlib.suppress(Exception):
                         tool_step_callback(name, "running", None)
                 _tool_start = time.monotonic()
+                active_tools = self._expand_called_tool(active_tools, name)
                 if name == "run_steps":
                     tool_result = self._run_steps(arguments, active_tools, turn_tool_log, turn_pending, guard, tool_step_callback,
                                                   should_stop, correlation_id, provider_name, image_messages)

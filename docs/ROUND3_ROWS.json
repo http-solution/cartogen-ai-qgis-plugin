@@ -3,6 +3,7 @@
  "rows": {
   "C42-script-db-copy": "1 feature(s) never seen live (script-isolation-database-layers-copied). Added 2026-12-10 (audit AUD-26); not yet run.",
   "A1-layout-script": "1 feature(s) never seen live (layout-geometry-problems). 14 feature(s) seen on an older build whose code changed since (disclaimer-wording-owner, export-presets-and-names, footer-measured-in-real-font-016, hand-test-layout-check-script, layout-branding-3a, layout-credits-line, ...). Round 2 (2026-11-05, build 728dad3, agent): Partial.",
+  "C43-attach-while-busy": "1 feature(s) never seen live (attachment-runs-as-a-task). Added 2026-12-10 (audit AUD-29); not yet run.",
   "A2-settings-connections": "3 feature(s) seen on an older build whose code changed since (cli-providers-opt-in-settings, connections-window, settings-sections-by-purpose). Round 2 (2026-11-05, build 728dad3, agent): Partial.",
   "A3-cli-bridge": "1 feature(s) never seen live (cli-flag-fallback). Not run in round 2.",
   "V1-update": "2 feature(s) never seen live (log-one-tab, plugin-eviction-scoped-real-modules). Not run in round 2.",
@@ -83,6 +84,7 @@
   "C37-stream-burn": "1 feature(s) never seen live (watershed-stream-burn). Added 2026-12-06; not yet run.",
   "C38-second-surface": "1 feature(s) never seen live (watershed-second-surface-check). Added 2026-12-06; not yet run.",
   "C39-national-streams": "1 feature(s) never seen live (national-stream-network). Added 2026-12-07; not yet run.",
-  "C40-dem-responsive": "1 feature(s) never seen live (fetch-dem-off-gui-thread). Added 2026-12-09; not yet run."
+  "C40-dem-responsive": "1 feature(s) never seen live (fetch-dem-off-gui-thread). Added 2026-12-09; not yet run.",
+  "C41-audit-safety": "1 feature(s) never seen live (audit-2026-12-10-safety-fixes). Added 2026-12-10 (audit AUD-25, AUD-27, AUD-28); not yet run."
  }
 }

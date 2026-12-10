@@ -76,7 +76,7 @@ class TestRowsFile(unittest.TestCase):
         for r in rows:
             self.assertTrue(r["steps"] and r["checks"], r["id"])
             for s in r["steps"]:
-                self.assertIn(s["do"], ("load", "load_raster", "tag", "tool", "validate_workflow"))
+                self.assertIn(s["do"], ("load", "load_raster", "tag", "tool", "validate_workflow", "check_workflow_output", "mcp_probe", "mcp_call"))
                 if s["do"] in ("load", "load_raster", "validate_workflow"):
                     self.assertIn(s["file"], fx.FILES)
             for c in r["checks"]:

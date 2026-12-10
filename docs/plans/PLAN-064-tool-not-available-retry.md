@@ -19,3 +19,4 @@ Revert the commit; the bridge returns to failing at once on an unknown tool.
 
 ## Status log
 - 2026-11-08: built and tested offline (CI only, not seen live). Cost: one extra CLI call, only when the model named an unoffered tool.
+- 2026-12-10: follow-up before 1.20.0: both round-3 names are real tools the router left out of the turn, so the retry correction now also tells the model to call find_tools (offered on every turn) when the tool it needs is not listed; the plugin still never runs a tool it did not offer. Tests `test_retry_points_at_find_tools_when_it_is_offered` and `..._not_offered`. CI only; live recheck B1 prompt 5 and B2 prompt 8 (Stage 1 sheet row 4) still with the owner.
