@@ -267,6 +267,28 @@ class TestHttp(unittest.TestCase):
         self.assertEqual(self.post(msg, path="/other")[0], 404)
         self.assertEqual(self.calls, [])
 
+    def test_a_refused_request_with_a_body_ends_cleanly_after_one_reply(self):
+        """Main run 1795 (2026-12-10, windows-latest) failed the 401 check above with WinError 10053:
+        the server answered without reading the body, then parsed that body as a second request on
+        the kept-alive connection and closed with bytes unread (a TCP reset). Over a raw socket the
+        whole stream must be exactly one refusal that says Connection: close, then a clean end."""
+        import socket
+        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}).encode()
+        for extra, want in (("", b" 401 "), ("Authorization: Bearer " + BAD + "\r\n", b" 401 ")):
+            with socket.create_connection(("127.0.0.1", self.server.port), timeout=5) as s:
+                head = (f"POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:{self.server.port}\r\nContent-Type: application/json\r\n"
+                        f"{extra}Content-Length: {len(body)}\r\n\r\n").encode()
+                s.sendall(head + body)
+                data = b""
+                while True:
+                    chunk = s.recv(65536)
+                    if not chunk:
+                        break
+                    data += chunk
+            self.assertEqual(data.count(b"HTTP/1."), 1, data)
+            self.assertIn(want, data.split(b"\r\n", 1)[0])
+            self.assertIn(b"connection: close", data.lower())
+
     def test_list_call_and_refusal_over_http(self):
         status, body = self.post({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(status, 200)

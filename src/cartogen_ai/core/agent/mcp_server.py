@@ -10,6 +10,7 @@ Properties, by construction:
     tagged RESTRICTED or SENSITIVE (or derived from one) is refused, with no override path.
   * Arguments the tool does not advertise are dropped (this is what stops a client passing `confirmed`).
 Not verified in a real client (Claude Desktop, Claude Code, Cursor): the protocol is implemented from the MCP specification text, not tested against them."""
+import contextlib
 import json
 import secrets
 import threading
@@ -201,6 +202,33 @@ class McpServer:
             def _json(self, status, payload):
                 self._send(status, json.dumps(payload).encode())
 
+            def _refuse(self, status, body=b""):
+                # A refusal used to reply without reading the request body and leave the
+                # keep-alive connection open. The handler then parsed the unread JSON body as
+                # the next request line, failed, and closed a socket that still had unread
+                # bytes, which makes the OS send a TCP reset. On Windows that reset can reach
+                # the client before it has read the refusal: main run 1795 (2026-12-10) failed
+                # TestHttp with "ConnectionAbortedError: [WinError 10053]" on the 401 case.
+                # Draining a bounded body and then closing cleanly lets every client read the
+                # status. An oversize or unparsable length is not drained; that connection is
+                # just closed.
+                try:
+                    length = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    length = -1
+                if 0 < length <= mcp_policy.MAX_BODY_BYTES:
+                    with contextlib.suppress(OSError):
+                        self.rfile.read(length)
+                self.close_connection = True
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                if body:
+                    self.wfile.write(body)
+
             def do_GET(self):                       # no event stream in this slice
                 self._send(405)
 
@@ -216,18 +244,18 @@ class McpServer:
             def do_POST(self):
                 status, reason = mcp_policy.check_request(self.headers, server.token, server.port)
                 if self.path.split("?", 1)[0] != "/mcp":
-                    self._send(404)
+                    self._refuse(404)
                     return
                 if status != 200:
                     log_event("mcp_request", tag="MCP", status="refused", http_status=status)
-                    self._json(status, {"error": reason})
+                    self._refuse(status, json.dumps({"error": reason}).encode())
                     return
                 try:
                     length = int(self.headers.get("Content-Length") or 0)
                 except ValueError:
                     length = -1
                 if length <= 0 or length > mcp_policy.MAX_BODY_BYTES:
-                    self._json(413 if length > 0 else 400, {"error": "Body missing or too large"})
+                    self._refuse(413 if length > 0 else 400, json.dumps({"error": "Body missing or too large"}).encode())
                     return
                 try:
                     message = json.loads(self.rfile.read(length).decode("utf-8"))

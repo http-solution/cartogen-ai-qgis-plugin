@@ -2773,6 +2773,7 @@
     "docs/plans/PLAN-034-mcp-server.md"
    ],
    "guards": [
+    "tests/test_mcp_server.py::TestHttp::test_a_refused_request_with_a_body_ends_cleanly_after_one_reply",
     "tests/test_mcp_server.py::TestAllowlist::test_every_allowed_tool_exists_and_is_classified_read",
     "tests/test_mcp_server.py::TestAllowlist::test_dangerous_read_classified_tools_are_not_on_the_list",
     "tests/test_mcp_server.py::TestCheckRequest::test_wrong_host_is_refused_before_the_token_is_looked_at",
