@@ -134,8 +134,11 @@ def _watched(iterator, layer, name, label, total, kwargs):
     try:
         yield from chunked(iterator, label, total=total, cancelled=cancelled, **kwargs)
     finally:
-        if connected:
-            with contextlib.suppress(Exception):          # the layer may already be gone; a dead connection is harmless
+        # Not once willBeDeleted has fired: QGIS emits it from the layer's destructor, so the C++ object is gone and disconnect() on its
+        # signal is a segfault that contextlib.suppress cannot catch (found 2026-12-10 by the rc13 test audit: field_statistics on a
+        # 2,000,000-point layer removed mid-read crashed real QGIS 4.2.2 at this line, GUI and headless). The connection dies with the object.
+        if connected and not removed:
+            with contextlib.suppress(Exception):
                 signal.disconnect(on_removed)
 
 

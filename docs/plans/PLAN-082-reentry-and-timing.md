@@ -35,6 +35,7 @@ Out:
 - tests/test_audit_2026_12_10_reentry.py::TestARemovedLayerStopsTheLoop::test_removing_the_layer_mid_loop_raises_with_its_name
 - tests/test_audit_2026_12_10_reentry.py::TestMcpApprovalAndStop::test_the_approval_dialog_is_marked_nested
 - tests/test_audit_2026_12_10_reentry.py::TestMcpApprovalAndStop::test_a_call_queued_before_stop_does_not_run_after_it
+- tests/test_chunked_layer_removed_live.py::TestRemovingALayerMidRead::test_field_statistics_stops_with_the_layer_name_and_qgis_survives
 
 ## Rollback
 Revert the pull request. No setting and no stored data change.
@@ -42,3 +43,4 @@ Revert the pull request. No setting and no stored data change.
 ## Status log
 - 2026-12-10: built. 11 offline tests that fail on main at 1781c43; the full offline suite passes; ruff is clean. CI-live runs with this pull request. Not hand-tested.
 - 2026-12-10: merged to main as #807 (9bce539) on the owner's "merge once green"; CI green on the merged head. Awaiting hand row C44-remove-layer-mid-tool on the next candidate; status stays in progress until then.
+- 2026-12-10: follow-up BUG-2026-12-10-11. The rc13 test audit removed a 2,000,000-point layer while field_statistics read it in real QGIS 4.2.2 and QGIS crashed: the finally block disconnected the signal of the destroyed layer. Fixed by not disconnecting once willBeDeleted has fired; new live test `tests/test_chunked_layer_removed_live.py` (crashes on main, passes with the fix). Not hand-tested.
