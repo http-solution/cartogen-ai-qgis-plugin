@@ -12,7 +12,9 @@ import argparse
 import contextlib
 import json
 import os
+import queue
 import sys
+import threading
 import time
 import traceback
 from pathlib import Path
@@ -87,11 +89,153 @@ def validate_workflow_file(path):
             "steps": [s.get("tool") for s in (document or {}).get("steps", [])]}
 
 
+class MainThreadJobs:
+    """Runs work handed over by another thread on THIS (main) thread while that thread is alive, the way the plugin's dispatcher runs MCP calls on QGIS's
+    main thread. A worker calls run_on_main(func, arg) and waits; the main thread calls pump_until(worker). Used by the MCP rows (LR-15)."""
+
+    def __init__(self):
+        self.jobs = queue.Queue()
+
+    def run_on_main(self, func, arg):
+        if threading.current_thread() is threading.main_thread():
+            return func(arg)
+        box, done = [], threading.Event()
+        self.jobs.put((func, arg, box, done))
+        done.wait(120)
+        return box[0] if box else None
+
+    def pump_until(self, thread, timeout=180):
+        try:
+            from qgis.PyQt.QtCore import QCoreApplication
+            process_events = QCoreApplication.processEvents
+        except ImportError:                          # the offline test (no QGIS): nothing else needs the event loop there
+            process_events = lambda: None  # noqa: E731
+        deadline = time.monotonic() + timeout
+        while thread.is_alive() and time.monotonic() < deadline:
+            try:
+                func, arg, box, done = self.jobs.get(timeout=0.02)
+            except queue.Empty:
+                process_events()
+                continue
+            try:
+                box.append(func(arg))
+            except Exception as e:                   # the worker must get an answer, not wait 120 s
+                box.append({"error": f"{type(e).__name__}: {e}"})
+            finally:
+                done.set()
+
+
+def _in_worker(jobs, work):
+    """Runs work() on a worker thread while this thread serves its main-thread jobs; returns what work() returned (or raises what it raised)."""
+    out = {}
+
+    def target():
+        try:
+            out["value"] = work()
+        except Exception as e:
+            out["error"] = e
+    thread = threading.Thread(target=target, daemon=True)
+    thread.start()
+    jobs.pump_until(thread)
+    if "error" in out:
+        raise out["error"]
+    if thread.is_alive():
+        raise RuntimeError("the MCP exchange did not finish within 180 s")
+    return out.get("value")
+
+
+def mcp_probe_step(step, folder):
+    """Hand row W6 without a terminal (LR-15): starts the plugin's MCP server (read-only, as the menu item does) in this QGIS, runs tools/mcp_probe.py's
+    checks P1-P5 against it from a worker thread, stops it and checks that a further request cannot connect. Writes mcp_probe.json/.md to `folder`."""
+    import mcp_probe
+    from cartogen_ai.core.agent.mcp_server import McpServer
+    jobs = MainThreadJobs()
+    server = McpServer(jobs.run_on_main)
+    url = server.start()
+    probe = mcp_probe.Probe(url, server.token)
+    args = argparse.Namespace(layer=step.get("layer"), sensitive_layer=step.get("sensitive_layer"), write_tool_check=False, wait_for_person=False)
+    try:
+        _in_worker(jobs, lambda: mcp_probe.run(probe, args))
+    finally:
+        server.stop()
+    after_status, _reply = probe.post({"jsonrpc": "2.0", "id": 99, "method": "ping"}, label="after stop")
+    mcp_probe.write_outputs(probe, folder)
+    checks = {check_id: ok for check_id, ok, _what in probe.checks}
+    return {"checks": checks, "check_count": len(checks), "failed": [c for c, ok in checks.items() if not ok], "after_stop_status": after_status}
+
+
+ANSWERS = {"allow": True, "deny": False, "timeout": None}        # None is what the dialog gives when nobody answers in time
+
+
+def mcp_call_step(step):
+    """Hand row W7 without a person at the dialog (LR-15): one tools/call over the plugin's MCP server with writes enabled, the approval dialog replaced
+    by a function that gives `answer` and records what it was shown. The dialog's own wording stays a person check."""
+    from cartogen_ai.core.agent.mcp_server import McpServer
+    jobs = MainThreadJobs()
+    asked = []
+    server = McpServer(jobs.run_on_main, approve=lambda name, text: asked.append((name, text)) or ANSWERS[step["answer"]])
+    url = server.start()
+    import mcp_probe
+    probe = mcp_probe.Probe(url, server.token)
+    try:
+        status, reply = _in_worker(jobs, lambda: probe.rpc("tools/call", {"name": step["tool"], "arguments": step["args"]}))
+    finally:
+        server.stop()
+    text = mcp_probe.tool_text(reply) if isinstance(reply, dict) else ""
+    try:
+        payload = json.loads(text) if text else {}
+    except ValueError:
+        payload = {"text": text}
+    return {"http_status": status, "is_error": bool((reply or {}).get("result", {}).get("isError")) if isinstance(reply, dict) else True,
+            "status": payload.get("status") if isinstance(payload, dict) else None, "asked": len(asked),
+            "asked_tool": asked[0][0] if asked else "", "asked_text": asked[0][1] if asked else "",
+            "layers_after": _layer_names()}
+
+
+def _layer_names():
+    try:
+        from qgis.core import QgsProject
+    except ImportError:
+        return []
+    return sorted(layer.name() for layer in QgsProject.instance().mapLayers().values())
+
+
+def run_tool_step(step, registry, folder):
+    """One plugin tool call. "{row_out}" in a string argument is the row's evidence folder (so a written file lands with the evidence). With
+    "lineage": true the layers it creates are tagged the way the chat and the MCP server tag them (mcp_server._tag_lineage), which the workflow export
+    reads; without it, as before, no lineage is recorded."""
+    args = json.loads(json.dumps(step.get("args") or {}).replace("{row_out}", str(folder).replace("\\", "/")))
+    func = registry.get(step["name"])
+    if func is None:
+        return {"error": f"Unknown tool: {step['name']}"}
+    if not step.get("lineage"):
+        return func(**args)
+    from cartogen_ai.core.agent import mcp_server
+    before = mcp_server._layer_ids()
+    result = func(**args)
+    if isinstance(result, dict) and result.get("success"):
+        mcp_server._tag_lineage(step["name"], args, result, before)
+    return result
+
+
+def check_written_workflow(results, step):
+    """The workflow file a previous export step wrote, judged by the plugin's own validator and check_workflow_file's leak scan (hand row W8's pass_if)."""
+    import check_workflow_file
+    path = (results[int(step["step"]) - 1] or {}).get("output_path")
+    if not path or not Path(path).is_file():
+        return {"error": f"step {step['step']} wrote no workflow file"}
+    report = validate_workflow_file(path)
+    leaks = check_workflow_file.leak_scan(Path(path).read_text(encoding="utf-8", errors="replace"))
+    return {**report, "leaks": [kind for kind, _snippet in leaks], "leak_count": len(leaks)}
+
+
 def run_row(row, inputs_dir, registry, out_dir):
     from qgis.core import QgsProject, QgsVectorLayer
     QgsProject.instance().clear()
     record = {"steps": [], "results": [], "timings_ms": [], "error": None}
     results = []
+    folder = Path(out_dir) / "evidence" / row["id"]
+    folder.mkdir(parents=True, exist_ok=True)
     try:
         for step in row["steps"]:
             started = time.monotonic()
@@ -117,8 +261,13 @@ def run_row(row, inputs_dir, registry, out_dir):
             elif kind == "validate_workflow":
                 result = validate_workflow_file(Path(inputs_dir) / step["file"])
             elif kind == "tool":
-                func = registry.get(step["name"])
-                result = func(**step["args"]) if func else {"error": f"Unknown tool: {step['name']}"}
+                result = run_tool_step(step, registry, folder)
+            elif kind == "check_workflow_output":
+                result = check_written_workflow(results, step)
+            elif kind == "mcp_probe":
+                result = mcp_probe_step(step, folder / "mcp_probe")
+            elif kind == "mcp_call":
+                result = mcp_call_step(step)
             else:
                 raise RuntimeError(f"unknown step kind {kind!r}")
             results.append(result)
