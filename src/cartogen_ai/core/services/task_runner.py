@@ -65,7 +65,7 @@ class AgentQgsTask(QgsTask):
             # iterations instead of always running to completion or the
             # iteration limit with no way to interrupt it.
             self.response = self.agent.run(
-                self.user_text, map_context=self.map_context, should_stop=self.isCanceled,
+                self.user_text, map_context=self.map_context, should_stop=self.should_stop,
                 tool_step_callback=self.on_tool_step,
             )
             log_event("agent_task", tag="TaskRunner", status="done",
@@ -84,6 +84,15 @@ class AgentQgsTask(QgsTask):
             # about-to-be-destroyed) task object. Must run on every exit path.
             if client is not None and hasattr(client, "set_status_callback"):
                 client.set_status_callback(None)
+
+    def should_stop(self):
+        """Stop pressed (task.cancel()) OR the plugin unticked since this task was created.
+
+        rc13 re-run check (2026-12-11, V1 card in real QGIS 4.2.2 and 4.4.0): unload() retires the plugin epoch so finished() drops the reply,
+        but nothing told the request itself, so a model call still in flight ran to its end in the background (45 s against a slow test server,
+        then 'agent_task_finished status=skipped_plugin_unloaded') and its tokens were spent for a reply nobody sees. net.py and the CLI bridge
+        already poll should_stop while they wait, so answering True here is what cuts the call within about a quarter of a second."""
+        return self.isCanceled() or project_session.plugin_retired(self._plugin_epoch)
 
     def finished(self, result):
         """Executes on the main Qt GUI thread when background processing finishes."""
@@ -196,6 +205,10 @@ def run_agent_task(agent, user_text: str, description: str = "Cartogen AI Proces
     handle = _FallbackTaskHandle()
 
     epoch = project_session.plugin_epoch()
+
+    def should_stop():
+        # Same rule as AgentQgsTask.should_stop: an untick stops the request, not only Stop.
+        return handle.isCanceled() or project_session.plugin_retired(epoch)
     # Made here, on the thread that called run_agent_task (the GUI thread), never lazily from the worker.
     invoker = _get_main_thread_invoker()
 
@@ -218,7 +231,7 @@ def run_agent_task(agent, user_text: str, description: str = "Cartogen AI Proces
             if on_status:
                 on_status("Thinking...")
             resp = agent.run(
-                user_text, map_context=map_context, should_stop=handle.isCanceled,
+                user_text, map_context=map_context, should_stop=should_stop,
                 tool_step_callback=on_tool_step,
             )
             deliver(resp, None)
@@ -247,11 +260,16 @@ class FunctionQgsTask(QgsTask):
 
     def run(self):
         try:
-            self.result_value = self.fn(self.isCanceled)
+            self.result_value = self.fn(self.should_stop)
             return True
         except Exception as e:
             self.error = e
             return False
+
+    def should_stop(self):
+        """Cancelled, or the plugin unticked since this task was created (see AgentQgsTask.should_stop): a download started from the panel
+        stops with the plugin instead of running on for a result that finished() will drop."""
+        return self.isCanceled() or project_session.plugin_retired(self._plugin_epoch)
 
     def finished(self, result):
         if project_session.plugin_retired(self._plugin_epoch):

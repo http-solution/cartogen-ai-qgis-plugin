@@ -1607,19 +1607,23 @@
   },
   {
     "id": "cancelled-request-is-a-stop-not-an-error",
-    "feature": "a model request that ends because Stop was pressed or the plugin was unticked is reported as a stop and logged at INFO as outcome cancelled (cli_bridge_cancelled for the CLI bridge), not as a CRITICAL provider_error",
+    "feature": "a model request that ends because Stop was pressed or the plugin was unticked is reported as a stop and logged at INFO as outcome cancelled (cli_bridge_cancelled for the CLI bridge), not as a CRITICAL provider_error; unticking the plugin also cuts a model call in flight (the request's should_stop answers True once the plugin is retired) instead of letting it run on in the background",
     "issues": [],
     "since": "1.18.6",
     "sources": [
       "src/cartogen_ai/core/agent/agent_orchestrator.py",
-      "src/cartogen_ai/infrastructure/providers/cli_bridge.py"
+      "src/cartogen_ai/infrastructure/providers/cli_bridge.py",
+      "src/cartogen_ai/core/services/task_runner.py"
     ],
     "guards": [
       "tests/test_cancelled_call_is_not_critical.py::TestOrchestratorLogsACancelAsAStop::test_a_cancelled_call_is_a_stop_and_not_an_error_line",
       "tests/test_cancelled_call_is_not_critical.py::TestCliBridgeLogsACancelQuietly::test_a_cancel_is_logged_under_its_own_name_not_as_an_error",
-      "tests/test_cancelled_call_is_not_critical.py::TestARaisedCancelIsAlsoAStop::test_a_cancelled_call_is_a_stop_and_not_an_error_line"
+      "tests/test_cancelled_call_is_not_critical.py::TestARaisedCancelIsAlsoAStop::test_a_cancelled_call_is_a_stop_and_not_an_error_line",
+      "tests/test_untick_stops_request.py::TestUntickStopsTheRunningRequest::test_an_untick_stops_the_agent_task_request",
+      "tests/test_untick_stops_request.py::TestUntickStopsTheRunningRequest::test_an_untick_stops_the_fallback_thread_request",
+      "tests/test_untick_stops_request_live.py::TestUntickCutsTheModelCall::test_an_untick_cuts_a_model_call_in_flight"
     ],
-    "hand_verified": "not verified: CI only (round-3 smoke row V1: unticking the plugin during a request wrote CRITICAL model_call provider_error to the CartogenAI log)",
+    "hand_verified": "not verified: CI only (round-3 smoke row V1: unticking the plugin during a request wrote CRITICAL model_call provider_error to the CartogenAI log); 2026-12-11: that an untick cuts the call is checked live in docker QGIS 4.2.2 and 4.4.0 only, not on Windows",
     "hand_row": "V1"
   },
   {
