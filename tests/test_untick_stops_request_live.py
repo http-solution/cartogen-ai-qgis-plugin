@@ -5,8 +5,9 @@ its full 45 s and only then was its reply dropped (agent_task_finished status=sk
 (tests/test_untick_stops_request.py) uses a fake wait loop, so it cannot show that the real network wait in net.py sees the untick. Here a real
 QgsTask from QGIS's task manager makes a real model call through net.py to a local server that answers only after 30 s, and the plugin
 is unticked (project_session.retire_plugin(), what plugin_main.unload() does) one second in. The call goes through net.request, the QGIS
-network path every hosted provider uses; the CLI bridge polls the same cancel_signal.is_cancelled (cli_bridge.py) and kills the CLI. Ollama is
-not covered: it stays on requests (base._use_qgis_network), which no Stop reaches either."""
+network path every hosted provider uses; the CLI bridge polls the same cancel_signal.is_cancelled (cli_bridge.py) and kills the CLI. The second
+test makes the same call with the Ollama client, which stays on requests (base._use_qgis_network): before BUG-2026-12-11-2 nothing there looked at
+Stop, and that call is what ran on for 45 s in the re-run check."""
 import json
 import threading
 import time
@@ -70,6 +71,20 @@ class _ModelCallAgent:
         return self.reply
 
 
+class _OllamaAgent(_ModelCallAgent):
+    def run(self, user_text, map_context=None, should_stop=None, tool_step_callback=None):
+        from cartogen_ai.core import cancel_signal
+        from cartogen_ai.infrastructure.providers.ollama import OllamaClient
+        token = cancel_signal.begin(should_stop)
+        try:
+            self.result = OllamaClient(endpoint_url=self.url, model="fake").complete([{"role": "user", "content": user_text}])
+        finally:
+            cancel_signal.end(token)
+        self.reply = "[Agent stopped] Stopped by user." if should_stop() else "reply"
+        self.done.set()
+        return self.reply
+
+
 def _pump_until(cond, seconds):
     end = time.monotonic() + seconds
     while time.monotonic() < end:
@@ -95,9 +110,15 @@ class TestUntickCutsTheModelCall(unittest.TestCase):
         self.server.server_close()
 
     def test_an_untick_cuts_a_model_call_in_flight(self):
+        self._untick_cuts(_ModelCallAgent)
+
+    def test_an_untick_cuts_an_ollama_call_in_flight(self):
+        self._untick_cuts(_OllamaAgent)
+
+    def _untick_cuts(self, agent_class):
         from cartogen_ai.core.agent import project_session
         from cartogen_ai.core.services import task_runner
-        agent = _ModelCallAgent(f"http://127.0.0.1:{self.server.server_address[1]}/v1/chat/completions")
+        agent = agent_class(f"http://127.0.0.1:{self.server.server_address[1]}/v1/chat/completions")
         task = task_runner.AgentQgsTask("untick test", agent, "write a long guide")
         QgsApplication.taskManager().addTask(task)
         self.assertTrue(_pump_until(lambda: self.server.hits >= 1, 10), "the model call never reached the test server")
@@ -109,7 +130,8 @@ class TestUntickCutsTheModelCall(unittest.TestCase):
         took = time.monotonic() - untick
         self.assertTrue(done, "the request was still running 10 s after the untick")
         self.assertLess(took, 5, f"the call ended {took:.1f}s after the untick; it should be cut, not run on for {SLOW_S}s")
-        self.assertIsInstance(agent.result, dict, f"the model call must have been cut, not answered: {str(agent.result)[:200]}")
+        self.assertTrue(isinstance(agent.result, dict) and "message" not in agent.result,
+                        f"the model call must have been cut, not answered: {str(agent.result)[:200]}")
         self.assertEqual(agent.reply, "[Agent stopped] Stopped by user.")
 
 

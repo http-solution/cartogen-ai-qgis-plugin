@@ -1,4 +1,7 @@
+import contextlib
 import re
+import socket
+import threading
 import time
 from abc import ABC, abstractmethod
 
@@ -189,7 +192,7 @@ def post_with_retry(url, headers, payload_json, timeout, max_retries=DEFAULT_MAX
         raise RuntimeError("The 'requests' package is required for network LLM provider calls.")
     proxies = get_qgis_proxy_dict()
     return _request_with_retry(
-        lambda: requests.post(url, headers=headers, data=payload_json, timeout=timeout, proxies=proxies),
+        lambda: _requests_call("post", url, headers=headers, data=payload_json, timeout=timeout, proxies=proxies),
         timeout, max_retries,
     )
 
@@ -207,9 +210,87 @@ def get_with_retry(url, headers, timeout, max_retries=DEFAULT_MAX_RETRIES, local
         raise RuntimeError("The 'requests' package is required for network LLM provider calls.")
     proxies = get_qgis_proxy_dict()
     return _request_with_retry(
-        lambda: requests.get(url, headers=headers, timeout=timeout, proxies=proxies),
+        lambda: _requests_call("get", url, headers=headers, timeout=timeout, proxies=proxies),
         timeout, max_retries,
     )
+
+
+def _request_running():
+    """True while an agent request has registered its Stop check (cancel_signal.begin)."""
+    try:
+        from ...core import cancel_signal
+        return cancel_signal.request_active()
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_request_running", error_class=type(_exc).__name__, error=True)
+        return False
+
+
+def _tracked_session(sockets):
+    """A requests Session whose connections record their sockets in `sockets`, so a Stop can shut the socket of a call still waiting.
+    Built on urllib3's ConnectionCls hook; if that hook is not there (another urllib3), the session still works, only without the shutdown."""
+    session = requests.Session()
+    try:
+        from urllib3.connection import HTTPConnection, HTTPSConnection
+        from urllib3.connectionpool import HTTPConnectionPool, HTTPSConnectionPool
+
+        def tracked(base):
+            class _Tracked(base):
+                def connect(self):
+                    super().connect()
+                    if getattr(self, "sock", None) is not None:
+                        sockets.append(self.sock)
+            return _Tracked
+
+        class _Pool(HTTPConnectionPool):
+            ConnectionCls = tracked(HTTPConnection)
+
+        class _PoolS(HTTPSConnectionPool):
+            ConnectionCls = tracked(HTTPSConnection)
+        for prefix in ("http://", "https://"):
+            session.get_adapter(prefix).poolmanager.pool_classes_by_scheme = {"http": _Pool, "https": _PoolS}
+    except Exception as _exc:
+        log_event("swallowed_exception", tag="Tools", tool="_tracked_session", error_class=type(_exc).__name__, error=True)
+    return session
+
+
+def _requests_call(method, url, **kwargs):
+    """requests.post/get that the user's Stop (and an untick, which presses Stop) can end.
+
+    BUG-2026-12-11-2: the requests path (Ollama, which _use_qgis_network keeps here, and hosted providers when the QGIS network path is
+    switched off) never looked at Stop: a model call waited for the server's whole answer, so after Stop or an untick a local model
+    went on generating for minutes and the request only ended with it (rc13 re-run check: 45 s against a slow test server). net.py polls Stop
+    every 0.25 s for the same reason (RC37-F2). Here the call runs on a helper thread while this thread polls Stop; on Stop the call's
+    socket is shut, which ends the wait on the helper thread and tells the server the client has gone, and a ConnectionError says
+    'Request cancelled.'. Outside a request (model lists, unit tests) it is a plain requests call, as before."""
+    if not _request_running():
+        return getattr(requests, method)(url, **kwargs)
+    if _user_stopped():
+        raise ConnectionError_("Request cancelled.")
+    sockets: list = []
+    session = _tracked_session(sockets)
+    box: dict = {}
+
+    def run():
+        try:
+            box["response"] = session.request(method.upper(), url, **kwargs)
+        except BaseException as e:      # handed to the caller below
+            box["error"] = e
+    worker = threading.Thread(target=run, name="cartogen-http", daemon=True)
+    worker.start()
+    while worker.is_alive():
+        worker.join(0.25)
+        if worker.is_alive() and _user_stopped():
+            for sock in sockets[:]:          # a copy: the helper thread may still append
+                with contextlib.suppress(OSError):
+                    sock.shutdown(socket.SHUT_RDWR)
+            with contextlib.suppress(Exception):
+                session.close()
+            raise ConnectionError_("Request cancelled.")
+    with contextlib.suppress(Exception):
+        session.close()
+    if "error" in box:
+        raise box["error"]
+    return box["response"]
 
 
 _REASON_CODE = re.compile(r"^(?:[A-Z][A-Z_]{2,60}|[a-z]+(?:_[a-z]+){1,6})$")
