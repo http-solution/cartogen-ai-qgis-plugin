@@ -1,7 +1,7 @@
 # Cartogen AI: Development, Testing, and Release Plan
 
 Repository: https://github.com/http-solution/cartogen-ai-qgis-plugin (public, GPL-2.0)
-Current version and stage: 1.20.0 · **release candidate, not published** (every 1.20.0 release so far, rc1 to rc11, is an unpublished draft pre-release; the last published release is cartogen-ai-v1.18.5)
+Current version and stage: 1.20.0 · **release candidate, not published** (every 1.20.0 release so far, rc1 to rc12, is an unpublished draft pre-release; the last published release is cartogen-ai-v1.18.5)
 Release approver: the repository owner
 Upstream dependency: none. This repository is the single source; it is not a fork or variant of anything. (`.github/workflows/sync-to-private.yml` is an inactive scaffold for a possible future private mirror and has no target.)
 Target platform: QGIS 4.2 to 4.99 (Qt 6) only.
@@ -50,11 +50,11 @@ Current candidate
 | Field | Value |
 |---|---|
 | Version and stage | 1.20.0 · release candidate (unpublished) |
-| Candidate tag | `cartogen-ai-v1.20.0-rc11` (draft, pre-release; built 2026-12-09) |
-| Source SHA | `8d76b96e3607753cb2b0b7fcab36270f30144484` (`main` after the audit fixes AUD-01, 02, 04, 08, 18; CI green on every job, including the live QGIS 4.2.2 job and Windows) |
+| Candidate tag | `cartogen-ai-v1.20.0-rc12` (draft, pre-release; built 2026-12-09; replaces rc11, which stays as an earlier draft) |
+| Source SHA | `8854a681a032fcae82f8049d8607f1611696beb2` (`main` after PLAN-077: responsive vector tools, chat-link fix, hydrology R1/R2, QGIS 4.4.0 in CI; CI green on every job, live QGIS 4.2.2 and 4.4.0 and Windows). rc11 was `8d76b96e3607753cb2b0b7fcab36270f30144484` |
 | Upstream SHA | none |
-| Build link | https://github.com/http-solution/cartogen-ai-qgis-plugin/actions/runs/48306206826 (`release` workflow, succeeded; first run with the AUD-18 input checks) |
-| Artifact ID and checksum | `cartogen_ai_v1.20.0.zip`, 2,578,867 bytes, SHA-256 `91892a19a688fb4a67b8ae22d9431325a86168999a39f1903f3a852393591895` (downloaded from the draft and re-hashed: matches GitHub's recorded digest). Live-test pack built from this exact zip: `cartogen_ai_full_smoke_1.20.0.zip`, SHA-256 `1954cb580530c7ebd26c893838d35f7282aae362c20fd555708d62985d75e12e` (87 rows, 263 ledger entries accounted for) |
+| Build link | https://github.com/http-solution/cartogen-ai-qgis-plugin/actions/runs/48425194088 (`release` workflow, succeeded). rc11: .../runs/48306206826 |
+| Artifact ID and checksum | `cartogen_ai_v1.20.0.zip`, 2,581,199 bytes, SHA-256 `3f711a53409291d43b63a129a556a57b04dde3ec8ffa4650fec08823a7202eb8` (downloaded from the draft and re-hashed: matches GitHub's recorded digest). Live-test pack built from this exact zip: `cartogen_ai_full_smoke_1.20.0.zip`, SHA-256 `dfa35d0961c806625bf977325fb392ae4cb31c636c728f4f49f1da2104ec0a73` (87 rows, 264 ledger entries accounted for). The audit's extra checks G1 to G8 are **not** in the pack (they are only in docs/AUDIT_2026-12-09.md). rc11 zip: `91892a19...1895`; rc11 pack: `1954cb58...e12e` |
 | Signer | not applicable (QGIS plugin zips are not signed) |
 | Approval | not given; blocked by the gates below |
 | Rollback target | `cartogen-ai-v1.18.5` |
@@ -73,7 +73,7 @@ Gates
 | Defect fixes | Each fixed defect re-checked by hand | **Fix built, not hand-verified** (blocks) | about 20 `M-DEF-*` rows and M-LR-8 in the tracker |
 | Larger feature rows | Hand checks of the features built since 1.18 | **Not run** (blocks) | M-RM-*, M-PR-*, M-HU-*, M-TR-1, M-HT-*, M-AR-4, M-LEAD-*, M-OWN-16, M-LR-19; the user guide read once (R-14) |
 | Install / upgrade | Clean-profile install and in-place upgrade of the exact release zip | **Not run** (blocks) | tracker M-OWN-11 |
-| Rollback | Install `cartogen-ai-v1.18.5` over 1.20.0: plugin loads, settings and project data intact | **Partly verified** (Linux, headless) | `python3 tools/rollback_check.py` on the rc11 zip and the published 1.18.5 zip: 7 of 7 checks pass (files replaced, plugin starts, a setting, a saved project and a layer's sensitivity tag survive; evidence `docs/validation/rollback_check_2026-12-09.txt`). Not covered: a real Windows install through the Plugin Manager and the old version's user interface; that stays in M-OWN-11 |
+| Rollback | Install `cartogen-ai-v1.18.5` over 1.20.0: plugin loads, settings and project data intact | **Partly verified** (Linux, headless) | `python3 tools/rollback_check.py` on the rc11 zip and the published 1.18.5 zip: 7 of 7 checks pass on rc11 and again on rc12 (files replaced, plugin starts, a setting, a saved project and a layer's sensitivity tag survive; evidence `docs/validation/rollback_check_2026-12-09.txt`). Not covered: a real Windows install through the Plugin Manager and the old version's user interface; that stays in M-OWN-11 |
 | Signing | Signature and timestamp | **Not applicable** | QGIS plugin zips are unsigned; integrity is the SHA-256 |
 | Hydrology accuracy limits | Disclosed, not hidden | **Disclosed** (R-16 built, awaiting hand check) | `docs/validation/HYDROLOGY_PORTABILITY_2026-12-04.md`: several basins remain wrong or flagged; R-17 (hydraulics validation) is deferred and does not block |
 | Publish | Owner approves; the tested draft is published, not rebuilt | **Not done** | after every blocking row above is Pass |
